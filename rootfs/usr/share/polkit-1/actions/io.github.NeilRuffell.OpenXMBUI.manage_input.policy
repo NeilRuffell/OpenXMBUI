@@ -4,10 +4,10 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
 
-  <vendor>OpenGamepadUI Mange Input</vendor>
-  <vendor_url>http://www.github.com/shadowblip</vendor_url>
+  <vendor>OpenXMBUI Manage Input</vendor>
+  <vendor_url>https://github.com/NeilRuffell/OpenXMBUI</vendor_url>
 
-  <action id="org.shadowblip.pkexec.manage_input">
+  <action id="io.github.NeilRuffell.OpenXMBUI.pkexec.manage_input">
     <description>Hide and r estore input devices</description>
     <icon_name>package-x-generic</icon_name> 
     <defaults>
@@ -15,7 +15,7 @@
       <allow_inactive>yes</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/share/opengamepadui/scripts/manage_input</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/share/openxmbui/scripts/manage_input</annotate>
   </action>
 
 </policyconfig>

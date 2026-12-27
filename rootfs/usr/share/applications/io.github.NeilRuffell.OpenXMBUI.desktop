@@ -1,11 +1,12 @@
 [Desktop Entry]
 Version=1.0
-Name=OpenGamepadUI
+Name=OpenXMBUI
 GenericName=Game launcher and overlay
 Type=Application
 Comment=Game launcher and overlay
-Icon=opengamepadui
-Exec=opengamepadui %u
+Icon=io.github.NeilRuffell.OpenXMBUI
+Exec=openxmbui %u
 Terminal=false
 StartupNotify=false
-MimeType=x-scheme-handler/ogui;
+StartupWMClass=OpenXMBUI
+MimeType=x-scheme-handler/openxmbui;

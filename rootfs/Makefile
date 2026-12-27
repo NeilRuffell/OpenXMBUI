@@ -9,58 +9,54 @@ help: ## Display this help.
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[a-zA-Z_0-9-]+:.*?##/ { printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
 
 .PHONY: install 
-install: ## Install OpenGamepadUI (default: ~/.local)
+install: ## Install OpenXMBUI (default: ~/.local)
 	@echo "Using prefix: $(PREFIX)"
 	mkdir -p $(PREFIX)/bin
-	install -Dm755 usr/bin/opengamepadui \
-		$(PREFIX)/bin/opengamepadui
+	install -Dm755 usr/bin/openxmbui \
+		$(PREFIX)/bin/openxmbui
 	mkdir -p $(PREFIX)/share/applications
-	install -Dm644 usr/share/applications/opengamepadui.desktop \
-		$(PREFIX)/share/applications/opengamepadui.desktop
-	sed -i 's|Exec=opengamepadui|Exec=$(INSTALL_PREFIX)/bin/opengamepadui|g' \
-		$(PREFIX)/share/applications/opengamepadui.desktop
+	install -Dm644 usr/share/applications/io.github.NeilRuffell.OpenXMBUI.desktop \
+		$(PREFIX)/share/applications/io.github.NeilRuffell.OpenXMBUI.desktop
+	sed -i 's|Exec=openxmbui|Exec=$(INSTALL_PREFIX)/bin/openxmbui|g' \
+		$(PREFIX)/share/applications/io.github.NeilRuffell.OpenXMBUI.desktop
 	mkdir -p $(PREFIX)/share/icons/hicolor/scalable/apps
-	install -Dm644 usr/share/icons/hicolor/scalable/apps/opengamepadui.svg \
-		$(PREFIX)/share/icons/hicolor/scalable/apps/opengamepadui.svg
-	mkdir -p $(PREFIX)/share/opengamepadui
-	install -Dm644 usr/share/opengamepadui/*.so \
-		$(PREFIX)/share/opengamepadui/
-	install -Dm755 usr/share/opengamepadui/opengamepad-ui.$(ARCH) \
-		$(PREFIX)/share/opengamepadui/opengamepad-ui.$(ARCH)
-	install -Dm644 usr/share/opengamepadui/opengamepad-ui.pck \
-		$(PREFIX)/share/opengamepadui/opengamepad-ui.pck
-	install -Dm755 usr/share/opengamepadui/reaper \
-		$(PREFIX)/share/opengamepadui/reaper
-	setcap 'cap_sys_nice=eip' $(PREFIX)/share/opengamepadui/opengamepad-ui.$(ARCH) || true
-	mkdir -p $(PREFIX)/share/opengamepadui/scripts
-	install -Dm755 usr/share/opengamepadui/scripts/manage_input \
-		$(PREFIX)/share/opengamepadui/scripts/manage_input
-	install -Dm755 usr/share/opengamepadui/scripts/make_nice \
-		$(PREFIX)/share/opengamepadui/scripts/make_nice
-	install -Dm644 usr/share/polkit-1/actions/org.shadowblip.manage_input.policy \
-		$(PREFIX)/share/polkit-1/actions/org.shadowblip.manage_input.policy
-	install -Dm644 usr/share/polkit-1/actions/org.shadowblip.setcap.policy \
-		$(PREFIX)/share/polkit-1/actions/org.shadowblip.setcap.policy
-	install -Dm644 usr/share/polkit-1/actions/org.shadowblip.nixos_updater.policy \
-		$(PREFIX)/share/polkit-1/actions/org.shadowblip.nixos_updater.policy
-	install -Dm644 usr/lib/systemd/user/systemd-sysext-updater.service \
-		$(PREFIX)/lib/systemd/user/systemd-sysext-updater.service
-	install -Dm644 usr/lib/systemd/user/ogui-overlay-mode.service \
-		$(PREFIX)/lib/systemd/user/ogui-overlay-mode.service
-	install -Dm644 usr/lib/udev/rules.d/70-ayaneo-modules.rules \
-		$(PREFIX)/lib/udev/rules.d/70-ayaneo-modules.rules
+	install -Dm644 usr/share/icons/hicolor/scalable/apps/io.github.NeilRuffell.OpenXMBUI.svg \
+		$(PREFIX)/share/icons/hicolor/scalable/apps/io.github.NeilRuffell.OpenXMBUI.svg
+	mkdir -p $(PREFIX)/share/openxmbui
+	install -Dm644 usr/share/openxmbui/*.so \
+		$(PREFIX)/share/openxmbui/
+	install -Dm755 usr/share/openxmbui/openxmbui.$(ARCH) \
+		$(PREFIX)/share/openxmbui/openxmbui.$(ARCH)
+	install -Dm644 usr/share/openxmbui/openxmbui.pck \
+		$(PREFIX)/share/openxmbui/openxmbui.pck
+	install -Dm755 usr/share/openxmbui/reaper \
+		$(PREFIX)/share/openxmbui/reaper
+	setcap 'cap_sys_nice=eip' $(PREFIX)/share/openxmbui/openxmbui.$(ARCH) || true
+	mkdir -p $(PREFIX)/share/openxmbui/scripts
+	install -Dm755 usr/share/openxmbui/scripts/manage_input \
+		$(PREFIX)/share/openxmbui/scripts/manage_input
+	install -Dm644 usr/share/polkit-1/actions/io.github.NeilRuffell.OpenXMBUI.manage_input.policy \
+		$(PREFIX)/share/polkit-1/actions/io.github.NeilRuffell.OpenXMBUI.manage_input.policy
+	install -Dm644 usr/share/polkit-1/actions/io.github.NeilRuffell.OpenXMBUI.nixos_updater.policy \
+		$(PREFIX)/share/polkit-1/actions/io.github.NeilRuffell.OpenXMBUI.nixos_updater.policy
+	install -Dm644 usr/lib/systemd/user/openxmbui-sysext-updater.service \
+		$(PREFIX)/lib/systemd/user/openxmbui-sysext-updater.service
+	install -Dm644 usr/lib/systemd/user/openxmbui-overlay-mode.service \
+		$(PREFIX)/lib/systemd/user/openxmbui-overlay-mode.service
+	install -Dm644 usr/lib/udev/rules.d/70-openxmbui-ayaneo-modules.rules \
+		$(PREFIX)/lib/udev/rules.d/70-openxmbui-ayaneo-modules.rules
 	@echo "Installation complete"
 
 .PHONY: uninstall
-uninstall: ## Uninstall OpenGamepadUI
-	rm -rf $(PREFIX)/share/applications/opengamepadui.desktop
-	rm -rf $(PREFIX)/icons/hicolor/scalable/apps/opengamepadui.svg
-	rm -rf $(PREFIX)/bin/opengamepadui
-	rm -rf $(PREFIX)/share/opengamepadui/opengamepad-ui.$(ARCH)
-	rm -rf $(PREFIX)/share/opengamepadui/opengamepad-ui.pck
-	rm -rf $(PREFIX)/share/opengamepadui/reaper
-	rm -rf $(PREFIX)/share/opengamepadui/*.so
-	rm -rf $(PREFIX)/lib/systemd/user/systemd-sysext-updater.service
-	rm -rf $(PREFIX)/lib/systemd/user/ogui-overlay-mode.service
-	rm -rf $(PREFIX)/lib/udev/rules.d/70-ayaneo-modules.rules
+uninstall: ## Uninstall OpenXMBUI
+	rm -rf $(PREFIX)/share/applications/io.github.NeilRuffell.OpenXMBUI.desktop
+	rm -rf $(PREFIX)/icons/hicolor/scalable/apps/io.github.NeilRuffell.OpenXMBUI.svg
+	rm -rf $(PREFIX)/bin/openxmbui
+	rm -rf $(PREFIX)/share/openxmbui/openxmbui.$(ARCH)
+	rm -rf $(PREFIX)/share/openxmbui/openxmbui.pck
+	rm -rf $(PREFIX)/share/openxmbui/reaper
+	rm -rf $(PREFIX)/share/openxmbui/*.so
+	rm -rf $(PREFIX)/lib/systemd/user/openxmbui-sysext-updater.service
+	rm -rf $(PREFIX)/lib/systemd/user/openxmbui-overlay-mode.service
+	rm -rf $(PREFIX)/lib/udev/rules.d/70-openxmbui-ayaneo-modules.rules
 	@echo "Uninstall complete"

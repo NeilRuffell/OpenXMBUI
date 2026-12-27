@@ -15,7 +15,7 @@
 }:
 
 stdenv.mkDerivation (finalAttrs: {
-  pname = "opengamepadui";
+  pname = "openxmbui";
   version = "latest";
 
   buildType = if withDebug then "debug" else "release";
@@ -24,7 +24,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) src;
-    sourceRoot = "OpenGamepadUI/${finalAttrs.cargoRoot}";
+    sourceRoot = "OpenXMBUI/${finalAttrs.cargoRoot}";
     hash = "sha256-xewyt1KuQ96FNYBKlC9VT7KEDDTUasavTsl+/5WXnU4=";
   };
   cargoRoot = "extensions";
@@ -73,20 +73,17 @@ stdenv.mkDerivation (finalAttrs: {
       ];
     in
     ''
-      # The Godot binary looks in "../lib" for gdextensions
-      mkdir -p $out/share/lib
-      mv $out/share/opengamepadui/*.so $out/share/lib
-      patchelf --add-rpath ${lib.makeLibraryPath runtimeDependencies} $out/share/lib/*.so
+      patchelf --add-rpath ${lib.makeLibraryPath runtimeDependencies} $out/share/openxmbui/*.so
     '';
 
   passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Open source gamepad-native game launcher and overlay";
-    homepage = "https://github.com/ShadowBlip/OpenGamepadUI";
+    homepage = "https://github.com/NeilRuffell/OpenXMBUI";
     license = lib.licenses.gpl3Only;
     platforms = [ "x86_64-linux" ];
-    maintainers = with lib.maintainers; [ shadowapex ];
-    mainProgram = "opengamepadui";
+    maintainers = [ ];
+    mainProgram = "openxmbui";
   };
 })

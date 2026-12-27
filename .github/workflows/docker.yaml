@@ -15,6 +15,7 @@ env:
 
 jobs:
   build-and-push-image:
+    if: github.repository == 'ShadowBlip/OpenGamepadUI'
     runs-on: ubuntu-latest
     permissions:
       contents: read

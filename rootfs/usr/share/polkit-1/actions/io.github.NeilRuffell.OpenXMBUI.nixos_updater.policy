@@ -4,10 +4,10 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
 
-  <vendor>OpenGamepadUI NixOS Updater</vendor>
-  <vendor_url>http://www.github.com/shadowblip</vendor_url>
+  <vendor>OpenXMBUI NixOS Updater</vendor>
+  <vendor_url>https://github.com/NeilRuffell/OpenXMBUI</vendor_url>
 
-  <action id="org.shadowblip.pkexec.nixos_updater">
+  <action id="io.github.NeilRuffell.OpenXMBUI.pkexec.nixos_updater">
     <description>Update NixOS</description>
     <icon_name>package-x-generic</icon_name> 
     <defaults>

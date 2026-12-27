@@ -1,11 +1,11 @@
-Name:           opengamepadui
+Name:           openxmbui
 Version:        0.47.0
 Release:        1
 Summary:        A free and open source game launcher and overlay written using the Godot Game Engine 4 designed with a gamepad native experience in mind
 License:        GPL-3.0-only
-URL:            https://github.com/ShadowBlip/OpenGamepadUI
+URL:            https://github.com/NeilRuffell/OpenXMBUI
 
-Source:         https://github.com/ShadowBlip/OpenGamepadUI/releases/download/v%{version}/opengamepadui-%{_arch}.tar.gz
+Source:         https://github.com/NeilRuffell/OpenXMBUI/releases/download/v%{version}/openxmbui-%{_arch}.tar.gz
 
 Requires:       gamescope
 
@@ -20,23 +20,23 @@ A free and open source game launcher and overlay written using the Godot Game En
 %define __os_install_post %{nil}
 
 %prep
-%autosetup -p1 -n opengamepadui
+%autosetup -p1 -n openxmbui
 
 %install
 make install PREFIX=%{buildroot}%{_prefix} INSTALL_PREFIX=%{_prefix} ARCH=%{_arch}
 
 %files
-/usr/bin/opengamepadui
-/usr/share/opengamepadui/*.so
-/usr/share/opengamepadui/reaper
-/usr/share/opengamepadui/scripts/*
-/usr/share/opengamepadui/opengamepad-ui.%{_arch}
-/usr/share/opengamepadui/opengamepad-ui.pck
-/usr/share/applications/opengamepadui.desktop
-/usr/share/icons/hicolor/scalable/apps/opengamepadui.svg
+/usr/bin/openxmbui
+/usr/share/openxmbui/*.so
+/usr/share/openxmbui/reaper
+/usr/share/openxmbui/scripts/*
+/usr/share/openxmbui/openxmbui.%{_arch}
+/usr/share/openxmbui/openxmbui.pck
+/usr/share/applications/io.github.NeilRuffell.OpenXMBUI.desktop
+/usr/share/icons/hicolor/scalable/apps/io.github.NeilRuffell.OpenXMBUI.svg
 /usr/share/polkit-1/actions/*
 /usr/lib/systemd/user/*
-/usr/lib/udev/rules.d/70-ayaneo-modules.rules
+/usr/lib/udev/rules.d/70-openxmbui-ayaneo-modules.rules
 
 %changelog
 %autochangelog
