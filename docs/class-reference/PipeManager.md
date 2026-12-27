@@ -5,7 +5,7 @@
 Class for managing control messages sent through a named pipe
 ## Description
 
-The [PipeManager](../PipeManager) creates a named pipe in `/run/user/<uid>/opengamepadui` that can be used as a communication mechanism to send OpenGamepadUI commands from another process. This is mostly done to handle custom `ogui://` URIs which can be used to react in different ways.
+The [PipeManager](../PipeManager) creates a named pipe in `/run/user/<uid>/openxmbui` that can be used as a communication mechanism to send OpenXMBUI commands from another process. This is mostly done to handle custom `openxmbui://` URIs which can be used to react in different ways.
 ## Properties
 
 | Type | Name | Default |
@@ -97,14 +97,14 @@ The [PipeManager](../PipeManager) creates a named pipe in `/run/user/<uid>/openg
 [String](https://docs.godotengine.org/en/stable/classes/class_string.html) **get_pipe_path**()
 
 
-Returns the path to the named pipe (e.g. /run/user/1000/opengamepadui/opengamepadui-0)
+Returns the path to the named pipe (e.g. /run/user/1000/openxmbui/openxmbui-0)
 ### `get_run_path()`
 
 
 [String](https://docs.godotengine.org/en/stable/classes/class_string.html) **get_run_path**()
 
 
-Returns the run path for the current user (e.g. /run/user/1000/opengamepadui)
+Returns the run path for the current user (e.g. /run/user/1000/openxmbui)
 ### `get_uid()`
 
 

@@ -356,8 +356,8 @@ func _launch(app: LibraryLaunchItem) -> RunningApp:
 		else:
 			env["DISPLAY"] = ""
 
-	# Set the OGUI ID environment variable
-	env["OGUI_ID"] = app.name
+	# Set the OPENXMBUI_ID environment variable
+	env["OPENXMBUI_ID"] = app.name
 
 	# Set certain environment variables when not inheriting the parent environment
 	if not inherit_environment:
@@ -632,16 +632,16 @@ func check_running() -> void:
 	# Get a list of all running processes
 	var all_pids := Reaper.get_pids()
 
-	# All OGUI processes should have an OGUI_ID environment variable set. Look
-	# at every running process and sort them by OGUI_ID.
+	# All launched processes should have an OPENXMBUI_ID environment variable set. Look
+	# at every running process and sort them by OPENXMBUI_ID.
 	var ogui_id_to_pids: Dictionary[String, PackedInt64Array] = {}
 	for pid in all_pids:
 		var env := Reaper.get_pid_environment(pid)
 		if not env.is_empty():
 			logger.trace("Found environment for pid", pid, ":", env)
-		if not "OGUI_ID" in env:
+		if not "OPENXMBUI_ID" in env:
 			continue
-		var id := env["OGUI_ID"] as String
+		var id := env["OPENXMBUI_ID"] as String
 		if not id in ogui_id_to_pids:
 			ogui_id_to_pids[id] = PackedInt64Array()
 		ogui_id_to_pids[id].push_back(pid)

@@ -20,10 +20,10 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Open Gamepad UI"
+config/name="OpenXMBUI"
 run/main_scene="res://entrypoint.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="opengamepadui"
+config/custom_user_dir_name="openxmbui"
 config/features=PackedStringArray("4.7", "Forward Plus")
 run/flush_stdout_on_print=true
 run/low_processor_mode=true

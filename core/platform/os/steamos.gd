@@ -1,28 +1,28 @@
 extends OSPlatform
 class_name PlatformSteamOS
 
-const DESKTOP_FILE_PATH := "/home/deck/Desktop/return-opengamepadui.desktop"
+const DESKTOP_FILE_PATH := "/home/deck/Desktop/return-openxmbui.desktop"
 const DESKTOP_FILE := "#!/usr/bin/env xdg-open
 [Desktop Entry]
 Version=1.0
-Name=Return to OpenGamepadUI
+Name=Return to OpenXMBUI
 GenericName=Game launcher and overlay
 Type=Application
 Comment=Game launcher and overlay
-Icon=opengamepadui
-Exec=opengamepadui-session-select opengamepadui
+Icon=io.github.NeilRuffell.OpenXMBUI
+Exec=openxmbui-session-select openxmbui
 Terminal=false"
 
 
 func _init() -> void:
 	logger.set_name("PlatformSteamOS")
-	_ensure_desktop_file()
 
 
 func ready(root: Window) -> void:
 	if not _has_session_switcher():
 		logger.info("No session switcher script detected")
 		return
+	_ensure_desktop_file()
 	_add_session_switcher(root)
 
 
@@ -62,10 +62,10 @@ func _add_session_switcher(root: Window) -> void:
 
 ## Returns true if we detect the session switching script
 func _has_session_switcher() -> bool:
-	return OS.execute("which", ["opengamepadui-session-select"]) == 0
+	return OS.execute("which", ["openxmbui-session-select"]) == 0
 
 
-## Ensure there is a "Return to OpenGamepadUI" desktop shortcut
+## Ensure there is a "Return to OpenXMBUI" desktop shortcut
 func _ensure_desktop_file() -> void:
 	if FileAccess.file_exists(DESKTOP_FILE_PATH):
 		return
@@ -78,6 +78,6 @@ func _ensure_desktop_file() -> void:
 ## Switch to the given session
 func _switch_session(name: String) -> void:
 	var out: Array = []
-	var code := OS.execute("opengamepadui-session-select", [name], out)
+	var code := OS.execute("openxmbui-session-select", [name], out)
 	if code != OK:
 		logger.error("Unable to switch sessions: " + out[0])

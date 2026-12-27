@@ -4,13 +4,13 @@ class_name PipeManager
 
 ## Class for managing control messages sent through a named pipe
 ##
-## The [PipeManager] creates a named pipe in `/run/user/<uid>/opengamepadui`
-## that can be used as a communication mechanism to send OpenGamepadUI commands
-## from another process. This is mostly done to handle custom `ogui://` URIs
+## The [PipeManager] creates a named pipe in `/run/user/<uid>/openxmbui`
+## that can be used as a communication mechanism to send OpenXMBUI commands
+## from another process. This is mostly done to handle custom `openxmbui://` URIs
 ## which can be used to react in different ways.
 
-const RUN_FOLDER: String = "/run/user/{}/opengamepadui"
-const URI_PREFIX: String = "ogui://"
+const RUN_FOLDER: String = "/run/user/{}/openxmbui"
+const URI_PREFIX: String = "openxmbui://"
 
 signal line_written(line: String)
 
@@ -41,16 +41,16 @@ func _ready() -> void:
 	add_child(pipe)
 
 
-## Returns the path to the named pipe (e.g. /run/user/1000/opengamepadui/opengamepadui-0)
+## Returns the path to the named pipe (e.g. /run/user/1000/openxmbui/openxmbui-0)
 func get_pipe_path() -> String:
 	var run_path := get_run_path()
 	if run_path.is_empty():
 		return ""
-	var path := "/".join([run_path, "opengamepadui-0"])
+	var path := "/".join([run_path, "openxmbui-0"])
 	return path
 
 
-## Returns the run path for the current user (e.g. /run/user/1000/opengamepadui)
+## Returns the run path for the current user (e.g. /run/user/1000/openxmbui)
 func get_run_path() -> String:
 	var uid := get_uid()
 	if uid < 0:
@@ -79,7 +79,7 @@ func _on_line_written(line: String) -> void:
 	logger.debug("Received piped message:", line)
 	line_written.emit(line)
 
-	# Check to see if the message is an ogui URI
+	# Check to see if the message is an openxmbui URI
 	if line.begins_with(URI_PREFIX):
 		_handle_uri_request(line)
 

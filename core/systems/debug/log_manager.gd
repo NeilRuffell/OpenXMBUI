@@ -23,12 +23,12 @@ func register(logger: CustomLogger) -> void:
 	mutex.unlock()
 
 	# If the global log level variable was set on start, update the logger's log level.
-	# E.g. LOG_LEVEL=debug opengamepadui
+	# E.g. LOG_LEVEL=debug openxmbui
 	set_log_level_from_env(logger, "LOG_LEVEL")
 
 	# Check to see if there is a named logger log level variable set. If there is,
 	# update the log level.
-	# E.g. LOG_LEVEL_BOXARTMANAGER=debug opengamepadui
+	# E.g. LOG_LEVEL_BOXARTMANAGER=debug openxmbui
 	var env_suffix := logger.get_name().to_upper().replace(" ", "")
 	set_log_level_from_env(logger, "LOG_LEVEL_" + env_suffix)
 

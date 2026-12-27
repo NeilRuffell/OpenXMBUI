@@ -89,7 +89,7 @@ var window_ids: PackedInt64Array = PackedInt64Array():
 			window_ids_changed.emit(old_windows, window_ids)
 ## The window id of the last focused window
 var last_focused_window_id: int
-## The identifier that is set as the OGUI_ID environment variable
+## The identifier that is set as the OPENXMBUI_ID environment variable
 var ogui_id: String
 ## The current app ID of the application
 var app_id: int:
@@ -132,8 +132,8 @@ static func create(app: LibraryLaunchItem, env: Dictionary, cmd: String, args: P
 	var app_id := app.get_app_id()
 	var display := env["DISPLAY"] as String
 	var ogui_id := ""
-	if "OGUI_ID" in env:
-		ogui_id = env["OGUI_ID"]
+	if "OPENXMBUI_ID" in env:
+		ogui_id = env["OPENXMBUI_ID"]
 	var command := PackedStringArray([cmd])
 	command.append_array(args)
 
@@ -167,7 +167,7 @@ func start() -> void:
 
 ## Updates the state of the running app and fires signals using the given
 ## list of window ids from XWayland and list of process ids that match
-## the OGUI_ID of this application.
+## the OPENXMBUI_ID of this application.
 func update(all_windows: PackedInt64Array, app_pids: PackedInt64Array) -> void:
 	# Updating the app state differs depending on whether it is running as an
 	# X11 app or a Wayland app. When an app is first started, the app type is

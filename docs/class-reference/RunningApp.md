@@ -166,7 +166,7 @@ The window id of the last focused window
 [String](https://docs.godotengine.org/en/stable/classes/class_string.html) ogui_id
 
 
-The identifier that is set as the OGUI_ID environment variable
+The identifier that is set as the OPENXMBUI_ID environment variable
 ### `app_id`
 
 
@@ -259,7 +259,7 @@ Start the running app
 void **update**(all_windows: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html), app_pids: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html))
 
 
-Updates the state of the running app and fires signals using the given list of window ids from XWayland and list of process ids that match the OGUI_ID of this application.
+Updates the state of the running app and fires signals using the given list of window ids from XWayland and list of process ids that match the OPENXMBUI_ID of this application.
 ### `discover_app_type()`
 
 

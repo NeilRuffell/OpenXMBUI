@@ -39,7 +39,7 @@ func _change_to_scene(scene_path: String) -> void:
 
 # Show command-line help options
 func _show_help() -> void:
-	print("OpenGamepadUI open source game launcher")
+	print("OpenXMBUI open source game launcher")
 	print("")
 	print("Usage:")
 	print("  ", OS.get_executable_path(), " [flags] [command]")

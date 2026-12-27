@@ -1,7 +1,7 @@
 extends PlatformAction
 class_name ActionStartInputPlumber
 
-const INPUT_PLUMBER_PATH := "/usr/share/opengamepadui/scripts/manage_input"
+const INPUT_PLUMBER_PATH := "/usr/share/openxmbui/scripts/manage_input"
 
 
 func execute() -> void:

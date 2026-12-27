@@ -39,9 +39,9 @@ static func get_reaper_command() -> String:
 	var search_paths := _get_build_paths(Engine.get_architecture_name(), OS.is_debug_build())
 	search_paths.append_array([
 		"./extensions/target/release",
-		"/usr/share/opengamepadui",
-		"{0}/.local/share/opengamepadui".format([home]),
-		"/run/current-system/sw/share/opengamepadui"
+		"/usr/share/openxmbui",
+		"{0}/.local/share/openxmbui".format([home]),
+		"/run/current-system/sw/share/openxmbui"
 	])
 	
 	for path in search_paths:
