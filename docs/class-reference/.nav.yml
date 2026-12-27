@@ -238,6 +238,7 @@ nav:
   - ./WifiNetworkTree.md
   - ./Xdg.md
   - ./XmbBackground.md
+  - ./XmbBackgroundColors.md
   - ./XmbDialog.md
   - ./XmbEntry.md
   - ./XmbIcon.md
@@ -247,6 +248,7 @@ nav:
   - ./XmbMenuView.md
   - ./XmbMotion.md
   - ./XmbNavigator.md
+  - ./XmbPalette.md
   - ./XmbShell.md
   - ./XmbStage.md
   - ./XmbStatusPanel.md

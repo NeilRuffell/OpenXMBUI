@@ -88,6 +88,10 @@ class_name XmbTheme
 @export var glow_strength := 1.0
 ## Standard deviation of the blur
 @export var glow_radius := 4.0
+## Seconds between two moments with the brightest glow. It does not pulsate if this is 0.
+@export var glow_period := 1.168
+## Lowest strength of the glow relative to the highest
+@export_range(0.0, 1.0) var glow_minimum := 0.5
 
 @export_group("Status panel")
 @export var status_left := 369.0
@@ -132,8 +136,64 @@ class_name XmbTheme
 @export var badged_icon_offset := Vector2(0.07, -0.04)
 
 @export_group("Background")
-## Colors of the background from top to bottom
+## Brightness of the background from top to bottom at night
 @export var background: Gradient
+@export var background_brightness := 1.0
+## Colors that are used unless they follow the month
+@export var background_palette: XmbPalette
+## Whether every month has its own colors
+@export var background_follows_month := false
+## Colors from January to December
+@export var month_palettes: Array[XmbPalette] = []
+## Estimate: day of the month on which the colors start to change to those of the next month
+@export var month_change_start := 11.0
+## Estimate: days until the colors of the next month are reached
+@export var month_change_duration := 15.0
+## Brightness that is used unless it follows the time, from 0 at night to 1 during the day
+@export_range(0.0, 1.0) var background_daylight := 0.0
+## Whether the background is brighter during the day
+@export var background_follows_time := false
+## Brightness from midnight to midnight. Eight times were measured, and the brightness
+## between them is an estimate.
+@export var daylight_curve: Curve
+## Light in the middle of the upper and the lower edge during the day
+@export var background_day_light := 0.16
+## How much darker the upper half gets between day and night
+@export var background_dusk_depth := 1.0
+
+@export_group("Ribbon")
+## Speed relative to the reference
+@export var wave_speed := 1.0
+## Height of the waves relative to the reference
+@export var wave_amplitude := 1.0
+## Seconds of motion that have passed when the background appears
+@export var wave_start := 0.0
+## Vertical size of the folds relative to the reference
+@export var ribbon_thickness := 1.0
+@export var ribbon_opacity := 1.0
+## Opacity during the day relative to the night
+@export var ribbon_day_opacity := 0.7
+## Light of a layer of the ribbon that is seen from the front
+@export var ribbon_layer_light := 0.06
+## Additional light of the folds, which are seen from the side
+@export var ribbon_highlight := 0.23
+## Higher values limit the light to a smaller part of the folds
+@export var ribbon_highlight_sharpness := 1.8
+
+@export_group("Particles")
+## Number of particles on a screen that is as wide as the reference
+@export var particle_count := 1100
+## Speed relative to the reference
+@export var particle_speed := 1.0
+@export var particle_size := 1.0
+@export var particle_opacity := 1.0
+@export_range(0.0, 1.0) var particle_color_strength := 1.0
+
+@export_group("Background blur")
+## Standard deviation of the blur behind submenus and dialogs
+@export var blur_strength := 17.0
+@export var blur_enter_duration := 0.15
+@export var blur_exit_duration := 0.2
 
 @export_group("Dialog")
 ## Distance of the lines above and below a dialog from the screen centre

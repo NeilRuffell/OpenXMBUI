@@ -17,7 +17,10 @@ var place := Vector2.ZERO:
 ## Whether this is the focused item. Only this one has a glow and a subtitle.
 var is_focused := false:
 	set(value):
+		if value and not is_focused:
+			_glow_time = 0.0
 		is_focused = value
+		set_process(value)
 		_update()
 ## How much the item looks focused, from 0 to 1
 var focus := 0.0:
@@ -45,11 +48,24 @@ var reveal := 1.0:
 		_update()
 
 var _in_submenu := false
+var _glow_time := 0.0
 
 @onready var _icon := $Icon as XmbIcon
 @onready var _title := $Title as XmbText
 @onready var _value := $Value as XmbText
 @onready var _subtitles: Array[XmbText] = [$Subtitle, $Subtitle2]
+
+
+func _ready() -> void:
+	set_process(is_focused)
+
+
+func _process(delta: float) -> void:
+	# Changes to hidden items would still cause frames to be drawn
+	if XMB_THEME.glow_period <= 0.0 or not _title.is_visible_in_tree():
+		return
+	_glow_time = fposmod(_glow_time + delta, XMB_THEME.glow_period)
+	_title.glow = _get_glow()
 
 
 ## Show the given entry. The item must be inside the scene tree.
@@ -103,12 +119,22 @@ func _update() -> void:
 	_icon.cell_size = size * icon_scale * lerpf(1.0, focused_scale, focus)
 	_icon.modulate = Color(Color.WHITE * XMB_THEME.item_icon_brightness, icon_opacity * lerpf(XMB_THEME.item_icon_opacity, 1.0, focus))
 
-	_title.glow = focus if is_focused else 0.0
+	_title.glow = _get_glow()
 	var title_opacity := text_opacity * lerpf(XMB_THEME.item_title_opacity, 1.0, focus)
 	_set_opacity(_title, title_opacity)
 	_set_opacity(_value, title_opacity)
 	for subtitle in _subtitles:
 		_set_opacity(subtitle, text_opacity * reveal * focus if is_focused else 0.0)
+
+
+# The glow of the focused title gets stronger and weaker at a constant rate
+func _get_glow() -> float:
+	if not is_focused:
+		return 0.0
+	if XMB_THEME.glow_period <= 0.0:
+		return focus
+	var pulse := pingpong(_glow_time * 2.0 / XMB_THEME.glow_period, 1.0)
+	return focus * lerpf(XMB_THEME.glow_minimum, 1.0, pulse)
 
 
 func _set_opacity(node: XmbText, opacity: float) -> void:

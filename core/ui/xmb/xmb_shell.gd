@@ -4,6 +4,7 @@ class_name XmbShell
 ## User interface with categories on a horizontal and items on a vertical axis
 
 const DIRECTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]
+const DEFAULT_MAX_FPS := 60
 const XMB_THEME := preload("res://core/ui/xmb/xmb_theme.tres")
 
 var state_machine := load("res://assets/state/state_machines/global_state_machine.tres") as StateMachine
@@ -13,7 +14,7 @@ var settings_manager := load("res://core/global/settings_manager.tres") as Setti
 var in_game_state := load("res://assets/state/states/in_game.tres") as State
 
 @onready var session := get_tree().get_first_node_in_group("session_host") as SessionHost
-@onready var background := $%Background as Control
+@onready var background := $%Background as XmbBackground
 @onready var dimmer := $%Dimmer as ColorRect
 @onready var stage := $%Stage as XmbStage
 @onready var menu_view := $%MenuView as XmbMenuView
@@ -27,8 +28,7 @@ var logger := Log.get_logger("XmbShell", Log.LEVEL.INFO)
 var _held_direction: StringName
 var _held_time := 0.0
 var _repeat_time := 0.0
-# The limits that apply while nothing is moving
-var _idle_max_fps := 0
+# The value that applies while nothing is animated
 var _idle_sleep_usec := 0
 
 
@@ -37,6 +37,7 @@ func _ready() -> void:
 	if not session:
 		logger.error("No session host found. This shell can only be used as part of a session.")
 		return
+	_idle_sleep_usec = OS.low_processor_usage_mode_sleep_usec
 	dimmer.color.a = XMB_THEME.overlay_dim
 	# Allows screenshots to be compared with each other
 	status_panel.fixed_time = OS.get_environment("OPENXMBUI_XMB_CLOCK")
@@ -46,8 +47,10 @@ func _ready() -> void:
 	session.input_manager.menu_requested.connect(_on_menu_requested)
 	state_machine.state_changed.connect(_on_state_changed)
 	session.app_visible_changed.connect(_update_visibility.unbind(1))
-	dialog.closed.connect(menu_view.show)
-	menu_view.moving_changed.connect(_on_moving_changed)
+	dialog.closed.connect(_on_dialog_closed)
+	menu_view.moving_changed.connect(_update_frame_rate.unbind(1))
+	for changed: Signal in [navigator.submenu_opened, navigator.submenu_closed, navigator.reset]:
+		changed.connect(_update_blur)
 
 	menu = XmbMenu.new(navigator, session)
 	menu.resume_requested.connect(_close_overlay)
@@ -80,18 +83,21 @@ func _get_repeat_interval() -> float:
 
 
 # Animate at the refresh rate of the display, unless the user has set a limit
-func _on_moving_changed(is_moving: bool) -> void:
+func _update_frame_rate() -> void:
 	var refresh_rate := ceili(DisplayServer.screen_get_refresh_rate())
-	if is_moving:
-		_idle_max_fps = Engine.max_fps
-		_idle_sleep_usec = OS.low_processor_usage_mode_sleep_usec
-	var has_limit := settings_manager.get_value("general", "max_fps", 0) as int > 0
-	if not is_moving or has_limit or refresh_rate <= _idle_max_fps:
-		Engine.max_fps = _idle_max_fps
+	var max_fps := settings_manager.get_value("general", "max_fps", 0) as int
+	var is_animated := background.is_visible_in_tree() or menu_view.is_processing()
+	if not is_animated or max_fps > 0 or refresh_rate <= DEFAULT_MAX_FPS:
+		Engine.max_fps = max_fps if max_fps > 0 else DEFAULT_MAX_FPS
 		OS.low_processor_usage_mode_sleep_usec = _idle_sleep_usec
 		return
 	Engine.max_fps = refresh_rate
 	OS.low_processor_usage_mode_sleep_usec = mini(_idle_sleep_usec, floori(1000000.0 / refresh_rate))
+
+
+# The menu and dialogs are easier to read in front of a blurred background
+func _update_blur() -> void:
+	background.is_blurred = navigator.get_depth() > 0 or dialog.visible
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -149,6 +155,12 @@ func _confirm() -> void:
 func _on_confirmation_requested(question: String, confirm_label: String, action: Callable) -> void:
 	menu_view.hide()
 	dialog.open(question, confirm_label, action)
+	_update_blur()
+
+
+func _on_dialog_closed() -> void:
+	menu_view.show()
+	_update_blur()
 
 
 func _back() -> void:
@@ -196,3 +208,4 @@ func _update_visibility() -> void:
 	visible = not is_app_visible or state_machine.current_state() == popup_state
 	background.visible = not is_app_visible
 	dimmer.visible = is_app_visible
+	_update_frame_rate()

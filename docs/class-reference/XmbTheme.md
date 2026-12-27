@@ -62,6 +62,8 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [shadow_blur](./#shadow_blur) | 2.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [glow_strength](./#glow_strength) | 1.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [glow_radius](./#glow_radius) | 4.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [glow_period](./#glow_period) | 1.168 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [glow_minimum](./#glow_minimum) | 0.5 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [status_left](./#status_left) | 369.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [status_center](./#status_center) | 436.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [status_height](./#status_height) | 58.0 |
@@ -88,6 +90,34 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [badged_icon_scale](./#badged_icon_scale) | 0.88 |
 | [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [badged_icon_offset](./#badged_icon_offset) | Vector2(0.07, -0.04) |
 | [Gradient](https://docs.godotengine.org/en/stable/classes/class_gradient.html) | [background](./#background) |  |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [background_brightness](./#background_brightness) | 1.0 |
+| [XmbPalette](../XmbPalette) | [background_palette](./#background_palette) |  |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [background_follows_month](./#background_follows_month) | false |
+| [XmbPalette[]](../XmbPalette) | [month_palettes](./#month_palettes) | [] |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [month_change_start](./#month_change_start) | 11.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [month_change_duration](./#month_change_duration) | 15.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [background_daylight](./#background_daylight) | 0.0 |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [background_follows_time](./#background_follows_time) | false |
+| [Curve](https://docs.godotengine.org/en/stable/classes/class_curve.html) | [daylight_curve](./#daylight_curve) |  |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [background_day_light](./#background_day_light) | 0.16 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [background_dusk_depth](./#background_dusk_depth) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [wave_speed](./#wave_speed) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [wave_amplitude](./#wave_amplitude) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [wave_start](./#wave_start) | 0.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [ribbon_thickness](./#ribbon_thickness) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [ribbon_opacity](./#ribbon_opacity) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [ribbon_day_opacity](./#ribbon_day_opacity) | 0.7 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [ribbon_layer_light](./#ribbon_layer_light) | 0.06 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [ribbon_highlight](./#ribbon_highlight) | 0.23 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [ribbon_highlight_sharpness](./#ribbon_highlight_sharpness) | 1.8 |
+| [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [particle_count](./#particle_count) | 1100 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [particle_speed](./#particle_speed) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [particle_size](./#particle_size) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [particle_opacity](./#particle_opacity) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [particle_color_strength](./#particle_color_strength) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [blur_strength](./#blur_strength) | 17.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [blur_enter_duration](./#blur_enter_duration) | 0.15 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [blur_exit_duration](./#blur_exit_duration) | 0.2 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_rule_height](./#dialog_rule_height) | 340.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [overlay_dim](./#overlay_dim) | 0.6 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [motion_time](./#motion_time) | 0.0613 |
@@ -542,6 +572,20 @@ The glow covers 1 - exp(-strength) of the background where it is densest
 
 
 Standard deviation of the blur
+### `glow_period`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) glow_period = <span style="color: red;">1.168</span>
+
+
+Seconds between two moments with the brightest glow. It does not pulsate if this is 0.
+### `glow_minimum`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) glow_minimum = <span style="color: red;">0.5</span>
+
+
+Lowest strength of the glow relative to the highest
 ### `status_left`
 
 
@@ -747,7 +791,217 @@ Size and position of the main icon while it has a badge
 [Gradient](https://docs.godotengine.org/en/stable/classes/class_gradient.html) background
 
 
-Colors of the background from top to bottom
+Brightness of the background from top to bottom at night
+### `background_brightness`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) background_brightness = <span style="color: red;">1.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `background_palette`
+
+
+[XmbPalette](../XmbPalette) background_palette
+
+
+Colors that are used unless they follow the month
+### `background_follows_month`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) background_follows_month = <span style="color: red;">false</span>
+
+
+Whether every month has its own colors
+### `month_palettes`
+
+
+[XmbPalette[]](../XmbPalette) month_palettes = <span style="color: red;">[]</span>
+
+
+Colors from January to December
+### `month_change_start`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) month_change_start = <span style="color: red;">11.0</span>
+
+
+Estimate: day of the month on which the colors start to change to those of the next month
+### `month_change_duration`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) month_change_duration = <span style="color: red;">15.0</span>
+
+
+Estimate: days until the colors of the next month are reached
+### `background_daylight`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) background_daylight = <span style="color: red;">0.0</span>
+
+
+Brightness that is used unless it follows the time, from 0 at night to 1 during the day
+### `background_follows_time`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) background_follows_time = <span style="color: red;">false</span>
+
+
+Whether the background is brighter during the day
+### `daylight_curve`
+
+
+[Curve](https://docs.godotengine.org/en/stable/classes/class_curve.html) daylight_curve
+
+
+Brightness from midnight to midnight. Eight times were measured, and the brightness between them is an estimate.
+### `background_day_light`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) background_day_light = <span style="color: red;">0.16</span>
+
+
+Light in the middle of the upper and the lower edge during the day
+### `background_dusk_depth`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) background_dusk_depth = <span style="color: red;">1.0</span>
+
+
+How much darker the upper half gets between day and night
+### `wave_speed`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) wave_speed = <span style="color: red;">1.0</span>
+
+
+Speed relative to the reference
+### `wave_amplitude`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) wave_amplitude = <span style="color: red;">1.0</span>
+
+
+Height of the waves relative to the reference
+### `wave_start`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) wave_start = <span style="color: red;">0.0</span>
+
+
+Seconds of motion that have passed when the background appears
+### `ribbon_thickness`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) ribbon_thickness = <span style="color: red;">1.0</span>
+
+
+Vertical size of the folds relative to the reference
+### `ribbon_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) ribbon_opacity = <span style="color: red;">1.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `ribbon_day_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) ribbon_day_opacity = <span style="color: red;">0.7</span>
+
+
+Opacity during the day relative to the night
+### `ribbon_layer_light`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) ribbon_layer_light = <span style="color: red;">0.06</span>
+
+
+Light of a layer of the ribbon that is seen from the front
+### `ribbon_highlight`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) ribbon_highlight = <span style="color: red;">0.23</span>
+
+
+Additional light of the folds, which are seen from the side
+### `ribbon_highlight_sharpness`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) ribbon_highlight_sharpness = <span style="color: red;">1.8</span>
+
+
+Higher values limit the light to a smaller part of the folds
+### `particle_count`
+
+
+[int](https://docs.godotengine.org/en/stable/classes/class_int.html) particle_count = <span style="color: red;">1100</span>
+
+
+Number of particles on a screen that is as wide as the reference
+### `particle_speed`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) particle_speed = <span style="color: red;">1.0</span>
+
+
+Speed relative to the reference
+### `particle_size`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) particle_size = <span style="color: red;">1.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `particle_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) particle_opacity = <span style="color: red;">1.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `particle_color_strength`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) particle_color_strength = <span style="color: red;">1.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `blur_strength`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) blur_strength = <span style="color: red;">17.0</span>
+
+
+Standard deviation of the blur behind submenus and dialogs
+### `blur_enter_duration`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) blur_enter_duration = <span style="color: red;">0.15</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `blur_exit_duration`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) blur_exit_duration = <span style="color: red;">0.2</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
 ### `dialog_rule_height`
 
 

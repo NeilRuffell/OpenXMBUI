@@ -2,10 +2,16 @@
 
 [ext_resource type="Script" path="res://core/ui/xmb/xmb_background.gd" id="1_script"]
 [ext_resource type="Shader" path="res://core/ui/xmb/xmb_background.gdshader" id="2_shader"]
+[ext_resource type="Shader" path="res://core/ui/xmb/xmb_ribbon_blur.gdshader" id="3_blur"]
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_background_colors.gd" id="4_colors"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
 resource_local_to_scene = true
 shader = ExtResource("2_shader")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+resource_local_to_scene = true
+shader = ExtResource("3_blur")
 
 [node name="XmbBackground" type="ColorRect"]
 material = SubResource("ShaderMaterial_bg")
@@ -16,3 +22,38 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
+
+[node name="Ribbon" type="SubViewport" parent="."]
+disable_3d = true
+transparent_bg = true
+use_hdr_2d = true
+msaa_2d = 2
+gui_disable_input = true
+
+[node name="Mesh" type="MeshInstance2D" parent="Ribbon"]
+
+[node name="SmallRibbon" type="SubViewport" parent="."]
+disable_3d = true
+transparent_bg = true
+use_hdr_2d = true
+msaa_2d = 2
+gui_disable_input = true
+
+[node name="Mesh" type="MeshInstance2D" parent="SmallRibbon"]
+
+[node name="BlurredRibbon" type="SubViewport" parent="."]
+disable_3d = true
+use_hdr_2d = true
+gui_disable_input = true
+
+[node name="Blur" type="ColorRect" parent="BlurredRibbon"]
+material = SubResource("ShaderMaterial_blur")
+
+[node name="Dust" type="MultiMeshInstance2D" parent="."]
+
+[node name="Colors" type="Node" parent="."]
+script = ExtResource("4_colors")
+
+[node name="Timer" type="Timer" parent="Colors"]
+wait_time = 60.0
+autostart = true

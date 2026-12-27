@@ -13,7 +13,7 @@ User interface with categories on a horizontal and items on a vertical axis
 | [SettingsManager](../SettingsManager) | [settings_manager](./#settings_manager) | <unknown> |
 | [State](../State) | [in_game_state](./#in_game_state) | <unknown> |
 | [SessionHost](../SessionHost) | [session](./#session) | <unknown> |
-| [Control](https://docs.godotengine.org/en/stable/classes/class_control.html) | [background](./#background) | <unknown> |
+| [XmbBackground](../XmbBackground) | [background](./#background) | <unknown> |
 | [ColorRect](https://docs.godotengine.org/en/stable/classes/class_colorrect.html) | [dimmer](./#dimmer) | <unknown> |
 | [XmbStage](../XmbStage) | [stage](./#stage) | <unknown> |
 | [XmbMenuView](../XmbMenuView) | [menu_view](./#menu_view) | <unknown> |
@@ -86,7 +86,7 @@ User interface with categories on a horizontal and items on a vertical axis
 ### `background`
 
 
-[Control](https://docs.godotengine.org/en/stable/classes/class_control.html) background
+[XmbBackground](../XmbBackground) background
 
 
 !!! note
