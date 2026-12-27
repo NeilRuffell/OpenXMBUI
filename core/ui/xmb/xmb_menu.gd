@@ -7,6 +7,8 @@ class_name XmbMenu
 signal resume_requested
 ## Emitted when an action should only run after the user has confirmed it
 signal confirmation_requested(question: String, confirm_label: String, action: Callable)
+## Emitted when the user has changed an option of a game
+signal options_changed
 
 ## Position of the "Game" category
 const GAME_CATEGORY := 6
@@ -231,8 +233,49 @@ func _update_games() -> void:
 	for item in library_manager.get_library_items():
 		if item.is_hidden or item.launch_items.is_empty():
 			continue
-		entries.append(_create_action(item.name, &"gamepad_item", _launch.bind(item)))
+		var game := _create_action(item.name, &"gamepad_item", _launch.bind(item))
+		game.get_options = _create_game_options.bind(item)
+		entries.append(game)
 	_navigator.set_children(_games, entries)
+
+
+func _create_game_options(item: LibraryItem) -> Array[XmbEntry]:
+	var launch_item := item.launch_items[0] as LibraryLaunchItem
+	var command := PackedStringArray([launch_item.command]) + launch_item.args
+	var information := XmbEntry.create("Information", &"info", "", [
+		XmbEntry.create("Title", &"", item.name),
+		XmbEntry.create("Source", &"", launch_item._provider_id.capitalize()),
+		XmbEntry.create("Command", &"", " ".join(command)),
+		XmbEntry.create("Identifier", &"", launch_item.provider_app_id),
+	])
+	return [
+		_create_action("Start", &"", _launch.bind(item)),
+		_create_resolution_option(launch_item),
+		information,
+	]
+
+
+func _create_resolution_option(launch_item: LibraryLaunchItem) -> XmbEntry:
+	var option := XmbEntry.create("Resolution", &"")
+	var game_resolution := launch_manager.game_resolution
+	if not game_resolution.is_supported():
+		option.value = "Unavailable"
+		return option
+	var current := game_resolution.get_choice(launch_item)
+	option.value = _get_resolution_name(current)
+	option.default_index = game_resolution.CHOICES.find(current)
+	for choice in game_resolution.CHOICES:
+		var select := func() -> void:
+			game_resolution.set_choice(launch_item, choice)
+			options_changed.emit()
+		var entry := _create_action(_get_resolution_name(choice), &"", select)
+		entry.value = "Current" if choice == current else ""
+		option.children.append(entry)
+	return option
+
+
+func _get_resolution_name(choice: String) -> String:
+	return choice if choice.contains("x") else choice.capitalize()
 
 
 # Launch the given game, or return to it if it is running already

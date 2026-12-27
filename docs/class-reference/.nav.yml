@@ -62,6 +62,7 @@ nav:
   - ./GameCard.md
   - ./GamepadDevice.md
   - ./GamepadMapper.md
+  - ./GameResolution.md
   - ./Gamescope.md
   - ./GamescopeInstance.md
   - ./GamescopeXWayland.md
@@ -248,6 +249,7 @@ nav:
   - ./XmbMenuView.md
   - ./XmbMotion.md
   - ./XmbNavigator.md
+  - ./XmbOptionsMenu.md
   - ./XmbPalette.md
   - ./XmbShell.md
   - ./XmbStage.md

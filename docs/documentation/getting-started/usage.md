@@ -15,6 +15,35 @@ Use `--shell <name>` to select the user interface:
 - `minimal` - A plain interface to test the session without the default interface
 - `xmb` - An interface with categories on a horizontal and items on a vertical axis
 
+## Options of a game
+
+In the `xmb` interface, press Triangle (Y on other controllers), `O` or the menu
+key while a game is selected:
+
+- `Start` - Launch the game
+- `Resolution` - The size of the screen that the game sees. It is saved for each
+  game and used the next time that the game is launched.
+- `Information` - The title, source, command and identifier of the game
+
+`Default` does not change the resolution and `Native` uses that of the Gamescope
+output. Gamescope scales the picture to the output and keeps its aspect ratio
+unless it was started with another scaler. A resolution above that of the output is
+scaled down. The user interface keeps its own resolution.
+
+Limitations:
+
+- This needs Gamescope with a separate XWayland server for games
+  (`--xwayland-count 2`). Otherwise the menu shows `Unavailable`.
+- Games that use Wayland directly are not affected. They always see the output of
+  Gamescope.
+- All running games share one resolution. A game that is launched while another one
+  is running uses the current resolution.
+- A game can still choose another resolution in its own settings.
+- Steam games have not been tested. If Steam is already running outside of
+  Gamescope, it starts the game there and the resolution has no effect.
+- The setting of a game from a `.desktop` file belongs to the path of that file. It
+  starts again at `Default` if the file is moved or renamed.
+
 ## File Locations
 
 OpenXMBUI stores its configuration in

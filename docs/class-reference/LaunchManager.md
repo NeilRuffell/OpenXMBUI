@@ -37,6 +37,7 @@ The LaunchManager class is responsible starting and managing the lifecycle of ga
 | [State](../State) | [in_game_state](./#in_game_state) | <Object> |
 | [State](../State) | [in_game_menu_state](./#in_game_menu_state) | <Object> |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [PID](./#PID) | <unknown> |
+| [GameResolution](../GameResolution) | [game_resolution](./#game_resolution) | <unknown> |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [should_manage_overlay](./#should_manage_overlay) | true |
 | [CustomLogger](../CustomLogger) | [logger](./#logger) | <unknown> |
 
@@ -116,6 +117,15 @@ The LaunchManager class is responsible starting and managing the lifecycle of ga
 
 
 [int](https://docs.godotengine.org/en/stable/classes/class_int.html) PID
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `game_resolution`
+
+
+[GameResolution](../GameResolution) game_resolution
 
 
 !!! note

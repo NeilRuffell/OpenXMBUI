@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_options_menu.gd" id="1_options"]
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_text.gd" id="2_text"]
+
+[node name="OptionsMenu" type="Node2D"]
+script = ExtResource("1_options")
+
+[node name="Shade" type="ColorRect" parent="."]
+offset_left = -4000.0
+offset_top = -4000.0
+offset_right = 4000.0
+offset_bottom = 4000.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Panel" type="Node2D" parent="."]
+
+[node name="Fill" type="ColorRect" parent="Panel"]
+offset_top = -4000.0
+offset_right = 4000.0
+offset_bottom = 4000.0
+mouse_filter = 2
+
+[node name="Edge" type="ColorRect" parent="Panel"]
+offset_top = -4000.0
+offset_right = 1.0
+offset_bottom = 4000.0
+mouse_filter = 2
+
+[node name="Title" type="Node2D" parent="Panel"]
+script = ExtResource("2_text")
+style = 1
+
+[node name="Rows" type="Node2D" parent="Panel"]

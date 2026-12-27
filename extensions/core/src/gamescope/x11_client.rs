@@ -1100,6 +1100,77 @@ impl GamescopeXWayland {
         self.baselayer_apps = app_ids;
     }
 
+    /// Returns the number that Gamescope uses to identify this XWayland instance.
+    /// Returns -1 if it is unknown.
+    #[func]
+    fn get_server_id(&self) -> i64 {
+        match self
+            .xwayland
+            .get_one_xprop(self.root_window_id, GamescopeAtom::XwaylandServerId)
+        {
+            Ok(id) => id.map_or(-1, i64::from),
+            Err(e) => {
+                log::debug!("Failed to get XWayland server id: {e:?}");
+                -1
+            }
+        }
+    }
+
+    /// Requests another resolution for the XWayland instance with the given server id. The
+    /// resolution is limited to that of the output, unless super resolution is allowed.
+    /// Only works on the primary instance. Returns zero if the request was sent.
+    #[func]
+    fn set_mode_control(
+        &self,
+        server_id: u32,
+        width: u32,
+        height: u32,
+        allow_super_resolution: bool,
+    ) -> i32 {
+        if !self.is_primary {
+            log::debug!("XWayland instance is not primary!");
+            return -1;
+        }
+        let super_resolution = u32::from(allow_super_resolution);
+        if let Err(e) = self
+            .xwayland
+            .set_mode_control(server_id, width, height, super_resolution)
+        {
+            log::debug!("Failed to request {width}x{height} for server {server_id}: {e:?}");
+            return -1;
+        }
+        0
+    }
+
+    /// Returns true until Gamescope has applied the last request of
+    /// [method set_mode_control]
+    #[func]
+    fn is_mode_control_pending(&self) -> bool {
+        match self
+            .xwayland
+            .has_xprop(self.root_window_id, GamescopeAtom::ModeControl)
+        {
+            Ok(is_pending) => is_pending,
+            Err(e) => {
+                log::debug!("Failed to check for a mode control request: {e:?}");
+                false
+            }
+        }
+    }
+
+    /// Removes a request that Gamescope has not applied. Returns zero if operation succeeds.
+    #[func]
+    fn remove_mode_control(&self) -> i32 {
+        if let Err(e) = self
+            .xwayland
+            .remove_xprop(self.root_window_id, GamescopeAtom::ModeControl)
+        {
+            log::debug!("Failed to remove mode control request: {e:?}");
+            return -1;
+        }
+        0
+    }
+
     /// Request a screenshot from Gamescope
     #[func]
     fn request_screenshot(&self) {

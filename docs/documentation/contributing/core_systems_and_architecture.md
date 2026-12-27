@@ -72,6 +72,13 @@ Plugins can add to a shell that has an `OverlayContainer`, or a node in the
 `quick-bar` group with an `add_child_menu` method. `minimal_shell.gd` is a small
 example of a complete shell.
 
+`launch_manager.game_resolution` holds the resolution for each game. The launch
+manager applies it before it starts a game and restores the previous one when no game
+is left. It writes `GAMESCOPE_XWAYLAND_MODE_CONTROL` (server, width, height, allow
+super resolution) to the root window of the primary XWayland. Gamescope removes the
+property when it is done, and the size of the root window of the game server is then
+compared with the request. If this fails, the game starts at the previous resolution.
+
 Overlay mode (`--overlay-mode`) is not a shell. It runs over another launcher and
 has its own scene.
 

@@ -199,6 +199,21 @@ class_name XmbTheme
 ## Distance of the lines above and below a dialog from the screen centre
 @export var dialog_rule_height := 340.0
 
+@export_group("Options menu")
+@export var options_width := 600.0
+## Opacity of the black layer between the menu and the interface behind it
+@export var options_dim := 0.45
+@export var options_panel_color := Color(0.04, 0.04, 0.045, 0.72)
+@export var options_edge_color := Color(1, 1, 1, 0.28)
+## Distance between the edge of the menu and its text
+@export var options_margin := 56.0
+@export var options_title_position := 350.0
+## Height of the first entry
+@export var options_top := 275.0
+@export var options_pitch := 54.0
+## Pitch of entries with a second line
+@export var options_information_pitch := 84.0
+
 @export_group("Overlay")
 ## Opacity of the black layer between the menu and a running game
 @export var overlay_dim := 0.6

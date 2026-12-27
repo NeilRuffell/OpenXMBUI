@@ -67,6 +67,12 @@ static func from_dict(d: Dictionary) -> LibraryLaunchItem:
 	return item
 
 
+## Returns text that identifies the game, even if its name or its command changes
+func get_stable_id() -> String:
+	var id := provider_app_id if not provider_app_id.is_empty() else name
+	return "%s:%s" % [_provider_id, id]
+
+
 ## Returns a numerical app ID associated with the launch item
 func get_app_id() -> int:
 	# If this launch item launches a Steam game, use the Steam app id instead

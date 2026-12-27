@@ -16,6 +16,7 @@ A category, an item, or an item of a submenu
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [empty_text](./#empty_text) |  |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [default_index](./#default_index) | 0 |
 | [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) | [action](./#action) |  |
+| [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) | [get_options](./#get_options) |  |
 
 ## Methods
 
@@ -93,6 +94,13 @@ Index of the child that is focused the first time the entry is opened
 
 
 Called when the entry is confirmed and it has no children
+### `get_options`
+
+
+[Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) get_options
+
+
+Returns the entries of the options menu, or is empty if there is no such menu
 
 
 

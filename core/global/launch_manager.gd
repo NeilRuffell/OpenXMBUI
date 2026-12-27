@@ -52,6 +52,7 @@ var PID: int = OS.get_process_id()
 var _xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
 var _xwayland_ogui := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_OGUI)
 var _xwayland_game := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_GAME)
+var game_resolution := GameResolution.new()
 var _sandbox := Sandbox.get_sandbox()
 var _current_app: RunningApp
 var _pid_to_windows := {}
@@ -262,9 +263,20 @@ func launch(app: LibraryLaunchItem) -> RunningApp:
 	running_app.window_ids_changed.connect(remove_focus)
 
 	# Run the application
+	await _apply_resolution(app)
 	running_app.start()
 
 	return running_app
+
+
+# Apps share their XWayland instance, so the resolution must not change below another app
+func _apply_resolution(app: LibraryLaunchItem) -> void:
+	if _running.size() > 1:
+		logger.info("Keeping the resolution, because another app is running")
+		return
+	var error := await game_resolution.apply(app)
+	if error != OK:
+		logger.warn("Unable to use the chosen resolution for", app.name, "-", error_string(error))
 
 
 ## Launches the given app in the background. Returns the [RunningApp] instance.
@@ -583,6 +595,8 @@ func _on_app_state_changed(from: RunningApp.STATE, to: RunningApp.STATE, app: Ru
 	logger.debug("Cleaning up pid {0}".format([app.pid]))
 	_remove_running(app)
 	logger.debug("Currently running apps:", _running)
+	if _running.is_empty():
+		game_resolution.restore()
 	if state_machine.has_state(in_game_state) and _running.size() == 0:
 		logger.info("No more apps are running. Removing in-game state.")
 		_current_app = null

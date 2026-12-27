@@ -19,6 +19,7 @@ var in_game_state := load("res://assets/state/states/in_game.tres") as State
 @onready var stage := $%Stage as XmbStage
 @onready var menu_view := $%MenuView as XmbMenuView
 @onready var dialog := $%Dialog as XmbDialog
+@onready var options_menu := $%OptionsMenu as XmbOptionsMenu
 @onready var status_panel := $%StatusPanel as XmbStatusPanel
 
 var navigator := XmbNavigator.new()
@@ -48,13 +49,16 @@ func _ready() -> void:
 	state_machine.state_changed.connect(_on_state_changed)
 	session.app_visible_changed.connect(_update_visibility.unbind(1))
 	dialog.closed.connect(_on_dialog_closed)
+	options_menu.closed.connect(_update_blur)
 	menu_view.moving_changed.connect(_update_frame_rate.unbind(1))
+	options_menu.moving_changed.connect(_update_frame_rate.unbind(1))
 	for changed: Signal in [navigator.submenu_opened, navigator.submenu_closed, navigator.reset]:
 		changed.connect(_update_blur)
 
 	menu = XmbMenu.new(navigator, session)
 	menu.resume_requested.connect(_close_overlay)
 	menu.confirmation_requested.connect(_on_confirmation_requested)
+	menu.options_changed.connect(options_menu.refresh)
 	menu_view.bind(navigator)
 	state_machine.push_state.call_deferred(menu_state)
 
@@ -86,7 +90,7 @@ func _get_repeat_interval() -> float:
 func _update_frame_rate() -> void:
 	var refresh_rate := ceili(DisplayServer.screen_get_refresh_rate())
 	var max_fps := settings_manager.get_value("general", "max_fps", 0) as int
-	var is_animated := background.is_visible_in_tree() or menu_view.is_processing()
+	var is_animated := background.is_visible_in_tree() or menu_view.is_processing() or options_menu.is_processing()
 	if not is_animated or max_fps > 0 or refresh_rate <= DEFAULT_MAX_FPS:
 		Engine.max_fps = max_fps if max_fps > 0 else DEFAULT_MAX_FPS
 		OS.low_processor_usage_mode_sleep_usec = _idle_sleep_usec
@@ -97,7 +101,7 @@ func _update_frame_rate() -> void:
 
 # The menu and dialogs are easier to read in front of a blurred background
 func _update_blur() -> void:
-	background.is_blurred = navigator.get_depth() > 0 or dialog.visible
+	background.is_blurred = navigator.get_depth() > 0 or dialog.visible or options_menu.is_open
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -120,6 +124,29 @@ func _gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ogui_east"):
 		accept_event()
 		_back()
+		return
+	if _is_options_event(event):
+		accept_event()
+		_toggle_options()
+
+
+# InputPlumber sends the upper button as "north" or "west", depending on the controller
+func _is_options_event(event: InputEvent) -> bool:
+	if event.is_action_pressed("ogui_options"):
+		return true
+	return event is InputEventAction and event.is_pressed() and event.action in [&"ogui_north", &"ogui_west"]
+
+
+# Open the options of the focused game, or close them
+func _toggle_options() -> void:
+	if options_menu.is_open:
+		options_menu.close()
+		return
+	var focused := navigator.get_focused()
+	if dialog.visible or not focused or not focused.get_options.is_valid():
+		return
+	options_menu.open(focused)
+	_update_blur()
 
 
 func _hold(direction: StringName) -> void:
@@ -134,6 +161,9 @@ func _move(direction: StringName) -> void:
 	if dialog.visible:
 		dialog.move_selection()
 		return
+	if options_menu.is_open:
+		_move_options(direction)
+		return
 	match direction:
 		&"ui_left":
 			navigator.move_category(-1)
@@ -145,9 +175,19 @@ func _move(direction: StringName) -> void:
 			navigator.move_item(1)
 
 
+func _move_options(direction: StringName) -> void:
+	if direction == &"ui_up":
+		options_menu.move_selection(-1)
+	elif direction == &"ui_down":
+		options_menu.move_selection(1)
+
+
 func _confirm() -> void:
 	if dialog.visible:
 		dialog.confirm()
+		return
+	if options_menu.is_open:
+		options_menu.confirm()
 		return
 	navigator.confirm()
 
@@ -166,6 +206,9 @@ func _on_dialog_closed() -> void:
 func _back() -> void:
 	if dialog.visible:
 		dialog.close()
+		return
+	if options_menu.is_open:
+		options_menu.back()
 		return
 	if navigator.back():
 		return
@@ -189,6 +232,7 @@ func _on_menu_requested() -> void:
 
 func _close_overlay() -> void:
 	dialog.close()
+	options_menu.close()
 	menu.focus_launched()
 	state_machine.remove_state(popup_state)
 
@@ -196,6 +240,7 @@ func _close_overlay() -> void:
 func _on_state_changed(_from: State, to: State) -> void:
 	_update_visibility()
 	if to == in_game_state:
+		options_menu.close()
 		release_focus()
 		return
 	if visible:

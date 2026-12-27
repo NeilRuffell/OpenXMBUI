@@ -119,6 +119,15 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [blur_enter_duration](./#blur_enter_duration) | 0.15 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [blur_exit_duration](./#blur_exit_duration) | 0.2 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_rule_height](./#dialog_rule_height) | 340.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_width](./#options_width) | 600.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_dim](./#options_dim) | 0.45 |
+| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [options_panel_color](./#options_panel_color) | Color(0.04, 0.04, 0.045, 0.72) |
+| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [options_edge_color](./#options_edge_color) | Color(1, 1, 1, 0.28) |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_margin](./#options_margin) | 56.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_title_position](./#options_title_position) | 350.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_top](./#options_top) | 275.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_pitch](./#options_pitch) | 54.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_information_pitch](./#options_information_pitch) | 84.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [overlay_dim](./#overlay_dim) | 0.6 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [motion_time](./#motion_time) | 0.0613 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_reveal_delay](./#submenu_reveal_delay) | 0.133 |
@@ -1009,6 +1018,79 @@ Standard deviation of the blur behind submenus and dialogs
 
 
 Distance of the lines above and below a dialog from the screen centre
+### `options_width`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_width = <span style="color: red;">600.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_dim`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_dim = <span style="color: red;">0.45</span>
+
+
+Opacity of the black layer between the menu and the interface behind it
+### `options_panel_color`
+
+
+[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) options_panel_color = <span style="color: red;">Color(0.04, 0.04, 0.045, 0.72)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_edge_color`
+
+
+[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) options_edge_color = <span style="color: red;">Color(1, 1, 1, 0.28)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_margin`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_margin = <span style="color: red;">56.0</span>
+
+
+Distance between the edge of the menu and its text
+### `options_title_position`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_title_position = <span style="color: red;">350.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_top`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_top = <span style="color: red;">275.0</span>
+
+
+Height of the first entry
+### `options_pitch`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_pitch = <span style="color: red;">54.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_information_pitch`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_information_pitch = <span style="color: red;">84.0</span>
+
+
+Pitch of entries with a second line
 ### `overlay_dim`
 
 

@@ -26,6 +26,8 @@ var empty_text: String
 var default_index := 0
 ## Called when the entry is confirmed and it has no children
 var action: Callable
+## Returns the entries of the options menu, or is empty if there is no such menu
+var get_options: Callable
 
 
 static func create(entry_title: String, entry_icon: StringName, entry_subtitle := "", entry_children: Array[XmbEntry] = []) -> XmbEntry:
