@@ -171,11 +171,33 @@ impl IResource for GamescopeInstance {
     }
 }
 
-/// Returns the names of every X11 display that is a Gamescope XWayland
+/// Returns the X11 displays of the Gamescope session that started this process.
+/// Returns an empty set if the primary display of the session is not known. This
+/// is the case if Gamescope did not pass its displays to this process, or if this
+/// process was started on a game display.
+fn get_session_displays() -> HashSet<String> {
+    let mut displays: HashSet<String> = env::vars_os()
+        .filter_map(|(key, display)| Some((key.into_string().ok()?, display.into_string().ok()?)))
+        .filter(|(key, _)| key.starts_with("STEAM_GAME_DISPLAY_"))
+        .map(|(_, display)| display)
+        .collect();
+    let Ok(primary) = env::var("DISPLAY") else {
+        return HashSet::new();
+    };
+    if displays.is_empty() || !displays.insert(primary) {
+        return HashSet::new();
+    }
+    displays
+}
+
+/// Returns the names of every X11 display that is a Gamescope XWayland. Displays
+/// of other Gamescope sessions are skipped if the current session is known.
 fn discover_gamescope_displays() -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let session_displays = get_session_displays();
     let mut seen = HashSet::new();
     let displays = gamescope_x11_client::discover_x11_displays()?
         .into_iter()
+        .filter(|display| session_displays.is_empty() || session_displays.contains(display))
         .filter(|display| seen.insert(display.clone()));
 
     let probes: Vec<(String, mpsc::Receiver<bool>)> = displays
