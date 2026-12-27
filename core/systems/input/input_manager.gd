@@ -11,9 +11,12 @@ class_name InputManager
 ## To include this functionality, add this as a node to the root node in the
 ## scene tree.
 
-## Reference to the on-screen keyboard instance to open when the OSK action is
-## pressed.
-var osk := load("res://core/global/keyboard_instance.tres") as KeyboardInstance
+## Emitted when the user wants to open or close the main menu
+signal menu_requested
+## Emitted when the user wants to open or close the quick bar
+signal quick_bar_requested
+## Emitted when the user wants to open or close the on-screen keyboard
+signal osk_requested
 
 ## The audio manager to use to adjust the audio when audio input events happen.
 var audio_manager := load("res://core/global/audio_manager.tres") as AudioManager
@@ -23,15 +26,7 @@ var input_plumber := load("res://core/systems/input/input_plumber.tres") as Inpu
 var launch_manager := load("res://core/global/launch_manager.tres") as LaunchManager
 ## The Global State Machine
 var state_machine := load("res://assets/state/state_machines/global_state_machine.tres") as StateMachine
-## State machine to use to switch menu states in response to input events.
-var popup_state_machine := (
-	preload("res://assets/state/state_machines/popup_state_machine.tres") as StateMachine
-)
-var in_game_menu_state := preload("res://assets/state/states/in_game_menu.tres") as State
-var main_menu_state := preload("res://assets/state/states/main_menu.tres") as State
-var quick_bar_state := preload("res://assets/state/states/quick_bar_menu.tres") as State
-var osk_state := preload("res://assets/state/states/osk.tres") as State
-var popup_state := preload("res://assets/state/states/popup.tres") as State
+var in_game_state := preload("res://assets/state/states/in_game.tres") as State
 
 ## Map of pressed actions to prevent double inputs
 var actions_pressed := {}
@@ -272,6 +267,7 @@ func _guide_input(event: InputEvent) -> void:
 	if is_action_pressed("ogui_guide_action"):
 		logger.debug("Guide released. Additional events used guide action, ignoring.")
 		action_release(dbus_path, "ogui_guide_action")
+		_resume_app_input()
 		return
 
 	# Emit the main menu action if this was not a guide action
@@ -286,15 +282,10 @@ func _main_menu_input(event: InputEvent) -> void:
 	if event.is_pressed():
 		return
 
-	# Open the main menu
-	var state := popup_state_machine.current_state()
-
-	if state == main_menu_state:
-		popup_state_machine.pop_state()
-	elif state in [quick_bar_state, osk_state]:
-		popup_state_machine.replace_state(main_menu_state)
-	else:
-		popup_state_machine.push_state(main_menu_state)
+	var was_in_game := state_machine.current_state() == in_game_state
+	menu_requested.emit()
+	if was_in_game:
+		_resume_app_input()
 
 
 ## Handle quick bar menu events to open the quick bar menu
@@ -303,13 +294,7 @@ func _on_quick_bar_open(event: InputEvent) -> void:
 	if not event.is_pressed():
 		return
 
-	var state := popup_state_machine.current_state()
-	if state == quick_bar_state:
-		popup_state_machine.pop_state()
-	elif state in [main_menu_state, in_game_menu_state, osk_state]:
-		popup_state_machine.replace_state(quick_bar_state)
-	else:
-		popup_state_machine.push_state(quick_bar_state)
+	quick_bar_requested.emit()
 
 
 ## Handle OSK events for bringing up the on-screen keyboard
@@ -318,21 +303,16 @@ func _osk_input(event: InputEvent) -> void:
 	if not event.is_pressed():
 		return
 
-	var state := popup_state_machine.current_state()
-	if state == osk_state:
-		osk.close()
-		popup_state_machine.pop_state()
+	osk_requested.emit()
+
+
+## Give input back to the running app if nothing was opened over it. InputPlumber
+## stops sending input to the app as soon as the guide button is pressed.
+func _resume_app_input() -> void:
+	if state_machine.current_state() != in_game_state:
 		return
-
-	if state in [main_menu_state, in_game_menu_state, quick_bar_state]:
-		popup_state_machine.replace_state(osk_state)
-	else:
-		popup_state_machine.push_state(osk_state)
-	state_machine.push_state(popup_state)
-
-	var context := KeyboardContext.new()
-	context.type = KeyboardContext.TYPE.X11
-	osk.open(context)
+	input_plumber.set_intercept_mode(InputPlumberInstance.INTERCEPT_MODE_PASS)
+	launch_manager.set_app_gamepad_profile(launch_manager.get_current_app())
 
 
 ## Handle audio input events such as mute, volume up, and volume down

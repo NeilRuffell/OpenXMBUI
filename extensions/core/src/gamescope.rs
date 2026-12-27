@@ -5,8 +5,10 @@ use std::env;
 use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
+use tokio::net::UnixStream;
 use x11_client::GamescopeXWayland;
 
+use crate::RUNTIME;
 use gamescope_x11_client::atoms::GamescopeAtom;
 use gamescope_x11_client::xwayland::XWayland;
 
@@ -171,34 +173,31 @@ impl IResource for GamescopeInstance {
     }
 }
 
-/// Returns the X11 displays of the Gamescope session that started this process.
-/// Returns an empty set if the primary display of the session is not known. This
-/// is the case if Gamescope did not pass its displays to this process, or if this
-/// process was started on a game display.
-fn get_session_displays() -> HashSet<String> {
-    let mut displays: HashSet<String> = env::vars_os()
-        .filter_map(|(key, display)| Some((key.into_string().ok()?, display.into_string().ok()?)))
-        .filter(|(key, _)| key.starts_with("STEAM_GAME_DISPLAY_"))
-        .map(|(_, display)| display)
-        .collect();
-    let Ok(primary) = env::var("DISPLAY") else {
-        return HashSet::new();
-    };
-    if displays.is_empty() || !displays.insert(primary) {
-        return HashSet::new();
-    }
-    displays
+/// Returns the PID of the process that listens on the given X11 display. For a
+/// Gamescope XWayland this is the Gamescope process, so displays with the same
+/// owner are part of the same session.
+fn get_display_owner(display: &str) -> Option<i32> {
+    let number = display.strip_prefix(':')?.split('.').next()?;
+    let path = format!("/tmp/.X11-unix/X{number}");
+    let socket = RUNTIME.block_on(UnixStream::connect(path)).ok()?;
+    socket.peer_cred().ok()?.pid().filter(|pid| *pid > 0)
 }
 
-/// Returns the names of every X11 display that is a Gamescope XWayland. Displays
-/// of other Gamescope sessions are skipped if the current session is known.
+/// Returns the names of every X11 display that is a Gamescope XWayland of the
+/// current session. Displays of all sessions are used if the current session
+/// cannot be identified.
 fn discover_gamescope_displays() -> Result<Vec<String>, Box<dyn std::error::Error>> {
-    let session_displays = get_session_displays();
+    let session = env::var("DISPLAY")
+        .ok()
+        .and_then(|display| get_display_owner(&display));
+    if session.is_none() {
+        log::warn!("Unable to identify the current session; using every Gamescope display");
+    }
     let mut seen = HashSet::new();
     let displays = gamescope_x11_client::discover_x11_displays()?
         .into_iter()
-        .filter(|display| session_displays.is_empty() || session_displays.contains(display))
-        .filter(|display| seen.insert(display.clone()));
+        .filter(|display| seen.insert(display.clone()))
+        .filter(|display| session.is_none() || get_display_owner(display) == session);
 
     let probes: Vec<(String, mpsc::Receiver<bool>)> = displays
         .map(|display| {

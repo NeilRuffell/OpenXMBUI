@@ -177,7 +177,7 @@ func update(all_windows: PackedInt64Array, app_pids: PackedInt64Array) -> void:
 			self.app_type = discover_app_type(all_windows, app_pids)
 			if self.app_type != APP_TYPE.UNKNOWN:
 				app_type_detected.emit()
-				self.update(all_windows, app_pids)
+				self.update(self.window_ids, app_pids)
 		APP_TYPE.X11:
 			update_xwayland_app(all_windows, app_pids)
 		APP_TYPE.WAYLAND:
@@ -193,6 +193,13 @@ func discover_app_type(all_windows: PackedInt64Array, app_pids: PackedInt64Array
 	var xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
 	var focused_app := xwayland_primary.focused_app
 	var focusable_apps := xwayland_primary.focusable_apps
+	if (self.app_id == focused_app or self.app_id in focusable_apps) and self.window_ids.is_empty():
+		# The app may have created its window after the given list of windows was read
+		var xwayland := gamescope.get_xwayland_by_name(display)
+		if xwayland:
+			var current_windows := xwayland.get_all_windows(xwayland.root_window_id)
+			self.window_ids = self.get_all_window_ids(current_windows, app_pids)
+
 	if (self.app_id == focused_app or self.app_id in focusable_apps) and self.window_ids.is_empty():
 		logger.debug("Discovered app type: Wayland")
 		return APP_TYPE.WAYLAND

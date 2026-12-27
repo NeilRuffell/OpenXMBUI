@@ -7,6 +7,13 @@
 - `ESC` - Back/menu
 
 
+## User interfaces
+
+Use `--shell <name>` to select the user interface:
+
+- `card` - The default interface
+- `minimal` - A plain interface to test the session without the default interface
+
 ## File Locations
 
 OpenXMBUI stores its configuration in

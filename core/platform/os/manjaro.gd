@@ -96,6 +96,8 @@ func _set_default_theme(root: Window) -> void:
 	# Set the theme when the main node is ready
 	var on_main_ready := func():
 		var current_theme = main.theme
+		if not current_theme:
+			return
 		if theme_path != "" && current_theme.resource_path != theme_path:
 			logger.debug("Setting theme to: " + theme_path)
 			var loaded_theme = load(theme_path)
@@ -106,4 +108,7 @@ func _set_default_theme(root: Window) -> void:
 				main.call_deferred("set_theme", loaded_theme)
 			else:
 				logger.debug("Unable to load theme")
+	if main.is_node_ready():
+		on_main_ready.call()
+		return
 	main.ready.connect(on_main_ready)

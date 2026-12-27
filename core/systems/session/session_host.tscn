@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://iy1gmp4ag6s8"]
+
+[ext_resource type="Script" uid="uid://dd6jr6ln02lsy" path="res://core/systems/session/session_host.gd" id="1_session"]
+[ext_resource type="PackedScene" uid="uid://n83wlhmmsu3j" path="res://core/systems/input/input_manager.tscn" id="1_34t85"]
+[ext_resource type="PackedScene" uid="uid://dlegwm7jqfe2i" path="res://core/systems/boxart/boxart_local.tscn" id="2_600i0"]
+[ext_resource type="PackedScene" uid="uid://ch6qw6obetalo" path="res://core/systems/library/library_desktop.tscn" id="3_68bes"]
+[ext_resource type="Script" uid="uid://dbad1aoty3n0n" path="res://core/systems/input/input_icon_processor.gd" id="3_y116l"]
+[ext_resource type="Script" uid="uid://yhfpudolgixq" path="res://core/systems/gamescope/gamescope.gd" id="4_ksi1t"]
+[ext_resource type="PackedScene" uid="uid://uam46dtvo2yh" path="res://core/systems/plugin/plugin_manager.tscn" id="5_dv70s"]
+[ext_resource type="GamescopeInstance" uid="uid://chd0nc6gbfnw0" path="res://core/systems/gamescope/gamescope.tres" id="5_wmkau"]
+[ext_resource type="PackedScene" uid="uid://dnq5j20fbcrwx" path="res://core/systems/power/power_saver.tscn" id="8_hyc1j"]
+[ext_resource type="Script" uid="uid://cbjiip4mn0xuh" path="res://core/systems/power/power_manager.gd" id="10_opsp8"]
+[ext_resource type="UPowerInstance" uid="uid://pgiv8yxro3n8" path="res://core/systems/power/power_manager.tres" id="11_nk5v7"]
+[ext_resource type="Script" uid="uid://b2kun21dodmfw" path="res://core/systems/performance/power_station.gd" id="13_tag7s"]
+[ext_resource type="PowerStationInstance" uid="uid://c2mmrnh3rcs58" path="res://core/systems/performance/power_station.tres" id="14_a5vk3"]
+[ext_resource type="Script" uid="uid://d1el4od5x5et0" path="res://core/systems/launcher/launcher.gd" id="14_fs00k"]
+[ext_resource type="Script" uid="uid://c8sid1jrpjqlx" path="res://core/systems/network/network_manager.gd" id="14_rqu7s"]
+[ext_resource type="NetworkManagerInstance" uid="uid://cmwavccnjwpr0" path="res://core/systems/network/network_manager.tres" id="15_k47ua"]
+[ext_resource type="ResourceRegistry" uid="uid://bsr58xihnpn1j" path="res://core/systems/resource/resource_registry.tres" id="15_ne50o"]
+[ext_resource type="Script" uid="uid://ompm0veql0ng" path="res://core/systems/ipc/pipe_manager.gd" id="17_s6ods"]
+
+[node name="SessionHost" type="Node" groups=["session_host"]]
+script = ExtResource("1_session")
+
+[node name="InputIconProcessor" type="Node" parent="."]
+script = ExtResource("3_y116l")
+
+[node name="Gamescope" type="Node" parent="."]
+script = ExtResource("4_ksi1t")
+instance = ExtResource("5_wmkau")
+
+[node name="BoxArtLocal" parent="." instance=ExtResource("2_600i0")]
+
+[node name="DesktopLibrary" parent="." instance=ExtResource("3_68bes")]
+
+[node name="PluginManager" parent="." instance=ExtResource("5_dv70s")]
+
+[node name="PowerManager" type="Node" parent="."]
+script = ExtResource("10_opsp8")
+instance = ExtResource("11_nk5v7")
+
+[node name="Launcher" type="Node" parent="."]
+script = ExtResource("14_fs00k")
+
+[node name="PowerStation" type="Node" parent="."]
+script = ExtResource("13_tag7s")
+instance = ExtResource("14_a5vk3")
+
+[node name="NetworkManager" type="Node" parent="."]
+script = ExtResource("14_rqu7s")
+instance = ExtResource("15_k47ua")
+
+[node name="ResourceProcessor" type="ResourceProcessor" parent="."]
+registry = ExtResource("15_ne50o")
+
+[node name="PipeManager" type="Node" parent="."]
+script = ExtResource("17_s6ods")
+metadata/_custom_type_script = "uid://ompm0veql0ng"
+
+[node name="PowerSaver" parent="." instance=ExtResource("8_hyc1j")]
+
+[node name="InputManager" parent="." instance=ExtResource("1_34t85")]

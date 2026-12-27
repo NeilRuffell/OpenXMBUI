@@ -12,6 +12,10 @@ class_name OverlayInputManager
 ## scene tree.
 
 var menu_state_machine := preload("res://assets/state/state_machines/menu_state_machine.tres") as StateMachine
+var popup_state_machine := preload("res://assets/state/state_machines/popup_state_machine.tres") as StateMachine
+var in_game_menu_state := preload("res://assets/state/states/in_game_menu.tres") as State
+var main_menu_state := preload("res://assets/state/states/main_menu.tres") as State
+var quick_bar_state := preload("res://assets/state/states/quick_bar_menu.tres") as State
 var base_state = preload("res://assets/state/states/in_game.tres") as State
 
 # Called when the node enters the scene tree for the first time.

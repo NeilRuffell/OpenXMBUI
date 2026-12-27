@@ -36,6 +36,44 @@ as well as compiled [GDExtension](https://docs.godotengine.org/en/stable/tutoria
 code from the `extensions` folder. Some 3rd party libraries include the
 [GUT testing framework ](https://github.com/bitwes/Gut) and more.
 
+### Session and shells
+
+The user interface is separate from everything else in the application:
+
+- `core/systems/session/session_host.tscn` is the `SessionHost`. It owns the
+  nodes that drive Gamescope, InputPlumber, the library, plugins and system
+  services. It also decides whether the launcher or the running app has input,
+  and stops launched apps on exit. It does not use any scene of a user interface.
+- A *shell* is a user interface that is mounted in the session. `core/main.gd`
+  lists the available shells in `SHELLS`, and `--shell <name>` selects one.
+
+| Shell     | Scene                                 | Description                    |
+| --------- | ------------------------------------- | ------------------------------ |
+| `card`    | `core/ui/card_ui/card_ui.tscn`        | The default user interface     |
+| `minimal` | `core/ui/minimal/minimal_shell.tscn`  | Diagnostic interface           |
+
+To add a shell, create a scene and add it to `SHELLS`. The scene has to follow
+these rules:
+
+- Its root is a `Control` in the `main` node group.
+- It pushes the `menu` state to the global state machine when it can be used.
+- It shows its launcher while the `in_game` state is not in the stack, and hides
+  everything while `in_game` is the current state.
+- It connects to `menu_requested`, `quick_bar_requested` and `osk_requested` of
+  the session's `input_manager` for each menu that it has.
+- It pushes the `popup` state to open something over a running app, and removes
+  it to close it. The session handles window focus and controller input.
+- It uses the manager resources directly to list, launch and stop apps, e.g.
+  `library_manager.tres` and `launch_manager.tres`.
+- It calls `SessionHost.shutdown()` to exit.
+
+Plugins can add to a shell that has an `OverlayContainer`, or a node in the
+`quick-bar` group with an `add_child_menu` method. `minimal_shell.gd` is a small
+example of a complete shell.
+
+Overlay mode (`--overlay-mode`) is not a shell. It runs over another launcher and
+has its own scene.
+
 ### Extensions
 
 Godot Engine provides a lot of functionality, but not everything that OpenGamepadUI
