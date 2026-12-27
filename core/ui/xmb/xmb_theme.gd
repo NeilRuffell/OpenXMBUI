@@ -47,9 +47,6 @@ class_name XmbTheme
 @export var item_subtitle_pitch := 22.0
 ## Right edge of subtitles and descriptions
 @export var item_text_right := 864.0
-## Distances to the category row at which moving items are gone or fully visible
-@export var item_hidden_distance := 90.0
-@export var item_visible_distance := 140.0
 
 @export_group("Submenu")
 ## Distance the parent column moves to the left
@@ -147,12 +144,30 @@ class_name XmbTheme
 @export var overlay_dim := 0.6
 
 @export_group("Motion")
-## Placeholder durations in seconds, until the measured ones are applied
-@export var category_duration := 0.2
-@export var item_duration := 0.15
-@export var submenu_duration := 0.2
-@export var repeat_delay := 0.4
-@export var repeat_interval := 0.1
+## All times are in seconds. They were measured unless they are marked as estimates.
+## Time constant of all movements and most fades. The remaining distance shrinks to
+## 37% in this time, to 10% in 0.14 seconds and to 1% in 0.28 seconds.
+@export var motion_time := 0.0613
+## Time until the list of a submenu starts to appear, and how long that takes
+@export var submenu_reveal_delay := 0.133
+@export var submenu_reveal_duration := 0.183
+## Time until the focused title and the other titles return after a submenu closes
+@export var submenu_title_delay := 0.042
+@export var submenu_sibling_title_delay := 0.075
+## Distance the other categories move to the left while they disappear
+@export var submenu_category_shift := 30.0
+## Time between the first and the second step while a direction is held
+@export var repeat_delay := 0.3
+@export var repeat_interval_categories := 0.05
+@export var repeat_interval_items := 0.0667
+## Estimate: long lists scroll faster after a direction was held for this time. The
+## measurements only cover the first 1.2 seconds, which have a constant speed.
+@export var repeat_acceleration_delay := 1.5
+## Estimate: time until the highest speed is reached
+@export var repeat_acceleration_duration := 1.5
+## Estimate: interval at the highest speed. Set it to [member repeat_interval_items]
+## to scroll at a constant speed.
+@export var repeat_interval_items_fast := 0.0333
 
 
 ## Convert a reference position to Godot coordinates relative to the screen centre

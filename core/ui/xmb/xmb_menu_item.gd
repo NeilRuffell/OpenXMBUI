@@ -14,8 +14,12 @@ var place := Vector2.ZERO:
 	set(value):
 		place = value
 		position = XmbTheme.to_canvas(place)
-		modulate.a = _get_clearance()
-## How much the item is focused, from 0 to 1
+## Whether this is the focused item. Only this one has a glow and a subtitle.
+var is_focused := false:
+	set(value):
+		is_focused = value
+		_update()
+## How much the item looks focused, from 0 to 1
 var focus := 0.0:
 	set(value):
 		focus = value
@@ -31,6 +35,13 @@ var icon_opacity := 1.0:
 var text_opacity := 1.0:
 	set(value):
 		text_opacity = value
+		_update()
+
+## How far the list has appeared, from 0 to 1. Subtitles appear later than the rest.
+var reveal := 1.0:
+	set(value):
+		reveal = value
+		modulate.a = value
 		_update()
 
 var _in_submenu := false
@@ -92,22 +103,14 @@ func _update() -> void:
 	_icon.cell_size = size * icon_scale * lerpf(1.0, focused_scale, focus)
 	_icon.modulate = Color(Color.WHITE * XMB_THEME.item_icon_brightness, icon_opacity * lerpf(XMB_THEME.item_icon_opacity, 1.0, focus))
 
-	_title.glow = focus
+	_title.glow = focus if is_focused else 0.0
 	var title_opacity := text_opacity * lerpf(XMB_THEME.item_title_opacity, 1.0, focus)
 	_set_opacity(_title, title_opacity)
 	_set_opacity(_value, title_opacity)
 	for subtitle in _subtitles:
-		_set_opacity(subtitle, text_opacity * focus)
+		_set_opacity(subtitle, text_opacity * reveal * focus if is_focused else 0.0)
 
 
 func _set_opacity(node: XmbText, opacity: float) -> void:
 	node.modulate.a = opacity
 	node.visible = opacity > 0.0
-
-
-# Items disappear while they move through the category row
-func _get_clearance() -> float:
-	if _in_submenu:
-		return 1.0
-	var row := XMB_THEME.focus_position.y + XMB_THEME.category_height
-	return smoothstep(XMB_THEME.item_hidden_distance, XMB_THEME.item_visible_distance, absf(place.y - row))

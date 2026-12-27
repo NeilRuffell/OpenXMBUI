@@ -242,8 +242,10 @@ nav:
   - ./XmbEntry.md
   - ./XmbIcon.md
   - ./XmbMenu.md
+  - ./XmbMenuColumn.md
   - ./XmbMenuItem.md
   - ./XmbMenuView.md
+  - ./XmbMotion.md
   - ./XmbNavigator.md
   - ./XmbShell.md
   - ./XmbStage.md

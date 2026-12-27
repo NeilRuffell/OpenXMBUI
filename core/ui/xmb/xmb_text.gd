@@ -29,7 +29,11 @@ const GOLDEN_ANGLE := 2.399963
 @export var glow := 0.0:
 	set(value):
 		glow = value
-		queue_redraw()
+		_update_glow()
+
+
+# Draws the glow. It only has to be redrawn if the text changes, not its strength.
+var _glow_layer: Node2D
 
 
 ## Returns the width of the text on the reference canvas
@@ -40,27 +44,48 @@ func get_text_width() -> float:
 
 
 func _draw() -> void:
+	var start := _get_start()
+	var shadow_start := start + XmbTheme.to_canvas(XMB_THEME.shadow_offset)
+	_draw_blurred(self, shadow_start, Color.BLACK, XMB_THEME.shadow_blur, XMB_THEME.shadow_strength)
+	draw_string(XMB_THEME.font, start, text, HORIZONTAL_ALIGNMENT_LEFT, -1, _get_font_size(), XMB_THEME.text_color)
+	if _glow_layer:
+		_glow_layer.queue_redraw()
+
+
+func _draw_glow() -> void:
+	_draw_blurred(_glow_layer, _get_start(), XMB_THEME.text_color, XMB_THEME.glow_radius, XMB_THEME.glow_strength)
+
+
+func _update_glow() -> void:
+	if not _glow_layer and glow <= 0.0:
+		return
+	if not _glow_layer:
+		_glow_layer = Node2D.new()
+		_glow_layer.show_behind_parent = true
+		_glow_layer.draw.connect(_draw_glow)
+		add_child(_glow_layer, false, Node.INTERNAL_MODE_BACK)
+	_glow_layer.visible = glow > 0.0
+	_glow_layer.modulate.a = glow
+
+
+func _get_start() -> Vector2:
 	var start := Vector2.ZERO
 	if alignment == HORIZONTAL_ALIGNMENT_CENTER:
 		start.x = -get_text_width() / 2.0
 	if alignment == HORIZONTAL_ALIGNMENT_RIGHT:
 		start.x = -get_text_width()
-
-	var shadow_start := start + XmbTheme.to_canvas(XMB_THEME.shadow_offset)
-	_draw_blurred(shadow_start, Color.BLACK, XMB_THEME.shadow_blur, XMB_THEME.shadow_strength)
-	_draw_blurred(start, XMB_THEME.text_color, XMB_THEME.glow_radius, XMB_THEME.glow_strength * glow)
-	draw_string(XMB_THEME.font, start, text, HORIZONTAL_ALIGNMENT_LEFT, -1, _get_font_size(), XMB_THEME.text_color)
+	return start
 
 
 ## Draw thick text many times with a low opacity, spread in a normal distribution
-func _draw_blurred(start: Vector2, color: Color, deviation: float, strength: float) -> void:
+func _draw_blurred(canvas: CanvasItem, start: Vector2, color: Color, deviation: float, strength: float) -> void:
 	if strength <= 0.0:
 		return
 	color.a = 1.0 - exp(-strength / BLUR_SAMPLES)
 	for i: int in range(BLUR_SAMPLES):
 		var distance := deviation * sqrt(-2.0 * log((i + 0.5) / BLUR_SAMPLES))
 		var offset := Vector2.from_angle(i * GOLDEN_ANGLE) * distance
-		draw_string_outline(XMB_THEME.font, start + offset, text, HORIZONTAL_ALIGNMENT_LEFT, -1, _get_font_size(), BLUR_OUTLINE, color)
+		canvas.draw_string_outline(XMB_THEME.font, start + offset, text, HORIZONTAL_ALIGNMENT_LEFT, -1, _get_font_size(), BLUR_OUTLINE, color)
 
 
 func _get_font_size() -> int:

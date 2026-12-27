@@ -9,6 +9,7 @@ const XMB_THEME := preload("res://core/ui/xmb/xmb_theme.tres")
 var state_machine := load("res://assets/state/state_machines/global_state_machine.tres") as StateMachine
 var menu_state := load("res://assets/state/states/menu.tres") as State
 var popup_state := load("res://assets/state/states/popup.tres") as State
+var settings_manager := load("res://core/global/settings_manager.tres") as SettingsManager
 var in_game_state := load("res://assets/state/states/in_game.tres") as State
 
 @onready var session := get_tree().get_first_node_in_group("session_host") as SessionHost
@@ -24,7 +25,11 @@ var menu: XmbMenu
 var logger := Log.get_logger("XmbShell", Log.LEVEL.INFO)
 # The direction that is being held, or empty
 var _held_direction: StringName
+var _held_time := 0.0
 var _repeat_time := 0.0
+# The limits that apply while nothing is moving
+var _idle_max_fps := 0
+var _idle_sleep_usec := 0
 
 
 func _ready() -> void:
@@ -42,6 +47,7 @@ func _ready() -> void:
 	state_machine.state_changed.connect(_on_state_changed)
 	session.app_visible_changed.connect(_update_visibility.unbind(1))
 	dialog.closed.connect(menu_view.show)
+	menu_view.moving_changed.connect(_on_moving_changed)
 
 	menu = XmbMenu.new(navigator, session)
 	menu.resume_requested.connect(_close_overlay)
@@ -57,11 +63,35 @@ func _process(delta: float) -> void:
 		_held_direction = &""
 		set_process(false)
 		return
+	_held_time += delta
 	_repeat_time -= delta
 	if _repeat_time > 0.0:
 		return
-	_repeat_time += XMB_THEME.repeat_interval
+	# Steps that were missed during a long frame are not made up for
+	_repeat_time = maxf(_repeat_time + _get_repeat_interval(), 0.0)
 	_move(_held_direction)
+
+
+func _get_repeat_interval() -> float:
+	if _held_direction in [&"ui_left", &"ui_right"]:
+		return XMB_THEME.repeat_interval_categories
+	var progress := (_held_time - XMB_THEME.repeat_acceleration_delay) / XMB_THEME.repeat_acceleration_duration
+	return lerpf(XMB_THEME.repeat_interval_items, XMB_THEME.repeat_interval_items_fast, clampf(progress, 0.0, 1.0))
+
+
+# Animate at the refresh rate of the display, unless the user has set a limit
+func _on_moving_changed(is_moving: bool) -> void:
+	var refresh_rate := ceili(DisplayServer.screen_get_refresh_rate())
+	if is_moving:
+		_idle_max_fps = Engine.max_fps
+		_idle_sleep_usec = OS.low_processor_usage_mode_sleep_usec
+	var has_limit := settings_manager.get_value("general", "max_fps", 0) as int > 0
+	if not is_moving or has_limit or refresh_rate <= _idle_max_fps:
+		Engine.max_fps = _idle_max_fps
+		OS.low_processor_usage_mode_sleep_usec = _idle_sleep_usec
+		return
+	Engine.max_fps = refresh_rate
+	OS.low_processor_usage_mode_sleep_usec = mini(_idle_sleep_usec, floori(1000000.0 / refresh_rate))
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -88,6 +118,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _hold(direction: StringName) -> void:
 	_held_direction = direction
+	_held_time = 0.0
 	_repeat_time = XMB_THEME.repeat_delay
 	set_process(true)
 	_move(direction)

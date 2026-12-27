@@ -10,6 +10,7 @@ User interface with categories on a horizontal and items on a vertical axis
 | [StateMachine](../StateMachine) | [state_machine](./#state_machine) | <unknown> |
 | [State](../State) | [menu_state](./#menu_state) | <unknown> |
 | [State](../State) | [popup_state](./#popup_state) | <unknown> |
+| [SettingsManager](../SettingsManager) | [settings_manager](./#settings_manager) | <unknown> |
 | [State](../State) | [in_game_state](./#in_game_state) | <unknown> |
 | [SessionHost](../SessionHost) | [session](./#session) | <unknown> |
 | [Control](https://docs.godotengine.org/en/stable/classes/class_control.html) | [background](./#background) | <unknown> |
@@ -50,6 +51,15 @@ User interface with categories on a horizontal and items on a vertical axis
 
 
 [State](../State) popup_state
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `settings_manager`
+
+
+[SettingsManager](../SettingsManager) settings_manager
 
 
 !!! note

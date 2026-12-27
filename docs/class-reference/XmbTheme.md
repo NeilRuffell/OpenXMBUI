@@ -33,8 +33,6 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_subtitle_baseline](./#item_subtitle_baseline) | -37.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_subtitle_pitch](./#item_subtitle_pitch) | 22.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_text_right](./#item_text_right) | 864.0 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_hidden_distance](./#item_hidden_distance) | 90.0 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_visible_distance](./#item_visible_distance) | 140.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_shift](./#submenu_shift) | 262.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_title_offset](./#submenu_title_offset) | 60.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_value_position](./#submenu_value_position) | 340.0 |
@@ -92,11 +90,18 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [Gradient](https://docs.godotengine.org/en/stable/classes/class_gradient.html) | [background](./#background) |  |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_rule_height](./#dialog_rule_height) | 340.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [overlay_dim](./#overlay_dim) | 0.6 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [category_duration](./#category_duration) | 0.2 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_duration](./#item_duration) | 0.15 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_duration](./#submenu_duration) | 0.2 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [repeat_delay](./#repeat_delay) | 0.4 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [repeat_interval](./#repeat_interval) | 0.1 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [motion_time](./#motion_time) | 0.0613 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_reveal_delay](./#submenu_reveal_delay) | 0.133 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_reveal_duration](./#submenu_reveal_duration) | 0.183 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_title_delay](./#submenu_title_delay) | 0.042 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_sibling_title_delay](./#submenu_sibling_title_delay) | 0.075 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_category_shift](./#submenu_category_shift) | 30.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [repeat_delay](./#repeat_delay) | 0.3 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [repeat_interval_categories](./#repeat_interval_categories) | 0.05 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [repeat_interval_items](./#repeat_interval_items) | 0.0667 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [repeat_acceleration_delay](./#repeat_acceleration_delay) | 1.5 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [repeat_acceleration_duration](./#repeat_acceleration_duration) | 1.5 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [repeat_interval_items_fast](./#repeat_interval_items_fast) | 0.0333 |
 
 ## Methods
 
@@ -292,22 +297,6 @@ Distance between the lines of a subtitle or description
 
 
 Right edge of subtitles and descriptions
-### `item_hidden_distance`
-
-
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) item_hidden_distance = <span style="color: red;">90.0</span>
-
-
-Distances to the category row at which moving items are gone or fully visible
-### `item_visible_distance`
-
-
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) item_visible_distance = <span style="color: red;">140.0</span>
-
-
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
 ### `submenu_shift`
 
 
@@ -773,49 +762,98 @@ Distance of the lines above and below a dialog from the screen centre
 
 
 Opacity of the black layer between the menu and a running game
-### `category_duration`
+### `motion_time`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) category_duration = <span style="color: red;">0.2</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) motion_time = <span style="color: red;">0.0613</span>
 
 
-Placeholder durations in seconds, until the measured ones are applied
-### `item_duration`
+All times are in seconds. They were measured unless they are marked as estimates. Time constant of all movements and most fades. The remaining distance shrinks to 37% in this time, to 10% in 0.14 seconds and to 1% in 0.28 seconds.
+### `submenu_reveal_delay`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) item_duration = <span style="color: red;">0.15</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) submenu_reveal_delay = <span style="color: red;">0.133</span>
+
+
+Time until the list of a submenu starts to appear, and how long that takes
+### `submenu_reveal_duration`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) submenu_reveal_duration = <span style="color: red;">0.183</span>
 
 
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
-### `submenu_duration`
+### `submenu_title_delay`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) submenu_duration = <span style="color: red;">0.2</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) submenu_title_delay = <span style="color: red;">0.042</span>
+
+
+Time until the focused title and the other titles return after a submenu closes
+### `submenu_sibling_title_delay`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) submenu_sibling_title_delay = <span style="color: red;">0.075</span>
 
 
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
+### `submenu_category_shift`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) submenu_category_shift = <span style="color: red;">30.0</span>
+
+
+Distance the other categories move to the left while they disappear
 ### `repeat_delay`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) repeat_delay = <span style="color: red;">0.4</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) repeat_delay = <span style="color: red;">0.3</span>
+
+
+Time between the first and the second step while a direction is held
+### `repeat_interval_categories`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) repeat_interval_categories = <span style="color: red;">0.05</span>
 
 
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
-### `repeat_interval`
+### `repeat_interval_items`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) repeat_interval = <span style="color: red;">0.1</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) repeat_interval_items = <span style="color: red;">0.0667</span>
 
 
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
+### `repeat_acceleration_delay`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) repeat_acceleration_delay = <span style="color: red;">1.5</span>
+
+
+Estimate: long lists scroll faster after a direction was held for this time. The measurements only cover the first 1.2 seconds, which have a constant speed.
+### `repeat_acceleration_duration`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) repeat_acceleration_duration = <span style="color: red;">1.5</span>
+
+
+Estimate: time until the highest speed is reached
+### `repeat_interval_items_fast`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) repeat_interval_items_fast = <span style="color: red;">0.0333</span>
+
+
+Estimate: interval at the highest speed. Set it to [member repeat_interval_items](https://docs.godotengine.org/en/stable/classes/class_member repeat_interval_items.html) to scroll at a constant speed.
 
 
 

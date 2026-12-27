@@ -12,10 +12,12 @@ An entry in a column of the XMB
 | ---- | ---- | ------- |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [index](./#index) | 0 |
 | [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [place](./#place) | Vector2(0, 0) |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_focused](./#is_focused) | false |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [focus](./#focus) | 0.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [icon_scale](./#icon_scale) | 1.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [icon_opacity](./#icon_opacity) | 1.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [text_opacity](./#text_opacity) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [reveal](./#reveal) | 1.0 |
 
 ## Methods
 
@@ -42,13 +44,20 @@ Position of the entry in its list
 
 
 Position of the centre of the icon on the reference canvas
+### `is_focused`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) is_focused = <span style="color: red;">false</span>
+
+
+Whether this is the focused item. Only this one has a glow and a subtitle.
 ### `focus`
 
 
 [float](https://docs.godotengine.org/en/stable/classes/class_float.html) focus = <span style="color: red;">0.0</span>
 
 
-How much the item is focused, from 0 to 1
+How much the item looks focused, from 0 to 1
 ### `icon_scale`
 
 
@@ -76,6 +85,13 @@ How much the item is focused, from 0 to 1
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
+### `reveal`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) reveal = <span style="color: red;">1.0</span>
+
+
+How far the list has appeared, from 0 to 1. Subtitles appear later than the rest.
 
 
 
