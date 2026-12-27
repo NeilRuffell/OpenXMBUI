@@ -1,5 +1,11 @@
 # Installation
 
+!!! note
+
+    OpenXMBUI has no published packages yet. The guides on this page install the
+    upstream OpenGamepadUI application. To build OpenXMBUI, see
+    [Building from source](../contributing/building_from_source.md).
+
 OpenGamepadUI offers a variety of installation methods. It can be installed locally in your user directory or system-wide. Use one of the following installation guides to install OpenGamepadUI on your system.
 
 

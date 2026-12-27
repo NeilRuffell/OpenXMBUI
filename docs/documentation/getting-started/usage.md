@@ -9,22 +9,25 @@
 
 ## File Locations
 
-OpenGamepadUI stores its configuration in
-`~/.local/share/opengamepadui`.
+OpenXMBUI stores its configuration in
+`~/.local/share/openxmbui`. It does not read or change the files of an existing
+OpenGamepadUI installation in `~/.local/share/opengamepadui`.
 
-    ~/.local/share/opengamepadui
+    ~/.local/share/openxmbui
     ├── boxart                     # Manually placed box art
     ├── cache                      # Cache directory
     ├── data                       # Data directory for gamepad profiles, etc.
     ├── logs                       # Log files
     ├── plugins                    # Installed plugins
     ├── settings.cfg               # Main configuration file
-    ├── themes                     # Custom user themes
-    └── updates                    # Update archives
+    └── themes                     # Custom user themes
+
+The control pipe is `/run/user/<uid>/openxmbui/openxmbui-0`. Links that start
+with `openxmbui://` are sent to it, e.g. `openxmbui://run/<game name>`.
 
 ## Manually adding library entries
 
-OpenGamepadUI automatically looks for games in `~/.local/share/applications` for any software with the `Game` category. To manually
+OpenXMBUI automatically looks for games in `~/.local/share/applications` for any software with the `Game` category. To manually
 add a library entry, you can create a `.desktop` file in this
 location with the command to execute.
 

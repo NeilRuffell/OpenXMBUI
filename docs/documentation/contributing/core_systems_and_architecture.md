@@ -128,28 +128,26 @@ rootfs
 ├── Makefile
 └── usr
     ├── bin
-    │   └── opengamepadui
+    │   └── openxmbui
     ├── lib
     │   └── systemd
     │       └── user
-    │           ├── ogui-overlay-mode.service
-    │           └── systemd-sysext-updater.service
+    │           ├── openxmbui-overlay-mode.service
+    │           └── openxmbui-sysext-updater.service
     └── share
         ├── applications
-        │   └── opengamepadui.desktop
+        │   └── io.github.NeilRuffell.OpenXMBUI.desktop
         ├── icons
         │   └── hicolor
         │       └── scalable
         │           └── apps
-        │               └── opengamepadui.svg
-        ├── opengamepadui
+        │               └── io.github.NeilRuffell.OpenXMBUI.svg
+        ├── openxmbui
         │   └── scripts
-        │       ├── make_nice
         │       ├── manage_input
         │       └── update_systemd_ext.sh
         └── polkit-1
             └── actions
-                ├── org.shadowblip.manage_input.policy
-                ├── org.shadowblip.nixos_updater.policy
-                └── org.shadowblip.setcap.policy
+                ├── io.github.NeilRuffell.OpenXMBUI.manage_input.policy
+                └── io.github.NeilRuffell.OpenXMBUI.nixos_updater.policy
 ```
