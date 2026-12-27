@@ -247,6 +247,11 @@ func _on_game_state_removed() -> void:
 	# Un-hide the background panel
 	panel.visible = true
 
+	# Close any menu that was open over the game, otherwise it would stay visible
+	# without being in the state stack.
+	if popup_state_machine.stack_length() > 0:
+		popup_state_machine.clear_states()
+
 	# Reset the state stack if no menu state exists
 	if not state_machine.has_state(menu_state):
 		state_machine.set_state([menu_state])

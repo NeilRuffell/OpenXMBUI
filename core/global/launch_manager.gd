@@ -162,16 +162,20 @@ func _init() -> void:
 		# Set the gamepad profile to the global profile
 		set_gamepad_profile("")
 
-		# If we don't want LaunchManager to manage overlay (I.E. overlay mode), return false always.
+	# The in-game state is exited whenever a menu opens over a running game, but is
+	# only removed when returning to the launcher. OpenGamepadUI must remain an
+	# overlay until then, or gamescope will not draw it over the game.
+	var on_game_state_removed := func():
 		if not should_manage_overlay:
 			return
 
 		if _xwayland_ogui:
 			logger.debug("Disabling STEAM_OVERLAY atom")
-			_xwayland_ogui.set_overlay(_ogui_window_id, 1)
+			_xwayland_ogui.set_overlay(_ogui_window_id, 0)
 
 	in_game_state.state_entered.connect(on_game_state_entered)
 	in_game_state.state_exited.connect(on_game_state_exited)
+	in_game_state.state_removed.connect(on_game_state_removed)
 
 
 # Loads persistent data like recent games launched, etc.
