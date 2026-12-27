@@ -22,6 +22,11 @@ var is_focused := false:
 		is_focused = value
 		set_process(value)
 		_update()
+## Whether the title of the focused item glows
+var is_glowing := true:
+	set(value):
+		is_glowing = value
+		_update()
 ## How much the item looks focused, from 0 to 1
 var focus := 0.0:
 	set(value):
@@ -39,6 +44,11 @@ var text_opacity := 1.0:
 	set(value):
 		text_opacity = value
 		_update()
+## Distance of the texts from their usual place
+var title_shift := 0.0:
+	set(value):
+		title_shift = value
+		_place_texts()
 
 ## How far the list has appeared, from 0 to 1. Subtitles appear later than the rest.
 var reveal := 1.0:
@@ -48,6 +58,8 @@ var reveal := 1.0:
 		_update()
 
 var _in_submenu := false
+# Left edge of the texts
+var _text_left := 0.0
 var _glow_time := 0.0
 
 @onready var _icon := $Icon as XmbIcon
@@ -76,7 +88,7 @@ func setup(entry: XmbEntry, in_submenu: bool) -> void:
 
 	var left := XMB_THEME.submenu_title_offset if in_submenu else XMB_THEME.item_title_offset
 	_title.text = entry.title
-	_title.position = XmbTheme.to_canvas(Vector2(left, XMB_THEME.item_title_baseline))
+	_text_left = left
 	_value.text = entry.value
 	entry.value_changed.connect(_on_value_changed.bind(entry))
 	_value.position = XmbTheme.to_canvas(Vector2(
@@ -92,7 +104,14 @@ func setup(entry: XmbEntry, in_submenu: bool) -> void:
 		subtitle.style = style
 		subtitle.text = lines[i]
 		subtitle.position = XmbTheme.to_canvas(Vector2(left, baseline - i * XMB_THEME.item_subtitle_pitch))
+	_place_texts()
 	_update()
+
+
+func _place_texts() -> void:
+	_title.position = XmbTheme.to_canvas(Vector2(_text_left + title_shift, XMB_THEME.item_title_baseline))
+	for subtitle in _subtitles:
+		subtitle.position.x = _text_left + title_shift
 
 
 func _on_value_changed(entry: XmbEntry) -> void:
@@ -129,7 +148,7 @@ func _update() -> void:
 
 # The glow of the focused title gets stronger and weaker at a constant rate
 func _get_glow() -> float:
-	if not is_focused:
+	if not is_focused or not is_glowing:
 		return 0.0
 	if XMB_THEME.glow_period <= 0.0:
 		return focus

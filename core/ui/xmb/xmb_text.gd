@@ -3,7 +3,7 @@ class_name XmbText
 
 ## A single line of text. The origin of the node is on the baseline.
 
-enum Style {TITLE, CATEGORY, SUBTITLE, DESCRIPTION, VALUE, CLOCK}
+enum Style {TITLE, CATEGORY, SUBTITLE, DESCRIPTION, VALUE, CLOCK, MENU, INDICATOR}
 
 const XMB_THEME := preload("res://core/ui/xmb/xmb_theme.tres")
 const MEASURE_SCALE := 16
@@ -25,6 +25,11 @@ const GOLDEN_ANGLE := 2.399963
 	set(value):
 		alignment = value
 		queue_redraw()
+## Strength of the shadow, if it is stronger than that of the theme
+@export var shadow := 0.0:
+	set(value):
+		shadow = value
+		queue_redraw()
 ## Strength of the glow of focused text, from 0 to 1
 @export var glow := 0.0:
 	set(value):
@@ -43,10 +48,18 @@ func get_text_width() -> float:
 	return XMB_THEME.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x / MEASURE_SCALE
 
 
+## Remove letters from the end of the text until it is not wider than the given width
+func shorten(width: float) -> void:
+	var remaining := text
+	while get_text_width() > width and not remaining.is_empty():
+		remaining = remaining.left(-1)
+		text = remaining.strip_edges() + "…"
+
+
 func _draw() -> void:
 	var start := _get_start()
 	var shadow_start := start + XmbTheme.to_canvas(XMB_THEME.shadow_offset)
-	_draw_blurred(self, shadow_start, Color.BLACK, XMB_THEME.shadow_blur, XMB_THEME.shadow_strength)
+	_draw_blurred(self, shadow_start, Color.BLACK, XMB_THEME.shadow_blur, maxf(XMB_THEME.shadow_strength, shadow))
 	draw_string(XMB_THEME.font, start, text, HORIZONTAL_ALIGNMENT_LEFT, -1, _get_font_size(), XMB_THEME.text_color)
 	if _glow_layer:
 		_glow_layer.queue_redraw()
@@ -100,4 +113,8 @@ func _get_font_size() -> int:
 			return XMB_THEME.value_size
 		Style.CLOCK:
 			return XMB_THEME.clock_size
+		Style.MENU:
+			return XMB_THEME.menu_size
+		Style.INDICATOR:
+			return XMB_THEME.indicator_size
 	return XMB_THEME.title_size

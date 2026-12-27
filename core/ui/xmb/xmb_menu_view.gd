@@ -18,6 +18,16 @@ const ITEM_BUFFER := 9
 # Lists that fade out are removed below this opacity
 const MIN_OPACITY := 0.01
 
+## Number of open lists of the options menu. The interface recedes behind them.
+var options_depth := 0:
+	set(value):
+		if value == options_depth:
+			return
+		options_depth = value
+		_motion.follow(self, "position:x", -XMB_THEME.options_background_shift if value > 1 else 0.0)
+		_motion.follow(self, "modulate:a", XMB_THEME.options_background_opacity if value > 1 else 1.0)
+		_layout()
+
 var _navigator: XmbNavigator
 # The column of every open list. The first belongs to the current category.
 var _columns: Array[XmbMenuColumn] = []
@@ -177,7 +187,9 @@ func _layout() -> void:
 func _get_category_position(index: int) -> Vector2:
 	var offset := index - _navigator.category_index
 	var place := XMB_THEME.focus_position
-	place.x += offset * XMB_THEME.category_pitch + signi(offset) * XMB_THEME.category_selected_gap
+	place.x += offset * XMB_THEME.category_pitch
+	if options_depth == 0:
+		place.x += signi(offset) * XMB_THEME.category_selected_gap
 	if _navigator.get_depth() > 0:
 		place.x -= XMB_THEME.submenu_shift if offset == 0 else XMB_THEME.submenu_category_shift
 	return place
@@ -194,11 +206,13 @@ func _layout_categories() -> void:
 		place.y += XMB_THEME.category_selected_height if selected else XMB_THEME.category_height
 		var cell_size := XMB_THEME.category_icon_size * (XMB_THEME.category_selected_scale if selected else 1.0)
 		var opacity := 0.0 if in_submenu else XMB_THEME.category_opacity
+		if options_depth > 0:
+			opacity *= XMB_THEME.options_category_opacity
 		_motion.follow(icon, "position", XmbTheme.to_canvas(place))
 		_motion.follow(icon, "cell_size", cell_size)
 		_motion.follow(icon, "modulate:a", 1.0 if selected else opacity)
 		_motion.follow(label, "position", XmbTheme.to_canvas(label_place))
-		_motion.follow(label, "modulate:a", 1.0 if selected and not in_submenu else 0.0)
+		_motion.follow(label, "modulate:a", 1.0 if selected and not in_submenu and options_depth == 0 else 0.0)
 
 
 # Create and remove items at the ends of a list and let the others move
@@ -232,9 +246,14 @@ func _layout_item(item: XmbMenuItem, depth: int, change: Callable) -> void:
 	if level > 0:
 		icon_opacity = XMB_THEME.submenu_parent_opacity if is_focused else XMB_THEME.submenu_sibling_opacity
 	item.is_focused = is_focused
+	item.is_glowing = options_depth == 0
 	change.call(item, ^"place", _get_place(offset, depth, level))
 	change.call(item, ^"focus", 1.0 if is_focused else 0.0)
 	change.call(item, ^"icon_opacity", icon_opacity)
+	if level == 0 and options_depth > 0:
+		_layout_item_behind_options(item, change)
+		return
+	change.call(item, ^"title_shift", 0.0)
 	change.call(item, ^"icon_scale", XMB_THEME.submenu_sibling_scale if level > 0 and not is_focused else 1.0)
 
 	# Titles disappear at once when a submenu opens and return shortly after it closes
@@ -243,6 +262,14 @@ func _layout_item(item: XmbMenuItem, depth: int, change: Callable) -> void:
 		return
 	var delay := XMB_THEME.submenu_title_delay if is_focused else XMB_THEME.submenu_sibling_title_delay
 	_motion.follow(item, "text_opacity", 1.0, delay)
+
+
+# Only the focused item keeps its title, and its icon gets larger
+func _layout_item_behind_options(item: XmbMenuItem, change: Callable) -> void:
+	change.call(item, ^"title_shift", XMB_THEME.options_title_shift if item.is_focused else 0.0)
+	change.call(item, ^"icon_scale", XMB_THEME.options_focused_scale if item.is_focused else 1.0)
+	change.call(item, ^"icon_opacity", 1.0 if item.is_focused else XMB_THEME.options_item_opacity)
+	change.call(item, ^"text_opacity", XMB_THEME.item_title_opacity if item.is_focused else 0.0)
 
 
 # Returns the reference position of an item that is the given number of items

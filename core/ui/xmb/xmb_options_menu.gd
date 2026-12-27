@@ -1,38 +1,35 @@
 extends Node2D
 class_name XmbOptionsMenu
 
-## A menu with options for the focused item, which slides in from the right edge
-## of the screen. The origin of the menu is the screen centre.
+## A menu with options for the focused item, which appears on the right side of the
+## screen. The origin of the menu is the screen centre.
+##
+## An option with children opens a second list, and the first one moves to the left.
 
-## Emitted when the user has left the menu. It may still be moving off the screen.
-signal closed
+## Emitted when the menu has opened or closed, or another list has opened. The depth is
+## the number of open lists.
+signal depth_changed(depth: int)
 ## Emitted when an animation starts or ends
 signal moving_changed(is_moving: bool)
 
 const XMB_THEME := preload("res://core/ui/xmb/xmb_theme.tres")
+const PAGE_SCENE := preload("res://core/ui/xmb/xmb_options_page.tscn")
 
 ## Whether the menu receives input
 var is_open := false
 
 var _navigator := XmbNavigator.new()
 var _motion := XmbMotion.new()
-var _get_entries: Callable
-
-@onready var _shade := $Shade as ColorRect
-@onready var _panel := $Panel as Node2D
-@onready var _title := $Panel/Title as XmbText
-@onready var _rows := $Panel/Rows as Node2D
+var _pages: Array[XmbOptionsPage] = []
+# Pages that are fading out
+var _leaving: Array[XmbOptionsPage] = []
 
 
 func _ready() -> void:
-	hide()
 	set_process(false)
-	_shade.color.a = XMB_THEME.options_dim
-	($Panel/Fill as ColorRect).color = XMB_THEME.options_panel_color
-	($Panel/Edge as ColorRect).color = XMB_THEME.options_edge_color
-	_title.position = XmbTheme.to_canvas(Vector2(XMB_THEME.options_margin, XMB_THEME.options_title_position))
-	for changed: Signal in [_navigator.reset, _navigator.submenu_opened, _navigator.submenu_closed]:
-		changed.connect(_create_rows)
+	_motion.time = XMB_THEME.options_motion_time
+	_navigator.submenu_opened.connect(_on_submenu_opened)
+	_navigator.submenu_closed.connect(_on_submenu_closed)
 	_navigator.item_changed.connect(_update_focus.unbind(2))
 
 
@@ -40,112 +37,104 @@ func _process(delta: float) -> void:
 	_motion.advance(delta)
 	if _motion.is_active():
 		return
+	for page in _leaving:
+		page.queue_free()
+	_leaving.clear()
 	set_process(false)
-	visible = is_open
 	moving_changed.emit(false)
 
 
 ## Show the options of the given entry
 func open(entry: XmbEntry) -> void:
-	_get_entries = entry.get_options
-	_navigator.set_categories([_create_root(entry.title)], 0)
-	if not visible:
-		_panel.position.x = _get_right_edge()
-		_shade.modulate.a = 0.0
+	_remove_pages()
+	_navigator.set_categories([XmbEntry.create(entry.title, &"", "", entry.get_options.call())], 0)
 	is_open = true
-	show()
-	_move()
+	_add_page(XMB_THEME.options_baseline)
 
 
+## Close the menu with all of its lists
 func close() -> void:
 	if not is_open:
 		return
 	is_open = false
-	_move()
-	closed.emit()
+	_remove_pages()
+	_layout()
 
 
-## Return to the first page and show the current values
-func refresh() -> void:
-	var title := _navigator.get_parent_entry(0).title
-	var index := _navigator.get_index(0)
-	var root := _create_root(title)
-	root.default_index = index
-	_navigator.set_categories([root], 0)
+## Number of open lists
+func get_depth() -> int:
+	return _pages.size()
 
 
 func move_selection(direction: int) -> void:
 	_navigator.move_item(direction)
 
 
+## Run the focused option, or open its list
 func confirm() -> void:
 	_navigator.confirm()
 
 
-## Return to the previous page, or close the menu if this is the first one
-func back() -> void:
-	if not _navigator.back():
-		close()
+## Open the list of the focused option, if it has one
+func enter() -> void:
+	var focused := _navigator.get_focused()
+	if focused and not focused.children.is_empty():
+		_navigator.confirm()
 
 
-func _create_root(title: String) -> XmbEntry:
-	return XmbEntry.create(title, &"", "", _get_entries.call())
+## Return to the previous list. Returns false if this is the first one.
+func back() -> bool:
+	return _navigator.back()
 
 
-func _get_right_edge() -> float:
-	return get_viewport_rect().size.x / 2.0
+# The selected choice of a list is next to the option that it belongs to
+func _on_submenu_opened() -> void:
+	var parent := _pages.back() as XmbOptionsPage
+	var baseline := parent.get_baseline(_navigator.get_index(_navigator.get_depth() - 1))
+	var page := _add_page(baseline + _navigator.get_index() * XMB_THEME.options_pitch)
+	page.add_back_arrow(baseline)
 
 
-func _move() -> void:
-	var edge := _get_right_edge()
-	_motion.follow(_panel, "position:x", edge - XMB_THEME.options_width if is_open else edge)
-	_motion.follow(_shade, "modulate:a", 1.0 if is_open else 0.0)
+func _on_submenu_closed() -> void:
+	_leave(_pages.pop_back() as XmbOptionsPage)
+	_update_focus()
+	_layout()
+
+
+func _add_page(first_baseline: float) -> XmbOptionsPage:
+	var page := PAGE_SCENE.instantiate() as XmbOptionsPage
+	add_child(page)
+	page.setup(_navigator.get_parent_entry().children, first_baseline)
+	page.position.x = XMB_THEME.options_left + XMB_THEME.options_enter_distance
+	page.modulate.a = 0.0
+	_motion.ramp(page, "modulate:a", 1.0, 0.0, XMB_THEME.options_fade_duration)
+	_pages.append(page)
+	_update_focus()
+	_layout()
+	return page
+
+
+func _remove_pages() -> void:
+	for page in _pages:
+		_leave(page)
+	_pages.clear()
+
+
+func _leave(page: XmbOptionsPage) -> void:
+	_leaving.append(page)
+	_motion.follow(page, "position:x", page.position.x + XMB_THEME.options_enter_distance)
+	_motion.ramp(page, "modulate:a", 0.0, 0.0, XMB_THEME.options_fade_duration)
+
+
+func _layout() -> void:
+	for i in _pages.size():
+		var level := _pages.size() - 1 - i
+		_motion.follow(_pages[i], "position:x", XMB_THEME.options_left - level * XMB_THEME.options_shift)
 	set_process(true)
 	moving_changed.emit(true)
-
-
-func _create_rows() -> void:
-	for row in _rows.get_children():
-		row.free()
-	var parent := _navigator.get_parent_entry()
-	_set_text(_title, parent.title)
-	var height := XMB_THEME.options_top
-	for entry in parent.children:
-		var row := Node2D.new()
-		row.position = XmbTheme.to_canvas(Vector2(XMB_THEME.options_margin, height))
-		_rows.add_child(row)
-		_add_text(row, entry.title, XmbText.Style.TITLE)
-		if not entry.subtitle.is_empty():
-			var subtitle := _add_text(row, entry.subtitle, XmbText.Style.DESCRIPTION)
-			subtitle.position.y = XMB_THEME.item_subtitle_pitch + XMB_THEME.description_size / 2.0
-		if not entry.value.is_empty():
-			var value := _add_text(row, entry.value, XmbText.Style.VALUE)
-			value.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			value.position.x = XMB_THEME.options_width - XMB_THEME.options_margin * 2.0
-		height -= XMB_THEME.options_pitch if entry.subtitle.is_empty() else XMB_THEME.options_information_pitch
-	_update_focus()
-
-
-func _add_text(row: Node2D, text: String, style: XmbText.Style) -> XmbText:
-	var node := XmbText.new()
-	node.style = style
-	row.add_child(node)
-	_set_text(node, text)
-	return node
-
-
-# Shorten the text until it fits into the menu
-func _set_text(node: XmbText, text: String) -> void:
-	var width := XMB_THEME.options_width - XMB_THEME.options_margin * 2.0
-	node.text = text
-	while node.get_text_width() > width and not text.is_empty():
-		text = text.left(-1)
-		node.text = text.strip_edges() + "…"
+	depth_changed.emit(_pages.size())
 
 
 func _update_focus() -> void:
-	for i in _rows.get_child_count():
-		var is_focused := i == _navigator.get_index()
-		var row := _rows.get_child(i) as Node2D
-		row.modulate.a = 1.0 if is_focused else XMB_THEME.item_title_opacity
-		(row.get_child(0) as XmbText).glow = 1.0 if is_focused else 0.0
+	for i in _pages.size():
+		_pages[i].set_focus(_navigator.get_index(i), i < _pages.size() - 1)

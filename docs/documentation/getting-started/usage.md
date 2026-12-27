@@ -15,10 +15,28 @@ Use `--shell <name>` to select the user interface:
 - `minimal` - A plain interface to test the session without the default interface
 - `xmb` - An interface with categories on a horizontal and items on a vertical axis
 
+## Controls of the XMB interface
+
+The `xmb` interface uses the buttons of the PS3. The names of the buttons describe
+where they are, so Triangle is the upper button on every controller.
+
+| Button            | Keyboard       | Function                                            |
+| ----------------- | -------------- | --------------------------------------------------- |
+| D-pad, left stick | Arrow keys     | Move the selection. Left also closes a submenu.     |
+| Cross             | Enter          | Enter                                               |
+| Circle            | Escape         | Back                                                |
+| Triangle          | `O`, menu key  | Open or close the options of the selected item      |
+| PS                |                | Switch between a game and the menu                  |
+| PS, held          |                | Turn off the system                                 |
+
+Square groups games on the PS3. It has no function here until this feature exists.
+L1, R1, L2, R2, L3, R3, Start, Select and the right stick have no function in the
+menu of the PS3 either.
+
 ## Options of a game
 
-In the `xmb` interface, press Triangle (Y on other controllers), `O` or the menu
-key while a game is selected:
+In the `xmb` interface, press Triangle while a game is selected. A hint in the lower
+right corner appears for a moment if the selected item has options.
 
 - `Start` - Launch the game
 - `Resolution` - The size of the screen that the game sees. It is saved for each

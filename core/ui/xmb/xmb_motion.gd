@@ -25,6 +25,8 @@ class Track:
 	var duration := 0.0
 
 
+## Time constant of all motions in seconds
+var time := XMB_THEME.motion_time
 # The tracks of every node by property
 var _tracks: Dictionary[int, Dictionary] = {}
 
@@ -70,7 +72,7 @@ func jump(node: Node, property: NodePath, value: Variant) -> void:
 
 ## Continue all motions by the given time in seconds
 func advance(delta: float) -> void:
-	var weight := 1.0 - exp(-delta / XMB_THEME.motion_time)
+	var weight := 1.0 - exp(-delta / time)
 	for id: int in _tracks.keys():
 		if not is_instance_id_valid(id):
 			_tracks.erase(id)
@@ -91,7 +93,7 @@ func finish() -> void:
 # Returns true if the motion has ended
 func _advance_track(track: Track, delta: float, weight: float) -> bool:
 	track.elapsed += delta
-	var end := SETTLE_TIME * XMB_THEME.motion_time
+	var end := SETTLE_TIME * time
 	if track.duration > 0.0:
 		end = track.hold + track.duration
 		weight = clampf((track.elapsed - track.hold) / track.duration, 0.0, 1.0)

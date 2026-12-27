@@ -2,7 +2,10 @@
 
 **Inherits:** [Node2D](https://docs.godotengine.org/en/stable/classes/class_node2d.html)
 
-A menu with options for the focused item, which slides in from the right edge of the screen. The origin of the menu is the screen centre.
+A menu with options for the focused item, which appears on the right side of the screen. The origin of the menu is the screen centre.
+## Description
+
+An option with children opens a second list, and the first one moves to the left.
 ## Properties
 
 | Type | Name | Default |
@@ -15,10 +18,11 @@ A menu with options for the focused item, which slides in from the right edge of
 | ------- | --------- |
 | void | [open](./#open)(entry: [XmbEntry](../XmbEntry)) |
 | void | [close](./#close)() |
-| void | [refresh](./#refresh)() |
+| [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [get_depth](./#get_depth)() |
 | void | [move_selection](./#move_selection)(direction: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | void | [confirm](./#confirm)() |
-| void | [back](./#back)() |
+| void | [enter](./#enter)() |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [back](./#back)() |
 
 
 ------------------
@@ -52,16 +56,14 @@ Show the options of the given entry
 void **close**()
 
 
-!!! note
-    There is currently no description for this method. Please help us by contributing one!
-
-### `refresh()`
+Close the menu with all of its lists
+### `get_depth()`
 
 
-void **refresh**()
+[int](https://docs.godotengine.org/en/stable/classes/class_int.html) **get_depth**()
 
 
-Return to the first page and show the current values
+Number of open lists
 ### `move_selection()`
 
 
@@ -77,13 +79,18 @@ void **move_selection**(direction: [int](https://docs.godotengine.org/en/stable/
 void **confirm**()
 
 
-!!! note
-    There is currently no description for this method. Please help us by contributing one!
+Run the focused option, or open its list
+### `enter()`
 
+
+void **enter**()
+
+
+Open the list of the focused option, if it has one
 ### `back()`
 
 
-void **back**()
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) **back**()
 
 
-Return to the previous page, or close the menu if this is the first one
+Return to the previous list. Returns false if this is the first one.

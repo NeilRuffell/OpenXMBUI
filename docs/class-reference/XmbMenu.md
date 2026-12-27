@@ -24,6 +24,8 @@ Provides the entries of the XMB and connects them to the services of the session
 | ------- | --------- |
 | void | [focus_quit](./#focus_quit)() |
 | void | [focus_launched](./#focus_launched)() |
+| void | [turn_off](./#turn_off)() |
+| [XmbEntry[]](../XmbEntry) | [create_quick_actions](./#create_quick_actions)() |
 
 
 ------------------
@@ -141,3 +143,17 @@ void **focus_launched**()
 
 
 Focus the game that was launched last
+### `turn_off()`
+
+
+void **turn_off**()
+
+
+Turn off the system after the user has confirmed it
+### `create_quick_actions()`
+
+
+[XmbEntry[]](../XmbEntry) **create_quick_actions**()
+
+
+Returns the actions that are shown while the PS button is held

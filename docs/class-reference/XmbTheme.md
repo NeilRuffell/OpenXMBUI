@@ -56,6 +56,9 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [description_size](./#description_size) | 19 |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [value_size](./#value_size) | 19 |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [clock_size](./#clock_size) | 26 |
+| [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [menu_size](./#menu_size) | 23 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [menu_shadow_strength](./#menu_shadow_strength) | 0.45 |
+| [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [indicator_size](./#indicator_size) | 21 |
 | [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [text_color](./#text_color) | Color(1, 1, 1, 1) |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [shadow_strength](./#shadow_strength) | 0.0 |
 | [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [shadow_offset](./#shadow_offset) | Vector2(1, -2) |
@@ -119,15 +122,60 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [blur_enter_duration](./#blur_enter_duration) | 0.15 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [blur_exit_duration](./#blur_exit_duration) | 0.2 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_rule_height](./#dialog_rule_height) | 340.0 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_width](./#options_width) | 600.0 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_dim](./#options_dim) | 0.45 |
-| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [options_panel_color](./#options_panel_color) | Color(0.04, 0.04, 0.045, 0.72) |
-| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [options_edge_color](./#options_edge_color) | Color(1, 1, 1, 0.28) |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_margin](./#options_margin) | 56.0 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_title_position](./#options_title_position) | 350.0 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_top](./#options_top) | 275.0 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_pitch](./#options_pitch) | 54.0 |
-| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_information_pitch](./#options_information_pitch) | 84.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_question_baseline](./#dialog_question_baseline) | 30.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_answer_baseline](./#dialog_answer_baseline) | -44.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_answer_pitch](./#dialog_answer_pitch) | 158.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_list_baseline](./#dialog_list_baseline) | 9.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_list_pitch](./#dialog_list_pitch) | 40.0 |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [dialog_information_position](./#dialog_information_position) | Vector2(-118, 29) |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_information_gap](./#dialog_information_gap) | 37.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_information_width](./#dialog_information_width) | 978.0 |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [dialog_hints_position](./#dialog_hints_position) | Vector2(-235, -366) |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [dialog_hints_pitch](./#dialog_hints_pitch) | 430.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_left](./#options_left) | 360.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_width](./#options_width) | 460.0 |
+| [GradientTexture1D](https://docs.godotengine.org/en/stable/classes/class_gradienttexture1d.html) | [options_panel_fill](./#options_panel_fill) |  |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_margin](./#options_margin) | 16.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_baseline](./#options_baseline) | -19.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_pitch](./#options_pitch) | 40.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_text_opacity](./#options_text_opacity) | 0.9 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_sibling_opacity](./#options_sibling_opacity) | 0.8 |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [options_arrow_position](./#options_arrow_position) | Vector2(373.5, 7) |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [options_back_arrow_position](./#options_back_arrow_position) | Vector2(-22, 7) |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [options_arrow_size](./#options_arrow_size) | Vector2(17, 16) |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_shift](./#options_shift) | 394.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_enter_distance](./#options_enter_distance) | 72.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_motion_time](./#options_motion_time) | 0.095 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_fade_duration](./#options_fade_duration) | 0.18 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_repeat_interval](./#options_repeat_interval) | 0.05 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_background_shift](./#options_background_shift) | 200.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_background_opacity](./#options_background_opacity) | 0.55 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_category_opacity](./#options_category_opacity) | 0.35 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_item_opacity](./#options_item_opacity) | 0.35 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_focused_scale](./#options_focused_scale) | 1.24 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [options_title_shift](./#options_title_shift) | 23.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [glyph_size](./#glyph_size) | 21.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [glyph_line_width](./#glyph_line_width) | 2.4 |
+| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [glyph_disc_color](./#glyph_disc_color) | Color(0.01, 0.01, 0.01, 1) |
+| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [glyph_rim_color](./#glyph_rim_color) | Color(0.4, 0.4, 0.4, 1) |
+| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [glyph_cross_color](./#glyph_cross_color) | Color(0.49, 0.61, 0.89, 1) |
+| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [glyph_circle_color](./#glyph_circle_color) | Color(0.93, 0.27, 0.3, 1) |
+| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [glyph_square_color](./#glyph_square_color) | Color(0.9, 0.36, 0.78, 1) |
+| [Color](https://docs.godotengine.org/en/stable/classes/class_color.html) | [glyph_triangle_color](./#glyph_triangle_color) | Color(0, 0.84, 0.38, 1) |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [glyph_shadow_offset](./#glyph_shadow_offset) | Vector2(2, -2) |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [glyph_shadow_opacity](./#glyph_shadow_opacity) | 0.5 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_baseline](./#indicator_baseline) | 7.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_disabled_opacity](./#indicator_disabled_opacity) | 0.4 |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [indicator_position](./#indicator_position) | Vector2(856, -455) |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [indicator_panel_margin](./#indicator_panel_margin) | Vector2(20, 10) |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_panel_corner_radius](./#indicator_panel_corner_radius) | 4.0 |
+| [GradientTexture1D](https://docs.godotengine.org/en/stable/classes/class_gradienttexture1d.html) | [indicator_panel_fill](./#indicator_panel_fill) |  |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_panel_edge_light](./#indicator_panel_edge_light) | 0.02 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_panel_shadow](./#indicator_panel_shadow) | 3.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_panel_shadow_opacity](./#indicator_panel_shadow_opacity) | 0.35 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_delay](./#indicator_delay) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_duration](./#indicator_duration) | 3.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_fade_duration](./#indicator_fade_duration) | 0.18 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [overlay_dim](./#overlay_dim) | 0.6 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [motion_time](./#motion_time) | 0.0613 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_reveal_delay](./#submenu_reveal_delay) | 0.133 |
@@ -530,6 +578,29 @@ Opacity relative to the unfocused items of the main menu
 
 
 [int](https://docs.godotengine.org/en/stable/classes/class_int.html) clock_size = <span style="color: red;">26</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `menu_size`
+
+
+[int](https://docs.godotengine.org/en/stable/classes/class_int.html) menu_size = <span style="color: red;">23</span>
+
+
+Size of options, questions and answers
+### `menu_shadow_strength`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) menu_shadow_strength = <span style="color: red;">0.45</span>
+
+
+Strength of the shadow of options, dialogs and button indicators
+### `indicator_size`
+
+
+[int](https://docs.godotengine.org/en/stable/classes/class_int.html) indicator_size = <span style="color: red;">21</span>
 
 
 !!! note
@@ -1018,79 +1089,440 @@ Standard deviation of the blur behind submenus and dialogs
 
 
 Distance of the lines above and below a dialog from the screen centre
+### `dialog_question_baseline`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) dialog_question_baseline = <span style="color: red;">30.0</span>
+
+
+Height of the baselines of a question and its answers
+### `dialog_answer_baseline`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) dialog_answer_baseline = <span style="color: red;">-44.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `dialog_answer_pitch`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) dialog_answer_pitch = <span style="color: red;">158.0</span>
+
+
+Distance between the centres of the two answers
+### `dialog_list_baseline`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) dialog_list_baseline = <span style="color: red;">9.0</span>
+
+
+Height of the first line and distance between the lines of a list
+### `dialog_list_pitch`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) dialog_list_pitch = <span style="color: red;">40.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `dialog_information_position`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) dialog_information_position = <span style="color: red;">Vector2(-118, 29)</span>
+
+
+Left edge and height of the baseline of the first value of an information page
+### `dialog_information_gap`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) dialog_information_gap = <span style="color: red;">37.0</span>
+
+
+Distance between the names and the values
+### `dialog_information_width`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) dialog_information_width = <span style="color: red;">978.0</span>
+
+
+Widest value
+### `dialog_hints_position`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) dialog_hints_position = <span style="color: red;">Vector2(-235, -366)</span>
+
+
+Left edge of the first button hint and height of the centre of all hints
+### `dialog_hints_pitch`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) dialog_hints_pitch = <span style="color: red;">430.0</span>
+
+
+Distance between the button hints
+### `options_left`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_left = <span style="color: red;">360.0</span>
+
+
+Left edge of the menu
 ### `options_width`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_width = <span style="color: red;">600.0</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_width = <span style="color: red;">460.0</span>
 
 
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
-### `options_dim`
+### `options_panel_fill`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_dim = <span style="color: red;">0.45</span>
+[GradientTexture1D](https://docs.godotengine.org/en/stable/classes/class_gradienttexture1d.html) options_panel_fill
 
 
-Opacity of the black layer between the menu and the interface behind it
-### `options_panel_color`
-
-
-[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) options_panel_color = <span style="color: red;">Color(0.04, 0.04, 0.045, 0.72)</span>
-
-
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
-### `options_edge_color`
-
-
-[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) options_edge_color = <span style="color: red;">Color(1, 1, 1, 0.28)</span>
-
-
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
+Color from the left to the right edge
 ### `options_margin`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_margin = <span style="color: red;">56.0</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_margin = <span style="color: red;">16.0</span>
 
 
 Distance between the edge of the menu and its text
-### `options_title_position`
+### `options_baseline`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_title_position = <span style="color: red;">350.0</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_baseline = <span style="color: red;">-19.0</span>
 
 
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
-### `options_top`
-
-
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_top = <span style="color: red;">275.0</span>
-
-
-Height of the first entry
+Height of the baseline of the first entry
 ### `options_pitch`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_pitch = <span style="color: red;">54.0</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_pitch = <span style="color: red;">40.0</span>
 
 
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
-### `options_information_pitch`
+### `options_text_opacity`
 
 
-[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_information_pitch = <span style="color: red;">84.0</span>
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_text_opacity = <span style="color: red;">0.9</span>
 
 
-Pitch of entries with a second line
+Opacity of the text that is not focused
+### `options_sibling_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_sibling_opacity = <span style="color: red;">0.8</span>
+
+
+Opacity of the entries next to the one whose list is open
+### `options_arrow_position`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) options_arrow_position = <span style="color: red;">Vector2(373.5, 7)</span>
+
+
+Position of the arrows relative to the left edge and the baseline
+### `options_back_arrow_position`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) options_back_arrow_position = <span style="color: red;">Vector2(-22, 7)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_arrow_size`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) options_arrow_size = <span style="color: red;">Vector2(17, 16)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_shift`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_shift = <span style="color: red;">394.0</span>
+
+
+Distance that the menu moves to the left when another list opens
+### `options_enter_distance`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_enter_distance = <span style="color: red;">72.0</span>
+
+
+Distance that the menu moves while it appears or disappears
+### `options_motion_time`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_motion_time = <span style="color: red;">0.095</span>
+
+
+Time constant of the movement in seconds
+### `options_fade_duration`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_fade_duration = <span style="color: red;">0.18</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_repeat_interval`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_repeat_interval = <span style="color: red;">0.05</span>
+
+
+Time between two steps while a direction is held
+### `options_background_shift`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_background_shift = <span style="color: red;">200.0</span>
+
+
+Distance that the interface moves to the left behind a second list
+### `options_background_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_background_opacity = <span style="color: red;">0.55</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_category_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_category_opacity = <span style="color: red;">0.35</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_item_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_item_opacity = <span style="color: red;">0.35</span>
+
+
+Opacity of the items that are not focused
+### `options_focused_scale`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_focused_scale = <span style="color: red;">1.24</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `options_title_shift`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) options_title_shift = <span style="color: red;">23.0</span>
+
+
+Distance that the title of the focused item moves
+### `glyph_size`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) glyph_size = <span style="color: red;">21.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `glyph_line_width`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) glyph_line_width = <span style="color: red;">2.4</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `glyph_disc_color`
+
+
+[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) glyph_disc_color = <span style="color: red;">Color(0.01, 0.01, 0.01, 1)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `glyph_rim_color`
+
+
+[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) glyph_rim_color = <span style="color: red;">Color(0.4, 0.4, 0.4, 1)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `glyph_cross_color`
+
+
+[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) glyph_cross_color = <span style="color: red;">Color(0.49, 0.61, 0.89, 1)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `glyph_circle_color`
+
+
+[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) glyph_circle_color = <span style="color: red;">Color(0.93, 0.27, 0.3, 1)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `glyph_square_color`
+
+
+[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) glyph_square_color = <span style="color: red;">Color(0.9, 0.36, 0.78, 1)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `glyph_triangle_color`
+
+
+[Color](https://docs.godotengine.org/en/stable/classes/class_color.html) glyph_triangle_color = <span style="color: red;">Color(0, 0.84, 0.38, 1)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `glyph_shadow_offset`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) glyph_shadow_offset = <span style="color: red;">Vector2(2, -2)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `glyph_shadow_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) glyph_shadow_opacity = <span style="color: red;">0.5</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `indicator_baseline`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) indicator_baseline = <span style="color: red;">7.0</span>
+
+
+Height of the baseline of labels below the centre of the symbol
+### `indicator_disabled_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) indicator_disabled_opacity = <span style="color: red;">0.4</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `indicator_position`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) indicator_position = <span style="color: red;">Vector2(856, -455)</span>
+
+
+Lower right corner of the hints for the focused item
+### `indicator_panel_margin`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) indicator_panel_margin = <span style="color: red;">Vector2(20, 10)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `indicator_panel_corner_radius`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) indicator_panel_corner_radius = <span style="color: red;">4.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `indicator_panel_fill`
+
+
+[GradientTexture1D](https://docs.godotengine.org/en/stable/classes/class_gradienttexture1d.html) indicator_panel_fill
+
+
+Color of the box from top to bottom
+### `indicator_panel_edge_light`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) indicator_panel_edge_light = <span style="color: red;">0.02</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `indicator_panel_shadow`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) indicator_panel_shadow = <span style="color: red;">3.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `indicator_panel_shadow_opacity`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) indicator_panel_shadow_opacity = <span style="color: red;">0.35</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `indicator_delay`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) indicator_delay = <span style="color: red;">1.0</span>
+
+
+Time without navigation until the hints appear, and how long they stay
+### `indicator_duration`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) indicator_duration = <span style="color: red;">3.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `indicator_fade_duration`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) indicator_fade_duration = <span style="color: red;">0.18</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
 ### `overlay_dim`
 
 

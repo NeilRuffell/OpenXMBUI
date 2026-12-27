@@ -61,7 +61,8 @@ these rules:
 - It shows its launcher while the `in_game` state is not in the stack, and hides
   everything while `in_game` is the current state.
 - It connects to `menu_requested`, `quick_bar_requested` and `osk_requested` of
-  the session's `input_manager` for each menu that it has.
+  the session's `input_manager` for each menu that it has. It can also connect to
+  `guide_held`. The menu then does not open after a long press of the guide button.
 - It pushes the `popup` state to open something over a running app, and removes
   it to close it. The session handles window focus and controller input.
 - It uses the manager resources directly to list, launch and stop apps, e.g.
@@ -78,6 +79,20 @@ is left. It writes `GAMESCOPE_XWAYLAND_MODE_CONTROL` (server, width, height, all
 super resolution) to the root window of the primary XWayland. Gamescope removes the
 property when it is done, and the size of the root window of the game server is then
 compared with the request. If this fails, the game starts at the previous resolution.
+
+Screens of the `xmb` shell describe their buttons with an instance of
+`xmb_button_hints.tscn`, which fits its size to any number of hints. The screen handles
+the input itself and calls `show_hints()` or `clear()` when its context changes:
+
+```gdscript
+hints.show_hints([
+    XmbButtonHint.create(XmbButtonGlyph.Type.CROSS, "Enter"),
+    XmbButtonHint.create(XmbButtonGlyph.Type.CIRCLE, "Back"),
+])
+```
+
+`XmbButtonGlyph` draws only the symbol and can be used on its own. Colors, sizes and
+timing are in `xmb_theme.gd`.
 
 Overlay mode (`--overlay-mode`) is not a shell. It runs over another launcher and
 has its own scene.

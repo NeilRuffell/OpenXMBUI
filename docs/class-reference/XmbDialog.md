@@ -2,13 +2,15 @@
 
 **Inherits:** [Node2D](https://docs.godotengine.org/en/stable/classes/class_node2d.html)
 
-Asks the user to confirm an action. The origin of the dialog is the screen centre.
+Asks a question, or shows a list of actions or information. The origin of the dialog is the screen centre.
 ## Methods
 
 | Returns | Signature |
 | ------- | --------- |
-| void | [open](./#open)(question: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), confirm_label: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), action: [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html)) |
-| void | [move_selection](./#move_selection)() |
+| void | [ask](./#ask)(question: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), action: [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html)) |
+| void | [choose](./#choose)(entries: [XmbEntry[]](../XmbEntry)) |
+| void | [inform](./#inform)(entries: [XmbEntry[]](../XmbEntry)) |
+| void | [move_selection](./#move_selection)(direction: [StringName](https://docs.godotengine.org/en/stable/classes/class_stringname.html)) |
 | void | [confirm](./#confirm)() |
 | void | [close](./#close)() |
 
@@ -17,29 +19,41 @@ Asks the user to confirm an action. The origin of the dialog is the screen centr
 
 ## Method Descriptions
 
-### `open()`
+### `ask()`
 
 
-void **open**(question: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), confirm_label: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), action: [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html))
+void **ask**(question: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), action: [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html))
 
 
-Show the given question. "Cancel" is selected until the user moves the selection.
+Ask a question and run the action if the answer is "Yes". "No" is selected until the user moves the selection.
+### `choose()`
+
+
+void **choose**(entries: [XmbEntry[]](../XmbEntry))
+
+
+Let the user select one of the given actions
+### `inform()`
+
+
+void **inform**(entries: [XmbEntry[]](../XmbEntry))
+
+
+Show the titles and the values of the given entries
 ### `move_selection()`
 
 
-void **move_selection**()
+void **move_selection**(direction: [StringName](https://docs.godotengine.org/en/stable/classes/class_stringname.html))
 
 
-!!! note
-    There is currently no description for this method. Please help us by contributing one!
-
+Move the selection if the answers are in the given direction
 ### `confirm()`
 
 
 void **confirm**()
 
 
-Run the selected option
+Run the selected action
 ### `close()`
 
 

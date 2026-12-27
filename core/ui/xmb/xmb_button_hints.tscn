@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_button_hints.gd" id="1_hints"]
+[ext_resource type="Shader" path="res://core/ui/xmb/xmb_button_hints.gdshader" id="2_panel"]
+
+[sub_resource type="ShaderMaterial" id="Material_panel"]
+resource_local_to_scene = true
+shader = ExtResource("2_panel")
+
+[node name="ButtonHints" type="Control"]
+mouse_filter = 2
+script = ExtResource("1_hints")
+
+[node name="Panel" type="ColorRect" parent="."]
+material = SubResource("Material_panel")
+mouse_filter = 2
+
+[node name="Indicators" type="Control" parent="."]
+mouse_filter = 2

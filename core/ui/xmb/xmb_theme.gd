@@ -78,6 +78,11 @@ class_name XmbTheme
 @export var description_size := 19
 @export var value_size := 19
 @export var clock_size := 26
+## Size of options, questions and answers
+@export var menu_size := 23
+## Strength of the shadow of options, dialogs and button indicators
+@export var menu_shadow_strength := 0.45
+@export var indicator_size := 21
 @export var text_color := Color.WHITE
 ## The reference shows no shadow behind text, so its strength is zero
 @export var shadow_strength := 0.0
@@ -198,21 +203,92 @@ class_name XmbTheme
 @export_group("Dialog")
 ## Distance of the lines above and below a dialog from the screen centre
 @export var dialog_rule_height := 340.0
+## Height of the baselines of a question and its answers
+@export var dialog_question_baseline := 30.0
+@export var dialog_answer_baseline := -44.0
+## Distance between the centres of the two answers
+@export var dialog_answer_pitch := 158.0
+## Height of the first line and distance between the lines of a list
+@export var dialog_list_baseline := 9.0
+@export var dialog_list_pitch := 40.0
+## Left edge and height of the baseline of the first value of an information page
+@export var dialog_information_position := Vector2(-118, 29)
+## Distance between the names and the values
+@export var dialog_information_gap := 37.0
+## Widest value
+@export var dialog_information_width := 978.0
+## Left edge of the first button hint and height of the centre of all hints
+@export var dialog_hints_position := Vector2(-235, -366)
+## Distance between the button hints
+@export var dialog_hints_pitch := 430.0
 
 @export_group("Options menu")
-@export var options_width := 600.0
-## Opacity of the black layer between the menu and the interface behind it
-@export var options_dim := 0.45
-@export var options_panel_color := Color(0.04, 0.04, 0.045, 0.72)
-@export var options_edge_color := Color(1, 1, 1, 0.28)
+## Left edge of the menu
+@export var options_left := 360.0
+@export var options_width := 460.0
+## Color from the left to the right edge
+@export var options_panel_fill: GradientTexture1D
 ## Distance between the edge of the menu and its text
-@export var options_margin := 56.0
-@export var options_title_position := 350.0
-## Height of the first entry
-@export var options_top := 275.0
-@export var options_pitch := 54.0
-## Pitch of entries with a second line
-@export var options_information_pitch := 84.0
+@export var options_margin := 16.0
+## Height of the baseline of the first entry
+@export var options_baseline := -19.0
+@export var options_pitch := 40.0
+## Opacity of the text that is not focused
+@export var options_text_opacity := 0.9
+## Opacity of the entries next to the one whose list is open
+@export var options_sibling_opacity := 0.8
+## Position of the arrows relative to the left edge and the baseline
+@export var options_arrow_position := Vector2(373.5, 7)
+@export var options_back_arrow_position := Vector2(-22, 7)
+@export var options_arrow_size := Vector2(17, 16)
+## Distance that the menu moves to the left when another list opens
+@export var options_shift := 394.0
+## Distance that the menu moves while it appears or disappears
+@export var options_enter_distance := 72.0
+## Time constant of the movement in seconds
+@export var options_motion_time := 0.095
+@export var options_fade_duration := 0.18
+## Time between two steps while a direction is held
+@export var options_repeat_interval := 0.05
+## Distance that the interface moves to the left behind a second list
+@export var options_background_shift := 200.0
+@export var options_background_opacity := 0.55
+@export var options_category_opacity := 0.35
+## Opacity of the items that are not focused
+@export var options_item_opacity := 0.35
+@export var options_focused_scale := 1.24
+## Distance that the title of the focused item moves
+@export var options_title_shift := 23.0
+
+@export_group("Button symbols")
+@export var glyph_size := 21.0
+@export var glyph_line_width := 2.4
+@export var glyph_disc_color := Color(0.01, 0.01, 0.01)
+@export var glyph_rim_color := Color(0.4, 0.4, 0.4)
+@export var glyph_cross_color := Color(0.49, 0.61, 0.89)
+@export var glyph_circle_color := Color(0.93, 0.27, 0.3)
+@export var glyph_square_color := Color(0.9, 0.36, 0.78)
+@export var glyph_triangle_color := Color(0.0, 0.84, 0.38)
+@export var glyph_shadow_offset := Vector2(2, -2)
+@export var glyph_shadow_opacity := 0.5
+
+@export_group("Button indicators")
+## Height of the baseline of labels below the centre of the symbol
+@export var indicator_baseline := 7.0
+@export var indicator_disabled_opacity := 0.4
+## Lower right corner of the hints for the focused item
+@export var indicator_position := Vector2(856, -455)
+@export var indicator_panel_margin := Vector2(20, 10)
+@export var indicator_panel_corner_radius := 4.0
+## Color of the box from top to bottom
+@export var indicator_panel_fill: GradientTexture1D
+@export var indicator_panel_edge_light := 0.02
+@export var indicator_panel_shadow := 3.0
+@export var indicator_panel_shadow_opacity := 0.35
+## Time without navigation until the hints appear, and how long they stay
+@export var indicator_delay := 1.0
+@export var indicator_duration := 3.0
+@export var indicator_fade_duration := 0.18
 
 @export_group("Overlay")
 ## Opacity of the black layer between the menu and a running game

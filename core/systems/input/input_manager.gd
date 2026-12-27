@@ -13,6 +13,9 @@ class_name InputManager
 
 ## Emitted when the user wants to open or close the main menu
 signal menu_requested
+## Emitted when the guide button is held. The main menu does not open in this case, but
+## only if something is connected to this signal.
+signal guide_held
 ## Emitted when the user wants to open or close the quick bar
 signal quick_bar_requested
 ## Emitted when the user wants to open or close the on-screen keyboard
@@ -38,6 +41,12 @@ var current_touches := 0
 var logger := Log.get_logger("InputManager", Log.LEVEL.INFO)
 
 const PROFILES_DIR := "user://data/gamepad/profiles"
+## Seconds until a press of the guide button is a long one
+const GUIDE_HOLD_TIME := 1.0
+
+# Incremented by every press and release, so that old timers can be ignored
+var _guide_press_id := 0
+var _was_guide_held := false
 
 
 func _init() -> void:
@@ -260,6 +269,12 @@ func _guide_input(event: InputEvent) -> void:
 		# This ensures that we use the global profile and not the game's input profile for
 		# processing guide button combos and navigating the menu.
 		launch_manager.set_gamepad_profile("")
+		_wait_for_guide_hold()
+		return
+
+	_guide_press_id += 1
+	if _was_guide_held:
+		_was_guide_held = false
 		return
 
 	# If a guide action combo was pressed and we released the guide button,
@@ -274,6 +289,18 @@ func _guide_input(event: InputEvent) -> void:
 	logger.debug("Guide released. Additional events did not use guide action. Opening menu.")
 	action_press(dbus_path, "ogui_menu")
 	action_release(dbus_path, "ogui_menu")
+
+
+func _wait_for_guide_hold() -> void:
+	if guide_held.get_connections().is_empty():
+		return
+	_guide_press_id += 1
+	var press_id := _guide_press_id
+	await get_tree().create_timer(GUIDE_HOLD_TIME).timeout
+	if press_id != _guide_press_id or is_action_pressed("ogui_guide_action"):
+		return
+	_was_guide_held = true
+	guide_held.emit()
 
 
 ## Handle main menu events to open the main menu

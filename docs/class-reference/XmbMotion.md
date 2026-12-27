@@ -6,6 +6,12 @@ Moves properties of nodes the way the XMB does
 ## Description
 
 A property covers the same share of the remaining distance in equal periods of time. The motion has no fixed end, so it can get another target at any time and continues from where it is, independent of the frame rate.
+## Properties
+
+| Type | Name | Default |
+| ---- | ---- | ------- |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [time](./#time) | 0.0613 |
+
 ## Methods
 
 | Returns | Signature |
@@ -16,6 +22,20 @@ A property covers the same share of the remaining distance in equal periods of t
 | void | [jump](./#jump)(node: [Node](https://docs.godotengine.org/en/stable/classes/class_node.html), property: [NodePath](https://docs.godotengine.org/en/stable/classes/class_nodepath.html), value: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html)) |
 | void | [advance](./#advance)(delta: [float](https://docs.godotengine.org/en/stable/classes/class_float.html)) |
 | void | [finish](./#finish)() |
+
+
+------------------
+
+## Property Descriptions
+
+### `time`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) time = <span style="color: red;">0.0613</span>
+
+
+Time constant of all motions in seconds
+
 
 
 ------------------

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://core/ui/xmb/xmb_dialog.gd" id="1_dialog"]
-[ext_resource type="Script" path="res://core/ui/xmb/xmb_text.gd" id="2_text"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_button_hints.tscn" id="3_hints"]
 
 [node name="Dialog" type="Node2D"]
 script = ExtResource("1_dialog")
@@ -20,18 +20,7 @@ offset_bottom = 1.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.6)
 
-[node name="Question" type="Node2D" parent="."]
-position = Vector2(0, -60)
-script = ExtResource("2_text")
-alignment = 1
+[node name="Content" type="Node2D" parent="."]
 
-[node name="Cancel" type="Node2D" parent="."]
-position = Vector2(0, 60)
-script = ExtResource("2_text")
-text = "Cancel"
-alignment = 1
-
-[node name="Confirm" type="Node2D" parent="."]
-position = Vector2(0, 120)
-script = ExtResource("2_text")
-alignment = 1
+[node name="ButtonHints" parent="." instance=ExtResource("3_hints")]
+gap = 14.0

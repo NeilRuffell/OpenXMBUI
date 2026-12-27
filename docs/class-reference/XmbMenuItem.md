@@ -13,10 +13,12 @@ An entry in a column of the XMB
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [index](./#index) | 0 |
 | [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [place](./#place) | Vector2(0, 0) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_focused](./#is_focused) | false |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_glowing](./#is_glowing) | true |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [focus](./#focus) | 0.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [icon_scale](./#icon_scale) | 1.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [icon_opacity](./#icon_opacity) | 1.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [text_opacity](./#text_opacity) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [title_shift](./#title_shift) | 0.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [reveal](./#reveal) | 1.0 |
 
 ## Methods
@@ -51,6 +53,13 @@ Position of the centre of the icon on the reference canvas
 
 
 Whether this is the focused item. Only this one has a glow and a subtitle.
+### `is_glowing`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) is_glowing = <span style="color: red;">true</span>
+
+
+Whether the title of the focused item glows
 ### `focus`
 
 
@@ -85,6 +94,13 @@ How much the item looks focused, from 0 to 1
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
+### `title_shift`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) title_shift = <span style="color: red;">0.0</span>
+
+
+Distance of the texts from their usual place
 ### `reveal`
 
 

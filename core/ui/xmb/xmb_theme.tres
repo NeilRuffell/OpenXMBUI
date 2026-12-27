@@ -126,9 +126,27 @@ colors = PackedColorArray(0, 0, 0, 1, 0.001961, 0.001961, 0.001961, 1, 0.004706,
 _data = [Vector2(0.0000, 0.090), 0.000, -1.440, 1, 1, Vector2(0.0208, 0.060), -1.440, -0.720, 1, 1, Vector2(0.1042, 0.000), -0.720, 7.962, 1, 1, Vector2(0.1875, 0.663), 7.962, 3.385, 1, 1, Vector2(0.2500, 0.875), 3.385, 2.000, 1, 1, Vector2(0.3125, 1.000), 2.000, 0.000, 1, 1, Vector2(0.7500, 1.000), 0.000, -5.205, 1, 1, Vector2(0.8054, 0.712), -5.205, -6.218, 1, 1, Vector2(0.8750, 0.279), -6.218, -1.511, 1, 1, Vector2(1.0000, 0.090), -1.511, 0.000, 1, 1]
 point_count = 10
 
+[sub_resource type="Gradient" id="Gradient_options"]
+offsets = PackedFloat32Array(0, 0.002174, 0.004348, 0.008696, 0.01739, 0.03043, 0.05435, 0.08696, 0.1304, 0.1739, 0.2391, 0.3043, 0.3913, 0.4783, 0.5652, 0.6087, 0.6522, 0.6957, 0.7391, 0.7826, 0.8261, 0.913, 1)
+colors = PackedColorArray(0.408, 0.388, 0.396, 0.19, 0.408, 0.388, 0.396, 0.44, 0.408, 0.388, 0.396, 0.46, 0.408, 0.388, 0.396, 0.31, 0.408, 0.388, 0.396, 0.42, 0.408, 0.388, 0.396, 0.55, 0.408, 0.388, 0.396, 0.68, 0.408, 0.388, 0.396, 0.75, 0.408, 0.388, 0.396, 0.76, 0.408, 0.388, 0.396, 0.75, 0.408, 0.388, 0.396, 0.71, 0.408, 0.388, 0.396, 0.66, 0.408, 0.388, 0.396, 0.585, 0.408, 0.388, 0.396, 0.51, 0.408, 0.388, 0.396, 0.41, 0.408, 0.388, 0.396, 0.345, 0.408, 0.388, 0.396, 0.27, 0.408, 0.388, 0.396, 0.19, 0.408, 0.388, 0.396, 0.115, 0.408, 0.388, 0.396, 0.058, 0.408, 0.388, 0.396, 0.029, 0.408, 0.388, 0.396, 0.01, 0.408, 0.388, 0.396, 0)
+
+[sub_resource type="GradientTexture1D" id="Tex_Gradient_options"]
+gradient = SubResource("Gradient_options")
+width = 512
+
+[sub_resource type="Gradient" id="Gradient_indicator"]
+offsets = PackedFloat32Array(0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.7, 0.8, 0.88, 0.94, 1)
+colors = PackedColorArray(0.44, 0.44, 0.44, 0.86, 0.35, 0.35, 0.35, 0.86, 0.317, 0.317, 0.317, 0.86, 0.3, 0.3, 0.3, 0.86, 0.29, 0.29, 0.29, 0.86, 0.27, 0.27, 0.27, 0.86, 0.246, 0.246, 0.246, 0.86, 0.235, 0.235, 0.235, 0.86, 0.239, 0.239, 0.239, 0.86, 0.247, 0.247, 0.247, 0.86, 0.26, 0.26, 0.26, 0.86, 0.275, 0.275, 0.275, 0.86, 0.33, 0.33, 0.33, 0.86)
+
+[sub_resource type="GradientTexture1D" id="Tex_Gradient_indicator"]
+gradient = SubResource("Gradient_indicator")
+width = 512
+
 [resource]
 script = ExtResource("1_theme")
 font = ExtResource("2_font")
+options_panel_fill = SubResource("Tex_Gradient_options")
+indicator_panel_fill = SubResource("Tex_Gradient_indicator")
 background = SubResource("Gradient_bg")
 background_palette = SubResource("Palette_grey")
 daylight_curve = SubResource("Curve_daylight")

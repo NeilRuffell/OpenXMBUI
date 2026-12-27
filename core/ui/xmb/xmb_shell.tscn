@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://core/ui/components/containers/overlay_container.tscn" id="6_overlay"]
 [ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_dialog.tscn" id="7_dialog"]
 [ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_options_menu.tscn" id="8_options"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_button_hints.tscn" id="9_hints"]
 
 [node name="XmbShell" type="Control" groups=["main"]]
 layout_mode = 3
@@ -49,6 +50,13 @@ unique_name_in_owner = true
 
 [node name="OptionsMenu" parent="Stage" instance=ExtResource("8_options")]
 unique_name_in_owner = true
+
+[node name="ItemHints" parent="Stage" instance=ExtResource("9_hints")]
+unique_name_in_owner = true
+has_panel = true
+glyph_style = 1
+separator = ": "
+pivot = Vector2(1, 1)
 
 [node name="OverlayContainer" parent="." instance=ExtResource("6_overlay")]
 layout_mode = 1

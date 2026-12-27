@@ -19,6 +19,7 @@ User interface with categories on a horizontal and items on a vertical axis
 | [XmbMenuView](../XmbMenuView) | [menu_view](./#menu_view) | <unknown> |
 | [XmbDialog](../XmbDialog) | [dialog](./#dialog) | <unknown> |
 | [XmbOptionsMenu](../XmbOptionsMenu) | [options_menu](./#options_menu) | <unknown> |
+| [XmbButtonHints](../XmbButtonHints) | [item_hints](./#item_hints) | <unknown> |
 | [XmbStatusPanel](../XmbStatusPanel) | [status_panel](./#status_panel) | <unknown> |
 | [XmbNavigator](../XmbNavigator) | [navigator](./#navigator) | <unknown> |
 | [XmbMenu](../XmbMenu) | [menu](./#menu) |  |
@@ -133,6 +134,15 @@ User interface with categories on a horizontal and items on a vertical axis
 
 
 [XmbOptionsMenu](../XmbOptionsMenu) options_menu
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `item_hints`
+
+
+[XmbButtonHints](../XmbButtonHints) item_hints
 
 
 !!! note

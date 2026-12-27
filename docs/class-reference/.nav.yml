@@ -240,6 +240,10 @@ nav:
   - ./Xdg.md
   - ./XmbBackground.md
   - ./XmbBackgroundColors.md
+  - ./XmbButtonGlyph.md
+  - ./XmbButtonHint.md
+  - ./XmbButtonHints.md
+  - ./XmbButtonIndicator.md
   - ./XmbDialog.md
   - ./XmbEntry.md
   - ./XmbIcon.md
@@ -250,6 +254,7 @@ nav:
   - ./XmbMotion.md
   - ./XmbNavigator.md
   - ./XmbOptionsMenu.md
+  - ./XmbOptionsPage.md
   - ./XmbPalette.md
   - ./XmbShell.md
   - ./XmbStage.md

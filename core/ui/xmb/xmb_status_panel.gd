@@ -17,6 +17,8 @@ const ICON_ARTBOARD := 36.0 / 32.0
 		if is_node_ready():
 			update_time()
 
+var _tween: Tween
+
 @onready var box := $Box as ColorRect
 @onready var clock_text := $ClockText as XmbText
 @onready var clock_icon := $ClockIcon as ColorRect
@@ -42,6 +44,17 @@ func _ready() -> void:
 
 	timer.timeout.connect(update_time)
 	update_time()
+
+
+## Fade the panel out while something is in front of it, or fade it in again
+func set_faded(is_faded: bool) -> void:
+	var opacity := 0.0 if is_faded else 1.0
+	if modulate.a == opacity and not (_tween and _tween.is_running()):
+		return
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(self, "modulate:a", opacity, XMB_THEME.options_fade_duration)
 
 
 ## Show the current time, and update it again when the next minute starts

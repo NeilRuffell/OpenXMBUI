@@ -6,7 +6,9 @@ class_name XmbMenu
 ## Emitted when the user selects the game that is running already
 signal resume_requested
 ## Emitted when an action should only run after the user has confirmed it
-signal confirmation_requested(question: String, confirm_label: String, action: Callable)
+signal confirmation_requested(question: String, action: Callable)
+## Emitted when the user wants to see the titles and values of the given entries
+signal information_requested(entries: Array[XmbEntry])
 ## Emitted when the user has changed an option of a game
 signal options_changed
 
@@ -85,8 +87,8 @@ func _create_power_entries() -> Array[XmbEntry]:
 		_create_action("Exit OpenXMBUI", &"power", _session.shutdown),
 		XmbEntry.create("Power Options", &"power_save", "Suspends, restarts or turns off this system.", [
 			_create_action("Suspend System", &"power_save", _run_systemctl.bind("suspend")),
-			_create_action("Restart System", &"update", _confirm_systemctl.bind("Do you want to restart the system?", "Restart", "reboot")),
-			_create_action("Turn Off System", &"power", _confirm_systemctl.bind("Do you want to turn off the system?", "Turn Off", "poweroff")),
+			_create_action("Restart System", &"update", _confirm_systemctl.bind("Do you want to restart the system?", "reboot")),
+			_create_action("Turn Off System", &"power", turn_off),
 		]),
 	]
 
@@ -242,16 +244,17 @@ func _update_games() -> void:
 func _create_game_options(item: LibraryItem) -> Array[XmbEntry]:
 	var launch_item := item.launch_items[0] as LibraryLaunchItem
 	var command := PackedStringArray([launch_item.command]) + launch_item.args
-	var information := XmbEntry.create("Information", &"info", "", [
-		XmbEntry.create("Title", &"", item.name),
-		XmbEntry.create("Source", &"", launch_item._provider_id.capitalize()),
-		XmbEntry.create("Command", &"", " ".join(command)),
-		XmbEntry.create("Identifier", &"", launch_item.provider_app_id),
-	])
+	var information: Array[XmbEntry] = [
+		_create_information("Title", item.name),
+		_create_information("Source", launch_item._provider_id.capitalize()),
+		_create_information("Resolution", _get_resolution_name(launch_manager.game_resolution.get_choice(launch_item))),
+		_create_information("Command", " ".join(command)),
+		_create_information("Identifier", launch_item.provider_app_id),
+	]
 	return [
 		_create_action("Start", &"", _launch.bind(item)),
 		_create_resolution_option(launch_item),
-		information,
+		_create_action("Information", &"", information_requested.emit.bind(information)),
 	]
 
 
@@ -259,18 +262,14 @@ func _create_resolution_option(launch_item: LibraryLaunchItem) -> XmbEntry:
 	var option := XmbEntry.create("Resolution", &"")
 	var game_resolution := launch_manager.game_resolution
 	if not game_resolution.is_supported():
-		option.value = "Unavailable"
+		option.children = [XmbEntry.create("Unavailable", &"")]
 		return option
-	var current := game_resolution.get_choice(launch_item)
-	option.value = _get_resolution_name(current)
-	option.default_index = game_resolution.CHOICES.find(current)
+	option.default_index = game_resolution.CHOICES.find(game_resolution.get_choice(launch_item))
 	for choice in game_resolution.CHOICES:
 		var select := func() -> void:
 			game_resolution.set_choice(launch_item, choice)
 			options_changed.emit()
-		var entry := _create_action(_get_resolution_name(choice), &"", select)
-		entry.value = "Current" if choice == current else ""
-		option.children.append(entry)
+		option.children.append(_create_action(_get_resolution_name(choice), &"", select))
 	return option
 
 
@@ -338,8 +337,18 @@ func _update_audio() -> void:
 	_set_percentages(_volume, 0, maxf(audio_manager.current_volume, 0.0), set_volume)
 
 
-func _confirm_systemctl(question: String, confirm_label: String, command: String) -> void:
-	confirmation_requested.emit(question, confirm_label, _run_systemctl.bind(command))
+## Turn off the system after the user has confirmed it
+func turn_off() -> void:
+	_confirm_systemctl("Do you want to turn off the system?", "poweroff")
+
+
+## Returns the actions that are shown while the PS button is held
+func create_quick_actions() -> Array[XmbEntry]:
+	return [_create_action("Turn Off the System", &"", turn_off)]
+
+
+func _confirm_systemctl(question: String, command: String) -> void:
+	confirmation_requested.emit(question, _run_systemctl.bind(command))
 
 
 func _run_systemctl(command: String) -> void:

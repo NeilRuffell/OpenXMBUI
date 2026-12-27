@@ -20,6 +20,7 @@ var in_game_state := load("res://assets/state/states/in_game.tres") as State
 @onready var menu_view := $%MenuView as XmbMenuView
 @onready var dialog := $%Dialog as XmbDialog
 @onready var options_menu := $%OptionsMenu as XmbOptionsMenu
+@onready var item_hints := $%ItemHints as XmbButtonHints
 @onready var status_panel := $%StatusPanel as XmbStatusPanel
 
 var navigator := XmbNavigator.new()
@@ -48,17 +49,24 @@ func _ready() -> void:
 	session.input_manager.menu_requested.connect(_on_menu_requested)
 	state_machine.state_changed.connect(_on_state_changed)
 	session.app_visible_changed.connect(_update_visibility.unbind(1))
+	session.input_manager.guide_held.connect(_on_guide_held)
 	dialog.closed.connect(_on_dialog_closed)
-	options_menu.closed.connect(_update_blur)
+	options_menu.depth_changed.connect(_on_options_depth_changed)
 	menu_view.moving_changed.connect(_update_frame_rate.unbind(1))
 	options_menu.moving_changed.connect(_update_frame_rate.unbind(1))
 	for changed: Signal in [navigator.submenu_opened, navigator.submenu_closed, navigator.reset]:
 		changed.connect(_update_blur)
+		changed.connect(_update_hints)
+	navigator.category_changed.connect(_update_hints.unbind(2))
+	navigator.item_changed.connect(_update_hints.unbind(2))
+	item_hints.delay = XMB_THEME.indicator_delay
+	item_hints.duration = XMB_THEME.indicator_duration
 
 	menu = XmbMenu.new(navigator, session)
 	menu.resume_requested.connect(_close_overlay)
 	menu.confirmation_requested.connect(_on_confirmation_requested)
-	menu.options_changed.connect(options_menu.refresh)
+	menu.information_requested.connect(_on_information_requested)
+	menu.options_changed.connect(_on_options_changed)
 	menu_view.bind(navigator)
 	state_machine.push_state.call_deferred(menu_state)
 
@@ -80,6 +88,8 @@ func _process(delta: float) -> void:
 
 
 func _get_repeat_interval() -> float:
+	if options_menu.is_open:
+		return XMB_THEME.options_repeat_interval
 	if _held_direction in [&"ui_left", &"ui_right"]:
 		return XMB_THEME.repeat_interval_categories
 	var progress := (_held_time - XMB_THEME.repeat_acceleration_delay) / XMB_THEME.repeat_acceleration_duration
@@ -99,20 +109,38 @@ func _update_frame_rate() -> void:
 	OS.low_processor_usage_mode_sleep_usec = mini(_idle_sleep_usec, floori(1000000.0 / refresh_rate))
 
 
-# The menu and dialogs are easier to read in front of a blurred background
+# The menu and dialogs are easier to read in front of a blurred background. Dialogs and
+# the options menu also hide the status panel.
 func _update_blur() -> void:
-	background.is_blurred = navigator.get_depth() > 0 or dialog.visible or options_menu.is_open
+	var is_covered := dialog.visible or options_menu.is_open
+	background.is_blurred = navigator.get_depth() > 0 or is_covered
+	status_panel.set_faded(is_covered)
 
 
+# Show what the buttons do with the focused item. The hints disappear on their own.
+func _update_hints() -> void:
+	var hints: Array[XmbButtonHint] = []
+	if _has_options():
+		hints.append(XmbButtonHint.create(XmbButtonGlyph.Type.TRIANGLE, "Options"))
+	item_hints.show_hints(hints)
+
+
+# Follows the buttons of the PS3. "ogui_north" is Square, which groups the content on the
+# PS3. L1, R1, L2, R2, L3, R3, Start, Select and the right stick have no function here.
 func _gui_input(event: InputEvent) -> void:
 	# The menu stays on the screen until the window of the app appears
 	if state_machine.current_state() == in_game_state:
 		return
+	# Buttons without a function must not move the focus to other controls
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction:
+		accept_event()
 
 	for direction in DIRECTIONS:
 		if event.is_action(direction):
 			accept_event()
-		if event.is_action_pressed(direction) and direction != _held_direction:
+		if event.is_action_released(direction) and direction == _held_direction:
+			_held_direction = &""
+		if event.is_action_pressed(direction) and not _is_held():
 			_hold(direction)
 			return
 
@@ -125,28 +153,44 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		_back()
 		return
-	if _is_options_event(event):
+	if event.is_action_pressed("ogui_west") or event.is_action_pressed("ogui_options"):
 		accept_event()
 		_toggle_options()
 
 
-# InputPlumber sends the upper button as "north" or "west", depending on the controller
-func _is_options_event(event: InputEvent) -> bool:
-	if event.is_action_pressed("ogui_options"):
-		return true
-	return event is InputEventAction and event.is_pressed() and event.action in [&"ogui_north", &"ogui_west"]
+# Another direction has no effect while one is held
+func _is_held() -> bool:
+	return not _held_direction.is_empty() and Input.is_action_pressed(_held_direction)
 
 
-# Open the options of the focused game, or close them
+func _has_options() -> bool:
+	var focused := navigator.get_focused()
+	return focused and focused.get_options.is_valid()
+
+
+# Open the options of the focused item, or close them. This does nothing while the list
+# of an option is open.
 func _toggle_options() -> void:
 	if options_menu.is_open:
-		options_menu.close()
+		if options_menu.get_depth() == 1:
+			options_menu.close()
 		return
-	var focused := navigator.get_focused()
-	if dialog.visible or not focused or not focused.get_options.is_valid():
+	if dialog.visible or not _has_options():
 		return
-	options_menu.open(focused)
+	options_menu.open(navigator.get_focused())
+
+
+func _on_options_depth_changed(depth: int) -> void:
+	menu_view.options_depth = depth
+	if depth > 0:
+		item_hints.clear()
 	_update_blur()
+
+
+# The user has selected a choice
+func _on_options_changed() -> void:
+	options_menu.close()
+	_update_hints()
 
 
 func _hold(direction: StringName) -> void:
@@ -159,14 +203,15 @@ func _hold(direction: StringName) -> void:
 
 func _move(direction: StringName) -> void:
 	if dialog.visible:
-		dialog.move_selection()
+		dialog.move_selection(direction)
 		return
 	if options_menu.is_open:
 		_move_options(direction)
 		return
 	match direction:
 		&"ui_left":
-			navigator.move_category(-1)
+			if not navigator.back():
+				navigator.move_category(-1)
 		&"ui_right":
 			navigator.move_category(1)
 		&"ui_up":
@@ -176,10 +221,15 @@ func _move(direction: StringName) -> void:
 
 
 func _move_options(direction: StringName) -> void:
-	if direction == &"ui_up":
-		options_menu.move_selection(-1)
-	elif direction == &"ui_down":
-		options_menu.move_selection(1)
+	match direction:
+		&"ui_left":
+			options_menu.back()
+		&"ui_right":
+			options_menu.enter()
+		&"ui_up":
+			options_menu.move_selection(-1)
+		&"ui_down":
+			options_menu.move_selection(1)
 
 
 func _confirm() -> void:
@@ -192,9 +242,20 @@ func _confirm() -> void:
 	navigator.confirm()
 
 
-func _on_confirmation_requested(question: String, confirm_label: String, action: Callable) -> void:
+func _on_confirmation_requested(question: String, action: Callable) -> void:
+	dialog.ask(question, action)
+	_on_dialog_opened()
+
+
+func _on_information_requested(entries: Array[XmbEntry]) -> void:
+	dialog.inform(entries)
+	_on_dialog_opened()
+
+
+func _on_dialog_opened() -> void:
+	options_menu.close()
+	item_hints.clear()
 	menu_view.hide()
-	dialog.open(question, confirm_label, action)
 	_update_blur()
 
 
@@ -203,12 +264,22 @@ func _on_dialog_closed() -> void:
 	_update_blur()
 
 
+# Offer to turn off the system while the PS button is held
+func _on_guide_held() -> void:
+	if state_machine.current_state() == in_game_state:
+		menu.focus_quit()
+		state_machine.push_state(popup_state)
+	dialog.choose(menu.create_quick_actions())
+	_on_dialog_opened()
+
+
 func _back() -> void:
 	if dialog.visible:
 		dialog.close()
 		return
 	if options_menu.is_open:
-		options_menu.back()
+		if not options_menu.back():
+			options_menu.close()
 		return
 	if navigator.back():
 		return
@@ -216,9 +287,10 @@ func _back() -> void:
 		_close_overlay()
 
 
-# The status panel follows the top edge of the screen
+# The status panel follows the top edge of the screen and the hints the bottom edge
 func _on_top_offset_changed(offset: float) -> void:
 	status_panel.position.y = -offset
+	item_hints.anchor_point = XmbTheme.to_canvas(XMB_THEME.indicator_position - Vector2(0, offset))
 
 
 func _on_menu_requested() -> void:
@@ -240,6 +312,7 @@ func _close_overlay() -> void:
 func _on_state_changed(_from: State, to: State) -> void:
 	_update_visibility()
 	if to == in_game_state:
+		item_hints.clear()
 		options_menu.close()
 		release_focus()
 		return

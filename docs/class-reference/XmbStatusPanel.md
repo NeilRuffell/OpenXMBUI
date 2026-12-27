@@ -17,6 +17,7 @@ The box in the upper right corner of the screen that shows the time
 
 | Returns | Signature |
 | ------- | --------- |
+| void | [set_faded](./#set_faded)(is_faded: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html)) |
 | void | [update_time](./#update_time)() |
 
 
@@ -74,6 +75,13 @@ Shown instead of the current time, in the same format
 
 ## Method Descriptions
 
+### `set_faded()`
+
+
+void **set_faded**(is_faded: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html))
+
+
+Fade the panel out while something is in front of it, or fade it in again
 ### `update_time()`
 
 
