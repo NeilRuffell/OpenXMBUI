@@ -51,6 +51,7 @@ func setup(entry: XmbEntry, in_submenu: bool) -> void:
 	_title.text = entry.title
 	_title.position = XmbTheme.to_canvas(Vector2(left, XMB_THEME.item_title_baseline))
 	_value.text = entry.value
+	entry.value_changed.connect(_on_value_changed.bind(entry))
 	_value.position = XmbTheme.to_canvas(Vector2(
 		XMB_THEME.submenu_value_position - XMB_THEME.focus_position.x, XMB_THEME.submenu_value_baseline))
 
@@ -65,6 +66,10 @@ func setup(entry: XmbEntry, in_submenu: bool) -> void:
 		subtitle.text = lines[i]
 		subtitle.position = XmbTheme.to_canvas(Vector2(left, baseline - i * XMB_THEME.item_subtitle_pitch))
 	_update()
+
+
+func _on_value_changed(entry: XmbEntry) -> void:
+	_value.text = entry.value
 
 
 func _wrap(text: String, font_size: int, width: float) -> PackedStringArray:

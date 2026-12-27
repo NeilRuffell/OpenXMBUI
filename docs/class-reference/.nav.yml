@@ -130,6 +130,7 @@ nav:
   - ./Log.md
   - ./LogManager.md
   - ./MangoApp.md
+  - ./MinimalShell.md
   - ./MouseDevice.md
   - ./MultiHTTPRequest.md
   - ./NetworkAccessPoint.md
@@ -187,6 +188,8 @@ nav:
   - ./SelectableText.md
   - ./SemanticVersion.md
   - ./SettingsManager.md
+  - ./SessionBackdrop.md
+  - ./SessionHost.md
   - ./SharedThread.md
   - ./SharedThread.ExecutingTask.md
   - ./SharedThread.ScheduledTask.md
@@ -234,3 +237,16 @@ nav:
   - ./WebsocketRPCClient.md
   - ./WifiNetworkTree.md
   - ./Xdg.md
+  - ./XmbBackground.md
+  - ./XmbDialog.md
+  - ./XmbEntry.md
+  - ./XmbIcon.md
+  - ./XmbMenu.md
+  - ./XmbMenuItem.md
+  - ./XmbMenuView.md
+  - ./XmbNavigator.md
+  - ./XmbShell.md
+  - ./XmbStage.md
+  - ./XmbStatusPanel.md
+  - ./XmbText.md
+  - ./XmbTheme.md

@@ -13,8 +13,7 @@ Use `--shell <name>` to select the user interface:
 
 - `card` - The default interface
 - `minimal` - A plain interface to test the session without the default interface
-- `xmb` - An interface with categories on a horizontal and items on a vertical axis. Most of its
-  entries are examples that do nothing yet
+- `xmb` - An interface with categories on a horizontal and items on a vertical axis
 
 ## File Locations
 

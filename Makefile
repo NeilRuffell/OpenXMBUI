@@ -174,6 +174,12 @@ $(EXPORT_TEMPLATE):
 	rm $(HOME)/.local/share/godot/export_templates/templates.zip
 	mv $(HOME)/.local/share/godot/export_templates/templates $(@D)
 
+UI ?= xmb
+.PHONY: dev
+dev: $(IMPORT_DIR) ## Run the project in gamescope without exporting it (UI=<shell>)
+	$(GAMESCOPE) -w 1920 -h 1080 --xwayland-count 2 -- \
+		$(GODOT) --path $(PWD) --shell $(UI)
+
 .PHONY: debug 
 debug: $(IMPORT_DIR) ## Run the project in debug mode in gamescope
 	$(GAMESCOPE) -e --xwayland-count 2 --expose-wayland -- \

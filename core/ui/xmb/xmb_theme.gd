@@ -138,6 +138,10 @@ class_name XmbTheme
 ## Colors of the background from top to bottom
 @export var background: Gradient
 
+@export_group("Dialog")
+## Distance of the lines above and below a dialog from the screen centre
+@export var dialog_rule_height := 340.0
+
 @export_group("Overlay")
 ## Opacity of the black layer between the menu and a running game
 @export var overlay_dim := 0.6

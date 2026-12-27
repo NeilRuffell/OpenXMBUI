@@ -3,6 +3,8 @@ class_name XmbEntry
 
 ## A category, an item, or an item of a submenu
 
+signal value_changed
+
 var title: String
 ## Shown below the title while the entry is focused
 var subtitle: String
@@ -11,9 +13,15 @@ var icon: StringName
 ## Name of a small icon that is drawn over the corner of the main icon
 var badge: StringName
 ## Current value, shown at the right of submenu entries
-var value: String
+var value: String:
+	set(new_value):
+		value = new_value
+		value_changed.emit()
 ## Entries of the category or the submenu
 var children: Array[XmbEntry] = []
+## Shown instead of the children if there are none. Entries with this text can be
+## opened even if they are empty.
+var empty_text: String
 ## Index of the child that is focused the first time the entry is opened
 var default_index := 0
 ## Called when the entry is confirmed and it has no children

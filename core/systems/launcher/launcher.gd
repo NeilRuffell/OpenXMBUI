@@ -4,6 +4,9 @@ class_name Launcher
 
 @export var launch_manager := preload("res://core/global/launch_manager.tres") as LaunchManager
 
+# Apps whose process has exited, but that were not stopped yet
+var _exited: Array[RunningApp] = []
+
 @onready var overlay_display = OS.get_environment("DISPLAY")
 @onready var input_manager := get_tree().get_first_node_in_group("input_manager") as InputManager
 
@@ -21,3 +24,17 @@ func _ready() -> void:
 
 	# Give the launch manager access to the input manager
 	launch_manager.setup(input_manager)
+
+
+# Update the running apps as soon as one of them exits instead of waiting for the timer
+func _process(_delta: float) -> void:
+	var exited := launch_manager.get_running().filter(_has_exited)
+	if exited == _exited:
+		return
+	_exited.assign(exited)
+	if not exited.is_empty():
+		launch_manager.check_running()
+
+
+func _has_exited(app: RunningApp) -> bool:
+	return app.pid > 0 and not app.is_running()

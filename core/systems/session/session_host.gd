@@ -16,6 +16,9 @@ class_name SessionHost
 ## the state to close it.[br]
 ## - It calls [method shutdown] to exit.
 
+## Emitted when the window of an app appears on the screen or disappears from it
+signal app_visible_changed(is_visible: bool)
+
 ## How long apps have to exit during a shutdown before they are killed
 const SHUTDOWN_TIMEOUT_MSEC := 10000
 
@@ -41,11 +44,14 @@ var osk_state := preload("res://assets/state/states/osk.tres") as State
 var window_id := 0
 ## Emits the requests to open menus
 var input_manager: InputManager
+## Whether Gamescope is showing the window of an app
+var is_app_visible := false
 
 var _pid := OS.get_process_id()
 var _xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
 var _xwayland_ogui := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_OGUI)
 var _xwayland_game := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_GAME)
+var _backdrop: SessionBackdrop
 var _is_shutting_down := false
 var logger := Log.get_logger("SessionHost", Log.LEVEL.INFO)
 
@@ -81,6 +87,7 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_SCENE_INSTANTIATED:
 		return
 	input_manager = $InputManager as InputManager
+	_backdrop = $SessionBackdrop as SessionBackdrop
 	if not settings_manager.get_value("general", "enable_local_library", true) as bool:
 		$DesktopLibrary.free()
 
@@ -96,6 +103,10 @@ func _ready() -> void:
 	# Set the FPS limit
 	Engine.max_fps = settings_manager.get_value("general", "max_fps", 60) as int
 
+	_setup_backdrop()
+	if _xwayland_primary:
+		_xwayland_primary.focused_window_updated.connect(_update_app_visible.unbind(2))
+		_xwayland_primary.focused_app_updated.connect(_update_app_visible.unbind(2))
 	library_manager.reload_library()
 	_setup_input_plumber()
 
@@ -181,6 +192,29 @@ func _setup_gamescope() -> void:
 	_xwayland_game.window_created.connect(on_window_created)
 
 
+# Gives gamescope a window to focus when an app closes while the user interface is an overlay
+func _setup_backdrop() -> void:
+	if not _xwayland_primary or _backdrop.window_id <= 0:
+		return
+	if _xwayland_primary.set_app_id(_backdrop.window_id, SessionBackdrop.APP_ID) != OK:
+		logger.error("Unable to set the app id of the backdrop")
+		return
+	var apps := _xwayland_primary.baselayer_apps
+	apps.push_back(SessionBackdrop.APP_ID)
+	_xwayland_primary.baselayer_apps = apps
+
+
+func _update_app_visible() -> void:
+	var has_app_window := not _xwayland_primary.focused_window in [0, window_id, _backdrop.window_id]
+	var has_app := not _xwayland_primary.focused_app in [0, gamescope.OVERLAY_GAME_ID, SessionBackdrop.APP_ID]
+	if is_app_visible == (has_app_window or has_app):
+		return
+	is_app_visible = not is_app_visible
+	if state_machine.current_state() == in_game_state:
+		_set_input_focus(not is_app_visible)
+	app_visible_changed.emit(is_app_visible)
+
+
 func _setup_input_plumber() -> void:
 	# Enable InputPlumber management of all supported input devices
 	input_plumber.manage_all_devices = true
@@ -206,9 +240,9 @@ func _on_game_state_entered(_from: State) -> void:
 	# Turn off gamescope blur effect
 	_set_blur(GamescopeXWayland.BLUR_MODE_OFF)
 
-	# Set gamescope input focus to off so the user can interact with the game
-	if _xwayland_ogui and _xwayland_ogui.set_input_focus(window_id, 0) != OK:
-		logger.error("Unable to set STEAM_INPUT_FOCUS atom!")
+	# Set gamescope input focus to off so the user can interact with the game. Until it has a
+	# window, the focus stays here. Otherwise the release of the key that launched it is lost.
+	_set_input_focus(not is_app_visible)
 
 
 # Invoked when the in-game state is exited
@@ -221,14 +255,13 @@ func _on_game_state_exited(to: State) -> void:
 		return
 
 	# Set gamescope input focus to on so the user can interact with the UI
-	if _xwayland_primary and _xwayland_primary.set_input_focus(window_id, 1) != OK:
-		logger.error("Unable to set STEAM_INPUT_FOCUS atom!")
+	_set_input_focus(true)
 
 	# Only blur if the app is still running and is the focused GFX app
 	if not state_machine.has_state(in_game_state) or not _xwayland_primary:
 		return
 	var should_blur := settings_manager.get_value("display", "enable_overlay_blur", false) as bool
-	if should_blur and _xwayland_primary.get_focused_app_gfx() != gamescope.OVERLAY_GAME_ID:
+	if should_blur and not _xwayland_primary.get_focused_app_gfx() in [gamescope.OVERLAY_GAME_ID, SessionBackdrop.APP_ID]:
 		_set_blur(GamescopeXWayland.BLUR_MODE_ALWAYS)
 
 
@@ -239,6 +272,12 @@ func _on_game_state_removed() -> void:
 	# Return to the launcher. This also closes any overlay that was open over the app.
 	if not state_machine.has_state(menu_state):
 		state_machine.set_state([menu_state])
+
+
+# Lets the user interact with the user interface, or with the running app
+func _set_input_focus(is_enabled: bool) -> void:
+	if _xwayland_primary and _xwayland_primary.set_input_focus(window_id, int(is_enabled)) != OK:
+		logger.error("Unable to set STEAM_INPUT_FOCUS atom!")
 
 
 # Sets the blur mode in gamescope

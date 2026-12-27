@@ -218,7 +218,7 @@ func update_wayland_app(app_pids: PackedInt64Array) -> void:
 		self.not_running_count += 1
 
 	# Update the running app's state
-	if not_running_count > 3:
+	if not_running_count > 3 or _has_ended(app_pids):
 		state = STATE.STOPPED
 		app_killed.emit()
 	elif state == STATE.STARTED:
@@ -263,7 +263,7 @@ func update_xwayland_app(all_windows: PackedInt64Array, app_pids: PackedInt64Arr
 		not_running_count += 1
 
 	# Update the running app's state
-	if not_running_count > 3:
+	if not_running_count > 3 or _has_ended(app_pids):
 		state = STATE.STOPPED
 		app_killed.emit()
 	elif state in [STATE.STARTED, STATE.MISSING_WINDOW] and self.window_ids.size() > 0:
@@ -391,6 +391,12 @@ func is_running() -> bool:
 	return OS.is_process_running(pid)
 
 
+# Returns true if nothing is left of the app, so there is no need to wait for other
+# processes or windows that may still belong to it
+func _has_ended(app_pids: PackedInt64Array) -> bool:
+	return not is_running() and app_pids.is_empty() and window_ids.is_empty()
+
+
 ## Return true if the currently running app is focused
 func is_focused() -> bool:
 	var xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
@@ -421,10 +427,12 @@ func grab_focus() -> void:
 		new_focused_apps.push_back(GamescopeInstance.EXTRA_UNKNOWN_GAME_ID)
 		new_focused_apps.push_back(self.app_id)
 		for other_app_id in focused_apps:
-			if other_app_id in [GamescopeInstance.EXTRA_UNKNOWN_GAME_ID, GamescopeInstance.OVERLAY_GAME_ID]:
+			if other_app_id in [self.app_id, GamescopeInstance.EXTRA_UNKNOWN_GAME_ID, GamescopeInstance.OVERLAY_GAME_ID, SessionBackdrop.APP_ID]:
 				continue
 			new_focused_apps.push_back(other_app_id)
 		new_focused_apps.push_back(GamescopeInstance.OVERLAY_GAME_ID)
+		if SessionBackdrop.APP_ID in focused_apps:
+			new_focused_apps.push_back(SessionBackdrop.APP_ID)
 		xwayland_primary.baselayer_apps = new_focused_apps
 
 	# Set the baselayer window id

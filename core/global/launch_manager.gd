@@ -96,7 +96,7 @@ func _init() -> void:
 			_focused_app_id = to
 
 			# If OGUI was focused, set the global gamepad profile
-			if to in [gamescope.OVERLAY_GAME_ID, 0, 1]:
+			if to in [gamescope.OVERLAY_GAME_ID, SessionBackdrop.APP_ID, 0, 1]:
 				set_gamepad_profile("")
 				return
 

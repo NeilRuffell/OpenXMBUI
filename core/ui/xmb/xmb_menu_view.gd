@@ -96,10 +96,23 @@ func _add_column(depth: int, distance: float) -> void:
 	var column := Node2D.new()
 	_column_container.add_child(column)
 	_columns.append(column)
+	_add_empty_text(column, depth)
 	_stop()
 	_layout_column(depth)
 	column.position.x = distance
 	column.modulate.a = 0.0
+
+
+func _add_empty_text(column: Node2D, depth: int) -> void:
+	var parent := _navigator.get_parent_entry(depth)
+	if not parent.children.is_empty():
+		return
+	var offset := XMB_THEME.submenu_title_offset if depth > 0 else XMB_THEME.item_title_offset
+	var label := XmbText.new()
+	label.text = parent.empty_text
+	label.position = XmbTheme.to_canvas(XMB_THEME.focus_position + Vector2(offset, XMB_THEME.item_title_baseline))
+	label.modulate.a = XMB_THEME.item_title_opacity
+	column.add_child(label)
 
 
 # Fade out the last column while it moves by the given distance
@@ -161,6 +174,8 @@ func _layout_column(depth: int, duration := 0.0) -> void:
 	_move(column, "modulate:a", 1.0 if level < 2 else 0.0, duration)
 
 	var entries := _navigator.get_parent_entry(depth).children
+	if entries.is_empty():
+		return
 	var missing := range(maxi(focused - ITEM_BUFFER, 0), mini(focused + ITEM_BUFFER + 1, entries.size()))
 	for item: XmbMenuItem in column.get_children():
 		if item.index not in missing:

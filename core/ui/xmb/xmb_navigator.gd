@@ -29,6 +29,20 @@ func set_categories(entries: Array[XmbEntry], index: int) -> void:
 	reset.emit()
 
 
+## Replace the children of the given entry. This closes its submenus. The focus stays
+## on the child with the same title.
+func set_children(entry: XmbEntry, children: Array[XmbEntry]) -> void:
+	var focused := entry.children[get_entry_index(entry)].title if not entry.children.is_empty() else ""
+	entry.children = children
+	_indices.erase(entry)
+	_set_focused_title(entry, focused)
+	var depth := _path.find(entry)
+	if depth < 0:
+		return
+	_path.resize(depth + 1)
+	reset.emit()
+
+
 ## Number of open submenus
 func get_depth() -> int:
 	return _path.size() - 1
@@ -67,6 +81,21 @@ func move_category(direction: int) -> void:
 	category_changed.emit(from, to)
 
 
+## Close all submenus and focus the item with the given title in a category
+func focus_item(index: int, title: String) -> void:
+	category_index = index
+	_path = [categories[index]]
+	_set_focused_title(categories[index], title)
+	reset.emit()
+
+
+func _set_focused_title(entry: XmbEntry, title: String) -> void:
+	for i in entry.children.size():
+		if entry.children[i].title == title:
+			_indices[entry] = i
+			return
+
+
 ## Focus another entry of the current list
 func move_item(direction: int) -> void:
 	var from := get_index()
@@ -82,7 +111,7 @@ func confirm() -> void:
 	var entry := get_focused()
 	if not entry:
 		return
-	if not entry.children.is_empty():
+	if not entry.children.is_empty() or not entry.empty_text.is_empty():
 		_path.append(entry)
 		submenu_opened.emit()
 		return

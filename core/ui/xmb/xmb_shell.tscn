@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_menu_view.tscn" id="4_menu"]
 [ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_status_panel.tscn" id="5_status"]
 [ext_resource type="PackedScene" path="res://core/ui/components/containers/overlay_container.tscn" id="6_overlay"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_dialog.tscn" id="7_dialog"]
 
 [node name="XmbShell" type="Control" groups=["main"]]
 layout_mode = 3
@@ -37,6 +38,9 @@ unique_name_in_owner = true
 script = ExtResource("3_stage")
 
 [node name="MenuView" parent="Stage" instance=ExtResource("4_menu")]
+unique_name_in_owner = true
+
+[node name="Dialog" parent="Stage" instance=ExtResource("7_dialog")]
 unique_name_in_owner = true
 
 [node name="StatusPanel" parent="Stage" instance=ExtResource("5_status")]

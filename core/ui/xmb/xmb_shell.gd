@@ -6,8 +6,6 @@ class_name XmbShell
 const DIRECTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]
 const XMB_THEME := preload("res://core/ui/xmb/xmb_theme.tres")
 
-var launch_manager := load("res://core/global/launch_manager.tres") as LaunchManager
-var library_manager := load("res://core/global/library_manager.tres") as LibraryManager
 var state_machine := load("res://assets/state/state_machines/global_state_machine.tres") as StateMachine
 var menu_state := load("res://assets/state/states/menu.tres") as State
 var popup_state := load("res://assets/state/states/popup.tres") as State
@@ -18,9 +16,11 @@ var in_game_state := load("res://assets/state/states/in_game.tres") as State
 @onready var dimmer := $%Dimmer as ColorRect
 @onready var stage := $%Stage as XmbStage
 @onready var menu_view := $%MenuView as XmbMenuView
+@onready var dialog := $%Dialog as XmbDialog
 @onready var status_panel := $%StatusPanel as XmbStatusPanel
 
 var navigator := XmbNavigator.new()
+var menu: XmbMenu
 var logger := Log.get_logger("XmbShell", Log.LEVEL.INFO)
 # The direction that is being held, or empty
 var _held_direction: StringName
@@ -40,11 +40,12 @@ func _ready() -> void:
 	_on_top_offset_changed(stage.top_offset)
 	session.input_manager.menu_requested.connect(_on_menu_requested)
 	state_machine.state_changed.connect(_on_state_changed)
-	library_manager.library_loaded.connect(_on_games_changed.unbind(1))
-	launch_manager.app_launched.connect(_on_games_changed.unbind(1))
-	launch_manager.app_stopped.connect(_on_games_changed.unbind(1))
+	session.app_visible_changed.connect(_update_visibility.unbind(1))
+	dialog.closed.connect(menu_view.show)
 
-	navigator.set_categories(_create_categories(), XmbMenu.GAME_CATEGORY)
+	menu = XmbMenu.new(navigator, session)
+	menu.resume_requested.connect(_close_overlay)
+	menu.confirmation_requested.connect(_on_confirmation_requested)
 	menu_view.bind(navigator)
 	state_machine.push_state.call_deferred(menu_state)
 
@@ -64,6 +65,10 @@ func _process(delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	# The menu stays on the screen until the window of the app appears
+	if state_machine.current_state() == in_game_state:
+		return
+
 	for direction in DIRECTIONS:
 		if event.is_action(direction):
 			accept_event()
@@ -74,7 +79,7 @@ func _gui_input(event: InputEvent) -> void:
 	# InputManager sends a separate "ui_accept" event for every "ogui_south" event
 	if event.is_action_pressed("ui_accept") and not event.is_action("ogui_south"):
 		accept_event()
-		navigator.confirm()
+		_confirm()
 		return
 	if event.is_action_pressed("ogui_east"):
 		accept_event()
@@ -89,6 +94,9 @@ func _hold(direction: StringName) -> void:
 
 
 func _move(direction: StringName) -> void:
+	if dialog.visible:
+		dialog.move_selection()
+		return
 	match direction:
 		&"ui_left":
 			navigator.move_category(-1)
@@ -100,7 +108,22 @@ func _move(direction: StringName) -> void:
 			navigator.move_item(1)
 
 
+func _confirm() -> void:
+	if dialog.visible:
+		dialog.confirm()
+		return
+	navigator.confirm()
+
+
+func _on_confirmation_requested(question: String, confirm_label: String, action: Callable) -> void:
+	menu_view.hide()
+	dialog.open(question, confirm_label, action)
+
+
 func _back() -> void:
+	if dialog.visible:
+		dialog.close()
+		return
 	if navigator.back():
 		return
 	if state_machine.current_state() == popup_state:
@@ -115,40 +138,30 @@ func _on_top_offset_changed(offset: float) -> void:
 func _on_menu_requested() -> void:
 	var state := state_machine.current_state()
 	if state == in_game_state:
+		menu.focus_quit()
 		state_machine.push_state(popup_state)
 	elif state == popup_state:
 		_close_overlay()
 
 
 func _close_overlay() -> void:
+	dialog.close()
+	menu.focus_launched()
 	state_machine.remove_state(popup_state)
 
 
 func _on_state_changed(_from: State, to: State) -> void:
-	var is_in_game := state_machine.has_state(in_game_state)
-	visible = not is_in_game or to == popup_state
-	background.visible = not is_in_game
-	dimmer.visible = is_in_game
+	_update_visibility()
+	if to == in_game_state:
+		release_focus()
+		return
 	if visible:
 		grab_focus()
 
 
-# Replaces the entries of the "Game" category
-func _on_games_changed() -> void:
-	var index := navigator.category_index
-	navigator.set_categories(_create_categories(), index)
-
-
-func _create_categories() -> Array[XmbEntry]:
-	var games: Array[XmbEntry] = []
-	for app in launch_manager.get_running():
-		var quit := XmbEntry.create("Quit Game", &"power", app.launch_item.name if app.launch_item else "")
-		quit.action = launch_manager.stop.bind(app)
-		games.append(quit)
-	for item in library_manager.get_library_items():
-		if item.launch_items.is_empty():
-			continue
-		var game := XmbEntry.create(item.name, &"gamepad_item")
-		game.action = launch_manager.launch.bind(item.launch_items[0])
-		games.append(game)
-	return XmbMenu.create_categories(games, session.shutdown)
+# Show the menu whenever it would not cover the window of a running app
+func _update_visibility() -> void:
+	var is_app_visible := session.is_app_visible and state_machine.has_state(in_game_state)
+	visible = not is_app_visible or state_machine.current_state() == popup_state
+	background.visible = not is_app_visible
+	dimmer.visible = is_app_visible

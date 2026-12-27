@@ -1,166 +1,304 @@
 extends RefCounted
 class_name XmbMenu
 
-## Creates the entries of the XMB
-##
-## Only the games and the exit entry do something. The other entries are examples
-## that show how the interface looks until their functionality exists.
+## Provides the entries of the XMB and connects them to the services of the session
+
+## Emitted when the user selects the game that is running already
+signal resume_requested
+## Emitted when an action should only run after the user has confirmed it
+signal confirmation_requested(question: String, confirm_label: String, action: Callable)
 
 ## Position of the "Game" category
 const GAME_CATEGORY := 6
+const QUIT_TITLE := "Quit Game"
+const NO_CONTENT := "No content available."
+
+var audio_manager := load("res://core/global/audio_manager.tres") as AudioManager
+var display_manager := load("res://core/global/display_manager.tres") as DisplayManager
+var hardware_manager := load("res://core/systems/hardware/hardware_manager.tres") as HardwareManager
+var input_plumber := load("res://core/systems/input/input_plumber.tres") as InputPlumberInstance
+var launch_manager := load("res://core/global/launch_manager.tres") as LaunchManager
+var library_manager := load("res://core/global/library_manager.tres") as LibraryManager
+var platform := load("res://core/global/platform.tres") as Platform
+var settings_manager := load("res://core/global/settings_manager.tres") as SettingsManager
+var version := load("res://core/global/version.tres") as Version
+var logger := Log.get_logger("XmbMenu", Log.LEVEL.INFO)
+
+var _navigator: XmbNavigator
+var _session: SessionHost
+# Title of the game that was launched last
+var _launched_title := ""
+var _games := XmbEntry.create("Game", &"game")
+var _visible_games := _create_setting("Visible Games", "Selects the games that are shown in the Game category.")
+var _controllers := _create_setting("Controllers", "Shows the connected controllers.")
+var _volume := _create_setting("Volume", "Sets the volume of the current output device.")
+var _output_device := _create_setting("Output Device", "Sets the device that plays the sound.")
 
 
-## Returns all categories in the order in which they are displayed
-static func create_categories(games: Array[XmbEntry], exit: Callable) -> Array[XmbEntry]:
-	var exit_entry := XmbEntry.create("Exit OpenXMBUI", &"power")
-	exit_entry.action = exit
+func _init(navigator: XmbNavigator, session: SessionHost) -> void:
+	_navigator = navigator
+	_session = session
+	_games.empty_text = "There are no games."
+	_visible_games.empty_text = "There are no games."
+	_controllers.empty_text = "No controllers are connected."
+	navigator.set_categories(_create_categories(), GAME_CATEGORY)
+
+	library_manager.library_loaded.connect(_on_library_changed.unbind(1))
+	library_manager.library_item_removed.connect(_on_library_changed.unbind(1))
+	launch_manager.app_launched.connect(_on_app_launched)
+	launch_manager.app_stopped.connect(_on_app_stopped.unbind(1))
+	Input.joy_connection_changed.connect(_update_controllers.unbind(2))
+	input_plumber.composite_device_added.connect(_update_controllers.unbind(1))
+	input_plumber.composite_device_removed.connect(_update_controllers.unbind(1))
+	audio_manager.volume_changed.connect(_update_volume.unbind(1))
+	_on_library_changed()
+	_update_controllers()
+	_update_audio()
+
+
+func _create_categories() -> Array[XmbEntry]:
 	return [
-		_category("Users", &"users", 2, [
-			exit_entry,
-			XmbEntry.create("Create New User", &"user_add"),
-			XmbEntry.create("User", &"user"),
-		]),
-		_category("Settings", &"settings", 1, _create_settings()),
-		_category("Photo", &"photo", 1, [
-			XmbEntry.create("Search for Media Servers", &"search"),
-			XmbEntry.create("Pictures", &"folder", "3 folders", [
-				XmbEntry.create("Holidays", &"album", "24 images"),
-				XmbEntry.create("Screenshots", &"album", "112 images"),
-				XmbEntry.create("Wallpapers", &"album", "18 images"),
-			]),
-			XmbEntry.create("Playlists", &"playlist"),
-		]),
-		_category("Music", &"music", 0, [
-			XmbEntry.create("Search for Media Servers", &"search"),
-			XmbEntry.create("Playlists", &"playlist", "", [
-				XmbEntry.create("Favorites", &"playlist", "40 tracks"),
-				XmbEntry.create("Recently Added", &"playlist", "25 tracks"),
-			]),
-			XmbEntry.create("Albums", &"album"),
-		]),
-		_category("Video", &"video", 1, [
-			XmbEntry.create("Search for Media Servers", &"search"),
-			XmbEntry.create("Videos", &"folder", "", [
-				XmbEntry.create("Recordings", &"folder", "6 videos"),
-				XmbEntry.create("Trailers", &"folder", "4 videos"),
-			]),
-			XmbEntry.create("Disc Player", &"disc"),
-		]),
-		_category("TV/Video Services", &"tv", 0, [
-			XmbEntry.create("Live TV", &"tv"),
-			XmbEntry.create("My Channels", &"app"),
-		]),
-		_category("Game", &"game", 1, _create_games(games)),
-		_category("Network", &"network", 2, [
-			XmbEntry.create("Online Instruction Manuals", &"manual"),
-			XmbEntry.create("Remote Play", &"remote"),
-			XmbEntry.create("Internet Browser", &"globe"),
-			XmbEntry.create("Internet Search", &"search"),
-			XmbEntry.create("Download Management", &"download"),
-		]),
-		_category("Online", &"online", 1, [
-			XmbEntry.create("Account Management", &"user"),
-			XmbEntry.create("Trophy Collection", &"trophy", "", [
-				XmbEntry.create("All Games", &"trophy", "0%"),
-				XmbEntry.create("Recently Earned", &"trophy"),
-			]),
-			XmbEntry.create("Cloud Storage", &"cloud"),
-		]),
-		_category("Friends", &"friends", 2, [
-			XmbEntry.create("Add a Friend", &"user_add"),
-			XmbEntry.create("Players Met", &"user"),
-			XmbEntry.create("Message Box", &"message", "No new messages", [
-				XmbEntry.create("Inbox", &"message"),
-				XmbEntry.create("Sent Messages", &"message"),
-			]),
-			XmbEntry.create("Start New Chat", &"chat"),
-		]),
+		_create_category("Users", &"users", _create_power_entries(), 1),
+		_create_category("Settings", &"settings", _create_settings()),
+		_create_category("Photo", &"photo"),
+		_create_category("Music", &"music"),
+		_create_category("Video", &"video"),
+		_create_category("TV/Video Services", &"tv"),
+		_games,
+		_create_category("Network", &"network"),
+		_create_category("Online", &"online"),
+		_create_category("Friends", &"friends"),
 	]
 
 
-static func _category(title: String, icon: StringName, default_index: int, children: Array[XmbEntry]) -> XmbEntry:
+func _create_category(title: String, icon: StringName, children: Array[XmbEntry] = [], default_index := 0) -> XmbEntry:
 	var entry := XmbEntry.create(title, icon, "", children)
+	entry.empty_text = NO_CONTENT
 	entry.default_index = default_index
 	return entry
 
 
-static func _create_games(games: Array[XmbEntry]) -> Array[XmbEntry]:
-	var entries: Array[XmbEntry] = [XmbEntry.create("Saved Data Utility", &"folder")]
-	if games.is_empty():
-		entries.append(XmbEntry.create("There are no games.", &"gamepad_item"))
-	entries.append_array(games)
-	return entries
-
-
-static func _create_settings() -> Array[XmbEntry]:
+func _create_power_entries() -> Array[XmbEntry]:
 	return [
-		XmbEntry.create("System Update", &"update", "Updates the system software."),
-		_settings("Game Settings", &"gamepad_item", "Adjusts settings for games.", [
-			_setting("Launch Games Automatically", "Starts a disc as soon as it is inserted.", "Off"),
-			_setting("Controller Rumble", "Turns controller vibration on or off.", "On"),
-		]),
-		_settings("Video Settings", &"video", "Adjusts settings for video playback.", [
-			_setting("Subtitle Language", "Sets the preferred language of subtitles.", "English"),
-			_setting("Upscaler", "Sets how video is enlarged to fill the screen.", "Normal"),
-		]),
-		_settings("Music Settings", &"music", "Adjusts settings for music playback.", [
-			_setting("Output Frequency", "Sets the sample rate of music.", "48 kHz"),
-			_setting("Bit Mapping", "Applies noise shaping to music.", "Off"),
-		]),
-		_settings("Chat Settings", &"chat", "Adjusts settings for voice and video chat.", [
-			_setting("Voice Changer", "Changes how your voice sounds to others.", "Off"),
-			_setting("Microphone Level", "Sets the volume of the microphone.", "3"),
-		]),
-		_settings("System Settings", &"system", "Adjusts settings for this system.", [
-			_setting("Automatic Update", "Starts the system automatically to download game updates, back up saved data to online storage and check for new versions of the system software.", "Off"),
-			_setting("System Name", "Sets the name that other devices on the network see.", "OpenXMBUI"),
-			_setting("System Language", "Sets the language of the user interface.", "English (United States)"),
-			_setting("Character Set", "Sets the character set for text files."),
-			_setting("Dictionary Type", "Sets the dictionary of the on-screen keyboard.", "English (UK)"),
-			_setting("Add/Edit Term", "Adds terms to the dictionary or edits them."),
-			_setting("Delete Predictive Text Dictionary", "Deletes all learned terms."),
-			_setting("Notification Messages", "Shows or hides messages from the system.", "Display"),
-			_setting("System Information", "Shows information about this system."),
-		]),
-		_settings("Theme Settings", &"theme", "Adjusts the look of the menu.", [
-			_setting("Theme", "Sets the icons and background of the menu.", "Original"),
-			_setting("Color", "Sets the color of the background.", "Monthly"),
-		]),
-		_settings("Date and Time Settings", &"clock", "Adjusts the date, the time and their format.", [
-			_setting("Date Format", "Sets the order of day, month and year.", "DD/MM/YYYY"),
-			_setting("Time Format", "Sets the format of the clock.", "24-Hour Clock"),
-		]),
-		_settings("Power Save Settings", &"power_save", "Adjusts settings that save power.", [
-			_setting("System Auto-Off", "Turns the system off when it is not in use.", "2 Hours"),
-		]),
-		_settings("Accessory Settings", &"accessory", "Adjusts settings for controllers and accessories.", [
-			_setting("Manage Bluetooth Devices", "Registers and removes wireless devices."),
-		]),
-		_settings("Printer Settings", &"printer", "Adjusts settings for printers.", [
-			_setting("Printer Selection", "Sets the printer to use.", "None"),
-		]),
-		_settings("Display Settings", &"display", "Adjusts settings for video output.", [
-			_setting("Video Output Settings", "Sets the resolution of the display."),
-		]),
-		_settings("Sound Settings", &"sound", "Adjusts settings for audio output.", [
-			_setting("Key Tone", "Plays sounds while the menu is used.", "On"),
-		]),
-		_settings("Security Settings", &"security", "Adjusts passwords and parental controls.", [
-			_setting("Change Password", "Changes the system password."),
-		]),
-		_settings("Network Settings", &"network", "Adjusts settings for network connections.", [
-			_setting("Internet Connection", "Turns the network connection on or off.", "Enabled"),
+		_create_action("Exit OpenXMBUI", &"power", _session.shutdown),
+		XmbEntry.create("Power Options", &"power_save", "Suspends, restarts or turns off this system.", [
+			_create_action("Suspend System", &"power_save", _run_systemctl.bind("suspend")),
+			_create_action("Restart System", &"update", _confirm_systemctl.bind("Do you want to restart the system?", "Restart", "reboot")),
+			_create_action("Turn Off System", &"power", _confirm_systemctl.bind("Do you want to turn off the system?", "Turn Off", "poweroff")),
 		]),
 	]
 
 
-static func _settings(title: String, icon: StringName, subtitle: String, children: Array[XmbEntry]) -> XmbEntry:
+func _create_settings() -> Array[XmbEntry]:
+	var reload := _create_setting("Reload Library", "Searches for newly installed games.")
+	reload.action = library_manager.reload_library
+	var settings: Array[XmbEntry] = [
+		_create_settings_group("Library Settings", &"gamepad_item", "Adjusts which games are shown.", [_visible_games, reload]),
+		_create_settings_group("Display Settings", &"display", "Adjusts settings for the display.", _create_display_settings()),
+	]
+	if audio_manager.supports_audio():
+		settings.append(_create_settings_group("Sound Settings", &"sound", "Adjusts settings for audio output.", [_volume, _output_device]))
+	settings.append(_create_settings_group("Accessory Settings", &"accessory", "Shows controllers and accessories.", [_controllers]))
+	settings.append(_create_settings_group("System Information", &"system", "Shows information about this system.", _create_system_information()))
+	return settings
+
+
+func _create_settings_group(title: String, icon: StringName, subtitle: String, children: Array[XmbEntry]) -> XmbEntry:
 	var entry := XmbEntry.create(title, icon, subtitle, children)
 	entry.badge = &"setting"
 	return entry
 
 
-static func _setting(title: String, subtitle: String, value := "") -> XmbEntry:
-	var entry := XmbEntry.create(title, &"setting", subtitle)
-	entry.value = value
+func _create_display_settings() -> Array[XmbEntry]:
+	var settings: Array[XmbEntry] = []
+	if display_manager.supports_brightness():
+		var brightness := _create_setting("Brightness", "Sets the brightness of the display.")
+		var set_brightness := func(percent: int) -> void:
+			if display_manager.set_brightness(percent / 100.0) != OK:
+				logger.warn("Unable to set the display brightness")
+		var current := display_manager.get_brightness(display_manager.get_backlight_paths()[0])
+		_set_percentages(brightness, 10, current, set_brightness)
+		settings.append(brightness)
+
+	var blur := _create_setting("Blur Games Behind the Menu", "Blurs a running game while the menu is open.")
+	var is_enabled := settings_manager.get_value("display", "enable_overlay_blur", false) as bool
+	var set_blur := func(index: int) -> void:
+		settings_manager.set_value("display", "enable_overlay_blur", index == 1)
+	_set_choices(blur, ["Off", "On"], int(is_enabled), set_blur)
+	settings.append(blur)
+	return settings
+
+
+func _create_system_information() -> Array[XmbEntry]:
+	var entries: Array[XmbEntry] = [
+		_create_information("OpenXMBUI Version", version.core),
+		_create_information("Operating System", platform.os_info.pretty_name if platform.os_info else ""),
+		_create_information("Kernel", hardware_manager.kernel),
+		_create_information("Vendor", hardware_manager.vendor_name),
+		_create_information("Model", hardware_manager.product_name),
+		_create_information("BIOS Version", hardware_manager.bios),
+	]
+	if hardware_manager.cpu:
+		entries.append(_create_information("Processor", hardware_manager.cpu.model))
+	if hardware_manager.gpu:
+		entries.append(_create_information("Graphics", hardware_manager.gpu.model))
+	return entries
+
+
+func _create_information(title: String, value: String) -> XmbEntry:
+	var entry := XmbEntry.create(title, &"info")
+	entry.value = value.strip_edges()
 	return entry
+
+
+func _create_action(title: String, icon: StringName, action: Callable) -> XmbEntry:
+	var entry := XmbEntry.create(title, icon)
+	entry.action = action
+	return entry
+
+
+func _create_setting(title: String, subtitle: String) -> XmbEntry:
+	return XmbEntry.create(title, &"setting", subtitle)
+
+
+# Fill a setting with the given choices. The callable receives the selected index.
+func _set_choices(setting: XmbEntry, choices: PackedStringArray, current: int, apply: Callable) -> void:
+	var children: Array[XmbEntry] = []
+	for i in choices.size():
+		var select := func() -> void:
+			setting.value = choices[i]
+			_navigator.back()
+			apply.call(i)
+		children.append(_create_action(choices[i], &"", select))
+	setting.default_index = maxi(current, 0)
+	setting.value = choices[current] if current >= 0 else ""
+	_navigator.set_children(setting, children)
+
+
+# Fill a setting with percentages in steps of ten. The callable receives the percentage.
+func _set_percentages(setting: XmbEntry, minimum: int, current: float, apply: Callable) -> void:
+	var percentages := range(minimum, 101, 10)
+	var choices := PackedStringArray()
+	for percentage: int in percentages:
+		choices.append("%d%%" % percentage)
+	var select := func(index: int) -> void:
+		apply.call(percentages[index])
+	_set_choices(setting, choices, clampi(roundi((current * 100.0 - minimum) / 10.0), 0, choices.size() - 1), select)
+	setting.value = "%d%%" % roundi(current * 100.0)
+
+
+## Focus the entry that quits the running game
+func focus_quit() -> void:
+	_navigator.focus_item(GAME_CATEGORY, QUIT_TITLE)
+
+
+## Focus the game that was launched last
+func focus_launched() -> void:
+	_navigator.focus_item(GAME_CATEGORY, _launched_title)
+
+
+func _on_app_launched(app: RunningApp) -> void:
+	_launched_title = app.launch_item.name
+	_update_games()
+
+
+# Return to the game that was launched, unless the user is somewhere else in the menu
+func _on_app_stopped() -> void:
+	var focused := _navigator.get_focused()
+	var was_quit_focused := focused and focused.title == QUIT_TITLE
+	_update_games()
+	if was_quit_focused:
+		focus_launched()
+
+
+func _on_library_changed() -> void:
+	_update_games()
+	var entries: Array[XmbEntry] = []
+	for item in library_manager.get_library_items():
+		var entry := XmbEntry.create(item.name, &"gamepad_item")
+		entry.value = _get_visibility(item)
+		entry.action = _toggle_visibility.bind(item)
+		entries.append(entry)
+	_navigator.set_children(_visible_games, entries)
+
+
+func _update_games() -> void:
+	var entries: Array[XmbEntry] = []
+	for app in launch_manager.get_running():
+		var quit := _create_action(QUIT_TITLE, &"power", launch_manager.stop.bind(app))
+		quit.subtitle = app.launch_item.name if app.launch_item else ""
+		entries.append(quit)
+	for item in library_manager.get_library_items():
+		if item.is_hidden or item.launch_items.is_empty():
+			continue
+		entries.append(_create_action(item.name, &"gamepad_item", _launch.bind(item)))
+	_navigator.set_children(_games, entries)
+
+
+# Launch the given game, or return to it if it is running already
+func _launch(item: LibraryItem) -> void:
+	if launch_manager.is_running(item.name):
+		resume_requested.emit()
+		return
+	launch_manager.launch(item.launch_items[0])
+
+
+func _get_visibility(item: LibraryItem) -> String:
+	return "Hidden" if item.is_hidden else "Shown"
+
+
+# Called for the focused entry of the "Visible Games" setting
+func _toggle_visibility(item: LibraryItem) -> void:
+	item.is_hidden = not item.is_hidden
+	settings_manager.set_library_value(item, "hidden", item.is_hidden)
+	_navigator.get_focused().value = _get_visibility(item)
+	_update_games()
+	if item.is_hidden:
+		library_manager.library_item_hidden.emit(item)
+		return
+	library_manager.library_item_unhidden.emit(item)
+
+
+func _update_controllers() -> void:
+	var names := PackedStringArray()
+	if input_plumber.is_running():
+		for device in input_plumber.get_composite_devices():
+			names.append(device.name)
+	else:
+		for id in Input.get_connected_joypads():
+			names.append(Input.get_joy_name(id))
+	var entries: Array[XmbEntry] = []
+	for controller in names:
+		entries.append(XmbEntry.create(controller, &"game"))
+	_controllers.value = str(entries.size())
+	_navigator.set_children(_controllers, entries)
+
+
+func _update_volume() -> void:
+	_volume.value = "%d%%" % roundi(audio_manager.current_volume * 100.0)
+
+
+# The state of the audio devices is not available immediately
+func _update_audio() -> void:
+	if not audio_manager.supports_audio():
+		return
+	var devices := await audio_manager.get_output_devices()
+	var current := await audio_manager.get_current_output_device()
+	var set_device := func(index: int) -> void:
+		if await audio_manager.set_output_device(devices[index]) != OK:
+			logger.warn("Unable to set the audio output device")
+	_set_choices(_output_device, devices, devices.find(current), set_device)
+
+	var set_volume := func(percent: int) -> void:
+		if await audio_manager.set_volume(percent / 100.0) != OK:
+			logger.warn("Unable to set the volume")
+	_set_percentages(_volume, 0, maxf(audio_manager.current_volume, 0.0), set_volume)
+
+
+func _confirm_systemctl(question: String, confirm_label: String, command: String) -> void:
+	confirmation_requested.emit(question, confirm_label, _run_systemctl.bind(command))
+
+
+func _run_systemctl(command: String) -> void:
+	if OS.execute("systemctl", [command]) != OK:
+		logger.warn("Unable to run systemctl " + command)

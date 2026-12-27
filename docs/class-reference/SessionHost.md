@@ -28,6 +28,7 @@ A shell is a [Control](https://docs.godotengine.org/en/stable/classes/class_cont
 | [State](../State) | [osk_state](./#osk_state) | <Object> |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [window_id](./#window_id) | 0 |
 | [InputManager](../InputManager) | [input_manager](./#input_manager) |  |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_app_visible](./#is_app_visible) | false |
 | [CustomLogger](../CustomLogger) | [logger](./#logger) | <unknown> |
 
 ## Methods
@@ -164,6 +165,13 @@ The window of this application, or zero if it was not found
 
 
 Emits the requests to open menus
+### `is_app_visible`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) is_app_visible = <span style="color: red;">false</span>
+
+
+Whether Gamescope is showing the window of an app
 ### `logger`
 
 
