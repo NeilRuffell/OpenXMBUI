@@ -51,6 +51,7 @@ The user interface is separate from everything else in the application:
 | --------- | ------------------------------------- | ------------------------------ |
 | `card`    | `core/ui/card_ui/card_ui.tscn`        | The default user interface     |
 | `minimal` | `core/ui/minimal/minimal_shell.tscn`  | Diagnostic interface           |
+| `xmb`     | `core/ui/xmb/xmb_shell.tscn`          | Category and item axes         |
 
 To add a shell, create a scene and add it to `SHELLS`. The scene has to follow
 these rules:

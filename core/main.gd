@@ -6,6 +6,7 @@ const DEFAULT_SHELL := "card"
 const SHELLS: Dictionary[String, String] = {
 	"card": "res://core/ui/card_ui/card_ui.tscn",
 	"minimal": "res://core/ui/minimal/minimal_shell.tscn",
+	"xmb": "res://core/ui/xmb/xmb_shell.tscn",
 }
 
 var args := OS.get_cmdline_args()
