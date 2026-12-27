@@ -153,7 +153,7 @@ stretch_mode = 5
 [node name="SubsectionLabel" parent="MarginContainer/HBoxContainer/MenuContainer/VBoxContainer/VersionContainer/MarginContainer/HBoxContainer" instance=ExtResource("11_s3f5p")]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "OpenGamepadUI"
+text = "OpenXMBUI"
 horizontal_alignment = 1
 
 [node name="VSeparator" type="VSeparator" parent="MarginContainer/HBoxContainer/MenuContainer/VBoxContainer/VersionContainer/MarginContainer/HBoxContainer"]
@@ -386,6 +386,7 @@ text = "Plugins"
 on_signal = "focus_entered"
 
 [node name="PluginStoreButton" parent="MarginContainer/HBoxContainer/MenuContainer/VBoxContainer/ButtonContainer/MarginContainer/ScrollContainer/MarginContainer/SettingButtonsContainer" instance=ExtResource("14_obber")]
+visible = false
 layout_mode = 2
 text = "Plugin Store"
 

@@ -14,6 +14,9 @@ func _ready() -> void:
 	_populate_plugins()
 	plugin_loader.plugins_reloaded.connect(_populate_plugins)
 
+	if PluginLoader.PLUGIN_STORE_URL.is_empty():
+		return
+
 	# Create and start a timer to check for plugin updates
 	var update_timer := Timer.new()
 	update_timer.one_shot = false

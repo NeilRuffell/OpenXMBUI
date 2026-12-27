@@ -4,13 +4,11 @@ OpenGamepad UI uses a plugin system to extend functionality.
 
 ## Installing Plugins
 
-Plugins can be installed through OpenGamepadUI from the plugin store in
-the `Settings` menu. The [OpenGamepadUI Plugin
-Store](https://github.com/ShadowBlip/OpenGamepadUI-plugins) provides
-community submitted plugins that have been tested and approved.
+The OpenGamepadUI plugin store and automatic plugin update checks are
+disabled in OpenXMBUI.
 
 Plugins can be manually installed by placing the plugin archive in
-`~/.local/share/opengamepadui/plugins`.
+`~/.local/share/openxmbui/plugins`.
 
 !!! warning
 

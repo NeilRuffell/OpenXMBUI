@@ -10,7 +10,8 @@ var PackageVerifier := preload("res://core/global/package_verifier.tres") as Pac
 var update_pack_url := ""
 var logger := Log.get_logger("SoftwareUpdater", Log.LEVEL.INFO)
 
-@export var github_project := "ShadowBlip/OpenGamepadUI"
+## GitHub project to look for releases in. Updates are disabled when this is empty.
+@export var github_project := ""
 @export var update_filename := "update.zip"
 @export var update_hash_filename := "update.zip.sha256.txt"
 @export var update_folder := "user://updates"
@@ -18,9 +19,13 @@ var logger := Log.get_logger("SoftwareUpdater", Log.LEVEL.INFO)
 @onready var github_client := $GitHubClient as GitHubClient
 
 
-## Checks to see if there is a newer version of OpenGamepadUI available.
+## Checks to see if there is a newer version of OpenXMBUI available.
 func check_for_updates() -> void:
-	logger.info("Checking for OpenGamepadUI updates...")
+	if github_project.is_empty():
+		logger.info("Application updates are disabled")
+		update_available.emit.call_deferred(false)
+		return
+	logger.info("Checking for OpenXMBUI updates...")
 	# Fetch the latest release from GitHub
 	var response = await github_client.get_releases(github_project, 1)
 	if response == null:
@@ -72,6 +77,11 @@ func check_for_updates() -> void:
 
 ## Downloads and installs the given update
 func install_update(download_url: String) -> void:
+	if github_project.is_empty():
+		logger.info("Application updates are disabled")
+		update_installed.emit.call_deferred(FAILED)
+		return
+
 	# Download the update pack
 	var update_data := await _download_file(download_url)
 	if update_data.size() == 0:

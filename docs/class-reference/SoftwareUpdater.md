@@ -11,7 +11,7 @@
 | [PackageVerifier](../PackageVerifier) | [PackageVerifier](./#PackageVerifier) | <Object> |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [update_pack_url](./#update_pack_url) | "" |
 | [CustomLogger](../CustomLogger) | [logger](./#logger) | <unknown> |
-| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [github_project](./#github_project) | "ShadowBlip/OpenGamepadUI" |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [github_project](./#github_project) | "" |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [update_filename](./#update_filename) | "update.zip" |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [update_hash_filename](./#update_hash_filename) | "update.zip.sha256.txt" |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [update_folder](./#update_folder) | "user://updates" |
@@ -68,12 +68,10 @@
 ### `github_project`
 
 
-[String](https://docs.godotengine.org/en/stable/classes/class_string.html) github_project = <span style="color: red;">"ShadowBlip/OpenGamepadUI"</span>
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) github_project = <span style="color: red;">""</span>
 
 
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
+GitHub project to look for releases in. Updates are disabled when this is empty.
 ### `update_filename`
 
 
@@ -123,7 +121,7 @@
 void **check_for_updates**()
 
 
-Checks to see if there is a newer version of OpenGamepadUI available.
+Checks to see if there is a newer version of OpenXMBUI available.
 ### `install_update()`
 
 

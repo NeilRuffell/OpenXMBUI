@@ -1,5 +1,10 @@
 # Submitting Plugins
 
+!!! note
+
+    This page describes the upstream OpenGamepadUI plugin store, which is
+    disabled in OpenXMBUI.
+
 OpenGamepadUI maintains a plugin store where users can download and
 install community created plugins. This list of plugins is maintained in
 the

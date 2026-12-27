@@ -27,17 +27,17 @@ Feature ids are normalized to lowercase with hyphens, so `Updater`, `updater`,
 
 ```bash
 # Enable a feature
-opengamepad-ui --feature-updater
+openxmbui --feature-updater
 
 # Disable a feature
-opengamepad-ui --feature-no-updater
+openxmbui --feature-no-updater
 
 # Per-feature environment variable
-OGUI_FEATURE_UPDATER=0 opengamepad-ui
+OGUI_FEATURE_UPDATER=0 openxmbui
 
 # Bulk lists, comma or space separated
-OGUI_FEATURES=offline,steam-deck-mode opengamepad-ui
-OGUI_DISABLED_FEATURES=updater opengamepad-ui
+OGUI_FEATURES=offline,steam-deck-mode openxmbui
+OGUI_DISABLED_FEATURES=updater openxmbui
 ```
 
 Values are read as booleans: `1`, `true`, `yes`, and `on` enable a feature, and
@@ -131,5 +131,5 @@ everything:
 
 | id | default | behavior |
 | --- | --- | --- |
-| `updater` | `true` | Allows checking for and installing app updates. The settings menu hides its update section when it is off. |
+| `updater` | `false` | Shows the update controls in the settings menu. OpenXMBUI has no release channel yet, so update checks stay disabled even when this is on. |
 | `tdp` | `true` | Allows managing TDP settings. |

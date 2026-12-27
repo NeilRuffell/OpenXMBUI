@@ -30,7 +30,6 @@ var set_steam_overlay_focus := false
 # Process
 var PID: int = OS.get_process_id()
 var launch_args := OS.get_cmdline_user_args()
-var cmdargs := OS.get_cmdline_args()
 var underlay_log: FileAccess
 var underlay_process: int
 var underlay_window_id: int
@@ -86,12 +85,6 @@ func _init():
 
 ## Starts the --overlay-mode session.
 func _ready() -> void:
-	# Workaround old versions that don't pass launch args via update pack
-	# TODO: Parse the parent PID's CLI args and use those instead.
-	if "--skip-update-pack" in cmdargs and launch_args.size() == 0:
-		logger.warn("Launched via update pack without arguments! Falling back to default.")
-		launch_args = PackedStringArray(["steam", "-gamepadui", "-steamos3", "-steampal", "-steamdeck"])
-
 	# Configure the locale
 	logger.debug("Setup Locale")
 	var locale := settings_manager.get_value("general", "locale", "en_US") as String
@@ -308,7 +301,7 @@ func _on_base_state_entered(_from: State) -> void:
 
 ## Called when a the base state is exited.
 func _on_base_state_exited(_to: State) -> void:
-	logger.debug("Setting OpenGamepadUI window as overlay")
+	logger.debug("Setting OpenXMBUI window as overlay")
 
 	# Manage input focus
 	input_plumber.set_intercept_mode(InputPlumberInstance.INTERCEPT_MODE_ALL)

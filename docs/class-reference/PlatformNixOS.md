@@ -7,6 +7,7 @@
 
 | Type | Name | Default |
 | ---- | ---- | ------- |
+| [FeatureFlags](../FeatureFlags) | [feature_flags](./#feature_flags) | <unknown> |
 | [SettingsManager](../SettingsManager) | [settings_manager](./#settings_manager) | <unknown> |
 | [NotificationManager](../NotificationManager) | [notification_manager](./#notification_manager) | <unknown> |
 | [PackedScene](https://docs.godotengine.org/en/stable/classes/class_packedscene.html) | [sections_label_scene](./#sections_label_scene) | <unknown> |
@@ -28,6 +29,15 @@
 ------------------
 
 ## Property Descriptions
+
+### `feature_flags`
+
+
+[FeatureFlags](../FeatureFlags) feature_flags
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
 
 ### `settings_manager`
 

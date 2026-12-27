@@ -17,7 +17,9 @@ class_name PluginLoader
 ## them. If the plugin metadata is valid, the loader loads the zip as a resource 
 ## pack.
 
-const PLUGIN_STORE_URL = "https://raw.githubusercontent.com/ShadowBlip/OpenGamepadUI-plugins/main/plugins.json"
+## URL of the plugin store database. The store and plugin update checks are
+## disabled when this is empty.
+const PLUGIN_STORE_URL = ""
 const PLUGIN_API_VERSION = "2.0.0"
 const PLUGINS_DIR = "user://plugins"
 const LOADED_PLUGINS_DIR = "res://plugins"
@@ -98,6 +100,9 @@ func disable_plugin(plugin_id: String) -> void:
 func get_plugin_store_items() -> Dictionary:
 	if not parent:
 		logger.error("Plugin loader has not been initialized!")
+		return {}
+	if PLUGIN_STORE_URL.is_empty():
+		logger.debug("The plugin store is disabled")
 		return {}
 	var http: HTTPRequest = HTTPRequest.new()
 	parent.add_child.call_deferred(http)
