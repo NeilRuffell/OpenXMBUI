@@ -1321,6 +1321,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "steam-session"
+version = "0.1.0"
+dependencies = [
+ "nix 0.29.0",
+ "x11rb",
+]
+
+[[package]]
 name = "strum"
 version = "0.25.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

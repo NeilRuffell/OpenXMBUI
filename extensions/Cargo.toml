@@ -1,3 +1,3 @@
 [workspace]
-members = ["core", "controller", "reaper", "docgen"]
+members = ["core", "controller", "reaper", "docgen", "steam-session"]
 resolver = "2"

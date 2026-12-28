@@ -15,6 +15,7 @@ signal options_changed
 ## Position of the "Game" category
 const GAME_CATEGORY := 6
 const QUIT_TITLE := "Quit Game"
+const STEAM_INPUT_TITLE := "Steam Input Settings"
 const NO_CONTENT := "No content available."
 
 var audio_manager := load("res://core/global/audio_manager.tres") as AudioManager
@@ -35,6 +36,7 @@ var _launched_title := ""
 var _games := XmbEntry.create("Game", &"game")
 var _visible_games := _create_setting("Visible Games", "Selects the games that are shown in the Game category.")
 var _controllers := _create_setting("Controllers", "Selects the controllers that are used here instead of the desktop.")
+var _steam: SteamLibrary
 var _volume := _create_setting("Volume", "Sets the volume of the current output device.")
 var _output_device := _create_setting("Output Device", "Sets the device that plays the sound.")
 
@@ -50,6 +52,10 @@ func _init(navigator: XmbNavigator, session: SessionHost) -> void:
 	library_manager.library_loaded.connect(_on_library_changed.unbind(1))
 	library_manager.library_item_removed.connect(_on_library_changed.unbind(1))
 	launch_manager.app_launched.connect(_on_app_launched)
+	for library in library_manager.get_libraries():
+		if library is SteamLibrary:
+			_steam = library as SteamLibrary
+			_steam.notice_received.connect(_show_steam_notice)
 	launch_manager.launch_refused.connect(_on_launch_refused.unbind(1))
 	launch_manager.app_stopped.connect(_on_app_stopped.unbind(1))
 	controllers.controllers_changed.connect(_update_controllers)
@@ -201,6 +207,11 @@ func focus_launched() -> void:
 	_navigator.focus_item(GAME_CATEGORY, _launched_title)
 
 
+func _show_steam_notice(text: String) -> void:
+	var information: Array[XmbEntry] = [_create_information("Steam", text)]
+	information_requested.emit(information)
+
+
 func _on_app_launched(app: RunningApp) -> void:
 	_launched_title = app.launch_item.name
 	_update_games()
@@ -230,7 +241,7 @@ func _update_games() -> void:
 	var entries: Array[XmbEntry] = []
 	for app in launch_manager.get_running():
 		var quit := _create_action(QUIT_TITLE, &"power", launch_manager.stop.bind(app))
-		quit.subtitle = app.launch_item.name if app.launch_item else ""
+		quit.subtitle = _get_running_name(app)
 		entries.append(quit)
 	for item in library_manager.get_library_items():
 		if item.is_hidden or item.launch_items.is_empty():
@@ -241,6 +252,12 @@ func _update_games() -> void:
 	_navigator.set_children(_games, entries)
 
 
+func _get_running_name(app: RunningApp) -> String:
+	if not app.launch_item:
+		return ""
+	return STEAM_INPUT_TITLE if SteamLibrary.is_input_settings_item(app.launch_item) else app.launch_item.name
+
+
 func _create_game_options(item: LibraryItem) -> Array[XmbEntry]:
 	var launch_item := item.launch_items[0] as LibraryLaunchItem
 	var command := PackedStringArray([launch_item.command]) + launch_item.args
@@ -248,14 +265,19 @@ func _create_game_options(item: LibraryItem) -> Array[XmbEntry]:
 		_create_information("Title", item.name),
 		_create_information("Source", launch_item._provider_id.capitalize()),
 		_create_information("Resolution", _get_resolution_name(launch_manager.game_resolution.get_choice(launch_item))),
+		_create_information("Controller Mode", launch_manager.controller_mode.get_choice(launch_item).capitalize()),
 		_create_information("Command", " ".join(command)),
 		_create_information("Identifier", launch_item.provider_app_id),
 	]
-	return [
+	var options: Array[XmbEntry] = [
 		_create_action("Start", &"", _launch.bind(item)),
 		_create_resolution_option(launch_item),
-		_create_action("Information", &"", information_requested.emit.bind(information)),
+		_create_controller_mode_option(launch_item),
 	]
+	if _steam and SteamLibrary.has_input_settings(launch_item):
+		options.append(_create_action(STEAM_INPUT_TITLE, &"", _open_input_settings.bind(launch_item)))
+	options.append(_create_action("Information", &"", information_requested.emit.bind(information)))
+	return options
 
 
 func _create_resolution_option(launch_item: LibraryLaunchItem) -> XmbEntry:
@@ -273,6 +295,20 @@ func _create_resolution_option(launch_item: LibraryLaunchItem) -> XmbEntry:
 	return option
 
 
+func _create_controller_mode_option(launch_item: LibraryLaunchItem) -> XmbEntry:
+	var is_shared := ControllerMode.is_steam_game(launch_item)
+	var option := XmbEntry.create("Controller Mode", &"")
+	var controller_mode := launch_manager.controller_mode
+	option.default_index = controller_mode.CHOICES.find(controller_mode.get_choice(launch_item))
+	for choice in controller_mode.CHOICES:
+		var select := func() -> void:
+			controller_mode.set_choice(launch_item, choice)
+			options_changed.emit()
+		var title := choice.capitalize() + (" (All Steam Games)" if is_shared else "")
+		option.children.append(_create_action(title, &"", select))
+	return option
+
+
 func _get_resolution_name(choice: String) -> String:
 	return choice if choice.contains("x") else choice.capitalize()
 
@@ -282,7 +318,37 @@ func _launch(item: LibraryItem) -> void:
 	if launch_manager.is_running(item.name):
 		resume_requested.emit()
 		return
-	launch_manager.launch(item.launch_items[0])
+	var launch_item := item.launch_items[0] as LibraryLaunchItem
+	if not _steam or not SteamLibrary.METADATA_APP_ID in launch_item.metadata:
+		launch_manager.launch(launch_item)
+		return
+	_request_steam(launch_item)
+
+
+# Steam shows the settings of a running game on top of it, where the game would get input too
+func _open_input_settings(launch_item: LibraryLaunchItem) -> void:
+	if not launch_manager.get_running().is_empty():
+		_show_steam_notice("Quit the running game before you change the controller settings.")
+		return
+	_request_steam(_steam.create_input_settings_item(launch_item))
+
+
+# Launch an item that needs Steam. The user is asked if the client is used on the desktop.
+func _request_steam(launch_item: LibraryLaunchItem) -> void:
+	if _steam.is_on_desktop():
+		var question := "Steam is running on the desktop. Do you want to close it there and continue here?"
+		confirmation_requested.emit(question, _launch_with_steam.bind(launch_item, true))
+		return
+	_launch_with_steam(launch_item, false)
+
+
+# Steam can only run once, so the client of the desktop has to be closed first
+func _launch_with_steam(launch_item: LibraryLaunchItem, is_taking_over: bool) -> void:
+	var error := await _steam.take_over() if is_taking_over else await _steam.start_client()
+	if error != OK:
+		_show_steam_notice("Steam is not available. Close its games on the desktop, and try again.")
+		return
+	launch_manager.launch(launch_item)
 
 
 func _on_launch_refused() -> void:

@@ -54,6 +54,7 @@ var _xwayland_ogui := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_OGUI)
 var _xwayland_game := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_GAME)
 var _backdrop: SessionBackdrop
 var _is_shutting_down := false
+var _steam: SteamLibrary
 var logger := Log.get_logger("SessionHost", Log.LEVEL.INFO)
 
 
@@ -89,6 +90,11 @@ func _notification(what: int) -> void:
 		return
 	input_manager = $InputManager as InputManager
 	_backdrop = $SessionBackdrop as SessionBackdrop
+	if SteamLibrary.is_enabled():
+		_steam = SteamLibrary.new()
+		add_child(_steam)
+		# The shell looks for libraries when it is ready
+		move_child(_steam, 0)
 	if not settings_manager.get_value("general", "enable_local_library", true) as bool:
 		$DesktopLibrary.free()
 
@@ -140,6 +146,8 @@ func shutdown() -> void:
 
 	await _stop_apps(Reaper.SIG.TERM)
 	await _stop_apps(Reaper.SIG.KILL)
+	if _steam:
+		await _steam.stop()
 
 	get_tree().quit()
 

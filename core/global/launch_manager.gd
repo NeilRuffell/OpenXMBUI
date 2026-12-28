@@ -55,6 +55,8 @@ var _xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
 var _xwayland_ogui := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_OGUI)
 var _xwayland_game := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_GAME)
 var game_resolution := GameResolution.new()
+## Chooses how games get access to controllers
+var controller_mode := ControllerMode.new()
 ## Apps are launched in its sandbox
 var controllers := load("res://core/systems/input/controllers.tres") as ControllerInstance
 var _sandbox := Sandbox.get_sandbox()
@@ -391,6 +393,9 @@ func _launch(app: LibraryLaunchItem) -> RunningApp:
 	# Set the OPENXMBUI_ID environment variable
 	env["OPENXMBUI_ID"] = app.name
 
+	# Variables that were set by the user are more important
+	env.merge(controller_mode.get_environment(app))
+
 	# Set certain environment variables when not inheriting the parent environment
 	if not inherit_environment:
 		if not "HOME" in env:
@@ -697,6 +702,7 @@ func check_running() -> void:
 		var app_pids := PackedInt64Array()
 		if app.ogui_id in ogui_id_to_pids:
 			app_pids = ogui_id_to_pids[app.ogui_id]
+		app_pids.append_array(app.get_steam_pids())
 		app.update(all_valid_windows, app_pids)
 		windows_with_app.append_array(app.window_ids.duplicate())
 	for app in _running_background:

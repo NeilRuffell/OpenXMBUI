@@ -75,6 +75,9 @@ func get_stable_id() -> String:
 
 ## Returns a numerical app ID associated with the launch item
 func get_app_id() -> int:
+	if SteamLibrary.METADATA_APP_ID in metadata:
+		return metadata[SteamLibrary.METADATA_APP_ID]
+
 	# If this launch item launches a Steam game, use the Steam app id instead
 	for arg in self.args:
 		if not arg.contains("steam://rungameid/"):

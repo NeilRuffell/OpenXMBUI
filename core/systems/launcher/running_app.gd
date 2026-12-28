@@ -232,7 +232,19 @@ func _get_current_pids() -> PackedInt64Array:
 	for process_id in Reaper.get_pids():
 		if Reaper.get_pid_environment(process_id).get("OPENXMBUI_ID", "") == ogui_id:
 			pids.push_back(process_id)
+	pids.append_array(get_steam_pids())
 	return pids
+
+
+## Returns the processes of a game that was launched by the Steam client of this session.
+## They are children of the client instead of the process that was launched.
+func get_steam_pids() -> PackedInt64Array:
+	if not SteamLibrary.METADATA_APP_ID in launch_item.metadata:
+		return []
+	if app_id != SteamLibrary.CLIENT_APP_ID:
+		return SteamLibrary.get_pids(app_id)
+	# The client is already running before it is shown
+	return SteamLibrary.get_pids() if is_running() else PackedInt64Array()
 
 
 func update_wayland_app(app_pids: PackedInt64Array) -> void:

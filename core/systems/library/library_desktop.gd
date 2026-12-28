@@ -76,6 +76,10 @@ func _desktop_file_to_launch_item(file: String) -> LibraryLaunchItem:
 	if not "Game" in launch_item.categories:
 		return null
 
+	# The Steam library launches its games, and opens the client of this session
+	if SteamLibrary.is_enabled() and launch_item.command.get_file() == "steam":
+		return null
+
 	# Apply any launch quirks if applicable
 	_apply_quirks(launch_item)
 
