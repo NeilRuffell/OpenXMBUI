@@ -1,11 +1,6 @@
 extends Library
 
 const METADATA_ICON := "icon"
-const ICON_FOLDERS: Array[String] = [
-	"icons/hicolor/scalable/apps", "icons/hicolor/512x512/apps", "icons/hicolor/256x256/apps",
-	"icons/hicolor/192x192/apps", "icons/hicolor/128x128/apps", "icons/hicolor/96x96/apps",
-	"icons/hicolor/64x64/apps", "icons/hicolor/48x48/apps", "pixmaps",
-]
 
 var settings_manager := load("res://core/global/settings_manager.tres") as SettingsManager
 var home := OS.get_environment("HOME")
@@ -16,12 +11,15 @@ var desktop_folders := settings_manager.get_value(
 		) as Array
 var blacklist := settings_manager.get_value("library.desktop", "blacklist", ["steam steam://open/friends"]) as Array
 
+var _icon_theme: IconTheme
+
 
 func _ready() -> void:
 	get_library_launch_items()
 
 
 func get_library_launch_items() -> Array:
+	_icon_theme = _create_icon_theme()
 	var launch_items := []
 	var names := {}
 	for folder in desktop_folders:
@@ -41,20 +39,19 @@ func get_library_launch_items() -> Array:
 	return launch_items
 
 
+# Applications usually install their icons next to the folder of their desktop file
+func _create_icon_theme() -> IconTheme:
+	var data_folders := PackedStringArray()
+	for folder: String in desktop_folders:
+		data_folders.append(folder.get_base_dir())
+	return IconTheme.new(data_folders + IconTheme.get_data_folders())
+
+
 # The icon is the path of a file, or the name of an icon that the application has installed
 func get_artwork_path(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> String:
 	if kind != BoxArtProvider.LAYOUT.ICON:
 		return ""
-	var icon := item.metadata.get(METADATA_ICON, "") as String
-	if icon.is_empty() or icon.is_absolute_path():
-		return icon
-	for applications: String in desktop_folders:
-		for folder in ICON_FOLDERS:
-			var path := applications.get_base_dir().path_join(folder).path_join(icon)
-			for extension: String in [".svg", ".png"]:
-				if FileAccess.file_exists(path + extension):
-					return path + extension
-	return ""
+	return _icon_theme.find_icon(item.metadata.get(METADATA_ICON, "") as String)
 
 
 func _desktop_file_to_launch_item(file: String) -> LibraryLaunchItem:
