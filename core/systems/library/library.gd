@@ -87,9 +87,17 @@ func get_library_name() -> String:
 
 ## Returns the path of an image for the given game, or an empty string if there is none.
 ## This method can be overridden in the child class. It is only called when the artwork is
-## needed, and the image is loaded in the background. PNG, JPEG, WebP and SVG are supported.
+## needed, and the image is loaded in the background. PNG, JPEG, WebP, SVG, BMP, ICO and XPM are
+## supported, and so are the icons of Windows programs.
 func get_artwork_path(_item: LibraryLaunchItem, _kind: BoxArtProvider.LAYOUT) -> String:
 	return ""
+
+
+## Returns the paths of several images for the given game, best first. The first one that can be
+## read is used. Libraries that do not have alternatives can override [method get_artwork_path]
+## instead.
+func get_artwork_paths(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> PackedStringArray:
+	return [get_artwork_path(item, kind)]
 
 
 ## Returns an array of available install locations for this library provider.

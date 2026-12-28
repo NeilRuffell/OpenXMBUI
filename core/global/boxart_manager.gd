@@ -152,11 +152,14 @@ func _load_from_provider(id: String, item: LibraryItem, kind: BoxArtProvider.LAY
 
 func _load_from_library(launch_item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT, max_size: int) -> Texture2D:
 	var library := _library_manager.get_library_by_id(launch_item._provider_id)
-	var path := library.get_artwork_path(launch_item, kind) if library else ""
-	if path.is_empty():
-		return null
-	var texture := await _cache.load_file(path, max_size)
-	return texture if _library_manager.has_library(launch_item._provider_id) else null
+	var paths := library.get_artwork_paths(launch_item, kind) if library else PackedStringArray()
+	for path in paths:
+		var texture := await _cache.load_file(path, max_size)
+		if not _library_manager.has_library(launch_item._provider_id):
+			return null
+		if texture:
+			return texture
+	return null
 
 
 func _get_cache_prefix(provider_id: String) -> String:

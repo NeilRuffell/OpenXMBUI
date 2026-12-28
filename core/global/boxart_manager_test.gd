@@ -14,6 +14,8 @@ var provider: ExampleProvider
 
 # A game source with artwork needs nothing else
 class ExampleEmulator extends Library:
+	var alternatives := PackedStringArray()
+
 	func _init() -> void:
 		super()
 		library_id = "example"
@@ -29,6 +31,9 @@ class ExampleEmulator extends Library:
 			item.command = "true"
 			items.append(item)
 		return items
+
+	func get_artwork_paths(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> PackedStringArray:
+		return alternatives + super(item, kind)
 
 	func get_artwork_path(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> String:
 		var suffix := "-background.png" if kind == BACKGROUND else ".png"
@@ -216,3 +221,13 @@ func test_user_artwork_can_be_named_after_the_id() -> void:
 	assert_eq(local.get_artwork_path(_get_item("blue"), ICON), LOCAL + "Same Title-icon.png")
 	for file_name: String in ["Same Title-icon.png", "example%3Ared-icon.png"]:
 		DirAccess.remove_absolute(LOCAL + file_name)
+
+
+func test_unreadable_images_are_skipped() -> void:
+	FileAccess.open(FOLDER.path_join("damaged.png"), FileAccess.WRITE).store_string("damaged")
+	emulator.alternatives = [FOLDER.path_join("missing.png"), FOLDER.path_join("damaged.png")]
+	var results := []
+	boxart_manager.request_artwork(_get_item("red"), ICON, results.append)
+	while results.is_empty():
+		await wait_frames(1)
+	assert_eq((results[0] as Texture2D).get_image().get_pixel(4, 4), Color.RED)

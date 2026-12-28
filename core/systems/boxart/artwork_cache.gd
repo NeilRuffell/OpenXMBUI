@@ -11,6 +11,8 @@ const MAX_FILE_SIZE := 64 * 1024 * 1024
 const MAX_DIMENSION := 4096
 # Assumed size of an entry in addition to its texture
 const ENTRY_SIZE := 1024
+# Assumed size of a pixel with four channels. Mipmaps add a third.
+const PIXEL_SIZE := 16.0 / 3.0
 
 ## Textures that were not used for the longest time are removed above this size
 var max_bytes := 192 * 1024 * 1024
@@ -117,7 +119,7 @@ func _add_entry(key: String, version: int, texture: Texture2D) -> void:
 	entry.version = version
 	entry.bytes = ENTRY_SIZE
 	if texture:
-		entry.bytes += texture.get_width() * texture.get_height() * 4
+		entry.bytes += ceili(texture.get_width() * texture.get_height() * PIXEL_SIZE)
 	_entries[key] = entry
 	_bytes += entry.bytes
 	while _bytes > max_bytes:
@@ -148,14 +150,16 @@ func _load_in_background(path: String, max_size: int) -> Texture2D:
 
 # Runs in another thread. Adds an image, a texture or null to the output.
 static func _read(path: String, max_size: int, output: Array) -> void:
-	output.append(ResourceLoader.load(path) if _is_resource(path) else _read_image(path, max_size))
+	output.append(ResourceLoader.load(path) if _is_resource(path) else read_image(path, max_size))
 
 
-static func _read_image(path: String, max_size: int) -> Image:
+## Returns the image at the given path, or null if it can not be read. This blocks, so it should
+## not be used while the user navigates. If a size is given, the longest side does not exceed it.
+static func read_image(path: String, max_size := 0) -> Image:
 	var file := FileAccess.open(path, FileAccess.READ)
-	if not file or file.get_length() > MAX_FILE_SIZE:
+	if not file:
 		return null
-	var image := _decode(file.get_buffer(file.get_length()), max_size)
+	var image := _decode(file, max_size)
 	if not image or image.is_empty():
 		return null
 	var size := image.get_size()
@@ -164,11 +168,22 @@ static func _read_image(path: String, max_size: int) -> Image:
 	if longest > limit:
 		size = (Vector2(size) * limit / longest).round().max(Vector2.ONE)
 		image.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+	# Icons are often drawn much smaller. Hidden pixels would darken the edges then.
+	if image.get_format() == Image.FORMAT_RGBA8:
+		image.fix_alpha_edges()
+	image.generate_mipmaps()
 	return image
 
 
 # The extension of a file does not always match its format
-static func _decode(data: PackedByteArray, max_size: int) -> Image:
+static func _decode(file: FileAccess, max_size: int) -> Image:
+	# Only the icon of a program is read, so its size does not matter
+	if file.get_buffer(2).get_string_from_ascii() == "MZ":
+		return IconDecoder.decode_program(file)
+	if file.get_length() > MAX_FILE_SIZE:
+		return null
+	file.seek(0)
+	var data := file.get_buffer(file.get_length())
 	var image := Image.new()
 	var error := ERR_FILE_UNRECOGNIZED
 	var header := data.slice(0, 12).hex_encode()
@@ -178,6 +193,12 @@ static func _decode(data: PackedByteArray, max_size: int) -> Image:
 		error = image.load_jpg_from_buffer(data)
 	elif header.begins_with("52494646") and header.ends_with("57454250"):
 		error = image.load_webp_from_buffer(data)
+	elif header.begins_with("424d"):
+		error = image.load_bmp_from_buffer(data)
+	elif header.begins_with("00000100"):
+		return IconDecoder.decode_ico(data)
+	elif header.begins_with("2f2a2058504d"):
+		return IconDecoder.decode_xpm(data.get_string_from_utf8())
 	elif data.slice(0, 4096).get_string_from_utf8().contains("<svg"):
 		error = _draw_svg(image, data, max_size)
 	return image if error == OK else null

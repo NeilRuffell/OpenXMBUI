@@ -94,7 +94,7 @@ func test_concurrent_requests_share_a_load() -> void:
 
 
 func test_oldest_textures_are_evicted() -> void:
-	cache.max_bytes = 2 * (16 * 16 * 4 + ArtworkCache.ENTRY_SIZE)
+	cache.max_bytes = 2 * (ceili(16 * 16 * ArtworkCache.PIXEL_SIZE) + ArtworkCache.ENTRY_SIZE)
 	for key: String in ["a", "b", "a", "c"]:
 		await cache.get_texture(key, 0, _load_at_once)
 	assert_eq(cache._entries.keys(), ["a", "c"] as Array[String], "b was not used for the longest time")
