@@ -193,3 +193,43 @@ fn finds_icons_of_games() {
     assert_eq!(icons(&games[1]), [&legacy]);
     assert!(icons(&games[2]).is_empty());
 }
+
+#[test]
+fn finds_heroes_of_games_and_shortcuts() {
+    let home = Home::new("heroes");
+    let apps = ".steam/steam/steamapps";
+    create(&home, &format!("{apps}/libraryfolders.vdf"));
+    let folders = format!(r#""libraryfolders" {{ "0" {{ "path" "{}" }} }}"#, home.0.join(".steam/steam").display());
+    fs::write(home.0.join(apps).join("libraryfolders.vdf"), folders).unwrap();
+    for id in [10, 20, 30, 40] {
+        let manifest = format!(r#""AppState" {{ "appid" "{id}" "name" "Same" "StateFlags" "4" "installdir" "{id}" }}"#);
+        fs::write(home.0.join(apps).join(format!("appmanifest_{id}.acf")), manifest).unwrap();
+    }
+    home.write(1, &file(&[shortcut(ID, "Same", false), shortcut(ID + 1, "Same", false)]));
+    let cache = ".steam/steam/appcache/librarycache";
+    let grid = ".steam/steam/userdata/1/config/grid";
+    let icon = create(&home, &format!("{cache}/10/{}.jpg", "0a".repeat(20)));
+    let hashed = create(&home, &format!("{cache}/10/{}/library_hero.jpg", "0b".repeat(20)));
+    let custom = create(&home, &format!("{grid}/10_hero.png"));
+    let flat = create(&home, &format!("{cache}/20/library_hero.jpg"));
+    let legacy = create(&home, &format!("{cache}/30_library_hero.jpg"));
+    let shortcut_hero = create(&home, &format!("{grid}/{ID}_hero.jpg"));
+    for other in ["10/library_hero_blur.jpg", "40/library_600x900.jpg", "40/library_header.jpg", "50/library_hero.jpg"] {
+        create(&home, &format!("{cache}/{other}"));
+    }
+    create(&home, &format!("{grid}/{}p.png", ID + 1));
+
+    let (games, _) = home.list();
+    let images = |id: u32| {
+        let line = games.iter().find(|line| line.starts_with(&format!("{id}\t"))).unwrap();
+        let fields = line.split('\t').skip(4).map(String::from).collect::<Vec<_>>();
+        let end = fields.iter().position(String::is_empty).unwrap_or(fields.len());
+        (fields[..end].to_vec(), fields.get(end + 1..).unwrap_or_default().to_vec())
+    };
+    assert_eq!(images(10), (vec![icon], vec![custom, hashed]));
+    assert_eq!(images(20), (vec![], vec![flat]));
+    assert_eq!(images(30), (vec![], vec![legacy]));
+    assert_eq!(images(40), (vec![], vec![]));
+    assert_eq!(images(ID), (vec![], vec![shortcut_hero]));
+    assert_eq!(images(ID + 1), (vec![], vec![]));
+}

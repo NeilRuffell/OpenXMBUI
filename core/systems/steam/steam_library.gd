@@ -23,6 +23,8 @@ const METADATA_APP_ID := "steam_app_id"
 const METADATA_NAME := "steam_name"
 ## Paths of icons, best first
 const METADATA_ICONS := "steam_icons"
+## Paths of images that fill the screen, best first
+const METADATA_BACKGROUNDS := "steam_backgrounds"
 const EMBLEM_SIZE := 256
 ## Icons that Steam installs, depending on the package
 const EMBLEM_NAMES: Array[String] = ["steam", "com.valvesoftware.Steam"]
@@ -166,9 +168,12 @@ func get_library_launch_items() -> Array[LibraryLaunchItem]:
 
 
 func get_artwork_paths(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> PackedStringArray:
-	if kind != BoxArtProvider.LAYOUT.ICON:
-		return []
-	return item.metadata.get(METADATA_ICONS, PackedStringArray()) as PackedStringArray
+	match kind:
+		BoxArtProvider.LAYOUT.ICON:
+			return item.metadata.get(METADATA_ICONS, PackedStringArray()) as PackedStringArray
+		BoxArtProvider.LAYOUT.BACKGROUND:
+			return item.metadata.get(METADATA_BACKGROUNDS, PackedStringArray()) as PackedStringArray
+	return []
 
 
 # Games are identified by their name, but Steam allows several with the same one
@@ -187,7 +192,11 @@ func _create_items(lines: PackedStringArray) -> Array[LibraryLaunchItem]:
 		names[unique_name] = true
 		var item := _create_item(unique_name, fields[0].to_int(), ["run", fields[0], fields[1]])
 		item.metadata[METADATA_NAME] = fields[2]
-		item.metadata[METADATA_ICONS] = fields.slice(4)
+		# An empty field separates the icons from the backgrounds
+		var separator := fields.find("", 4)
+		var icons_end := separator if separator >= 0 else fields.size()
+		item.metadata[METADATA_ICONS] = fields.slice(4, icons_end)
+		item.metadata[METADATA_BACKGROUNDS] = fields.slice(icons_end + 1)
 		if not fields[3].is_empty():
 			logger.warn(item.name, "-", fields[3])
 		items.append(item)

@@ -15,7 +15,7 @@ use std::{
 
 use nix::sys::signal::{signal, SigHandler, Signal};
 use steam_session::{
-    icons, launch::Launch, notice, pending::{Pending, State}, process::{Owner, Processes}, questions::Questions,
+    artwork, launch::Launch, notice, pending::{Pending, State}, process::{Owner, Processes}, questions::Questions,
     refused_marker, runtime_dir,
     vdf::{parse_shortcuts, parse_text, Value},
     window::Display,
@@ -444,8 +444,9 @@ fn print_game_pids(app_id: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Print the installed games and shortcuts: app ID, game ID, name, warning, icons. There can be
-/// any number of icons, and the first one that can be read should be used.
+/// Print the installed games and shortcuts: app ID, game ID, name, warning, icons, and after an
+/// empty field the backgrounds. There can be any number of images of both kinds, and the first
+/// one that can be read should be used.
 fn list() -> Result<(), String> {
     let home = PathBuf::from(env::var_os("HOME").unwrap_or_default());
     let root = home.join(".steam/steam");
@@ -475,18 +476,19 @@ fn list() -> Result<(), String> {
             }
             let key = id.to_string();
             let launch_options = local.get(&apps).map(|a| a.text(&[&key, "launchoptions"]));
-            let icons = icons::of_game(&home, &root, &config, id);
+            let icons = artwork::icons_of_game(&home, &root, &config, id);
+            let heroes = artwork::heroes(&root, &config, id);
             let name = manifest.text(&["appstate", "name"]);
-            print_game(id, id, name, launch_options.unwrap_or(""), &icons);
+            print_game(id, id, name, launch_options.unwrap_or(""), &icons, &heroes);
         }
     }
 
-    print_shortcuts(&config);
+    print_shortcuts(&root, &config);
     Ok(())
 }
 
 /// Print the games that the user has added to Steam. The file only exists if there are any.
-fn print_shortcuts(config: &Path) {
+fn print_shortcuts(root: &Path, config: &Path) {
     let path = config.join("shortcuts.vdf");
     let data = match fs::read(&path) {
         Ok(data) => data,
@@ -511,23 +513,28 @@ fn print_shortcuts(config: &Path) {
         }
         if shortcut.number(&["ishidden"]) == 0 {
             let options = shortcut.text(&["launchoptions"]);
-            let icons = icons::of_shortcut(config, id, &shortcut);
-            print_game(id, id << 32 | 0x0200_0000, name, options, &icons);
+            let icons = artwork::icons_of_shortcut(config, id, &shortcut);
+            let heroes = artwork::heroes(root, config, id);
+            print_game(id, id << 32 | 0x0200_0000, name, options, &icons, &heroes);
         }
     }
 }
 
-fn print_game(app_id: u64, game_id: u64, name: &str, launch_options: &str, icons: &[PathBuf]) {
+fn print_game(app_id: u64, game_id: u64, name: &str, launch_options: &str, icons: &[PathBuf], heroes: &[PathBuf]) {
     let warning = if uses_gamescope_path(launch_options) {
         "The launch options contain a path to Gamescope, so a second one will start"
     } else {
         ""
     };
     let name = name.replace(['\t', '\n'], " ");
-    let icons = icons.iter().filter_map(|icon| icon.to_str());
-    let icons = icons.filter(|icon| !icon.contains(['\t', '\n']));
-    let icons: String = icons.map(|icon| format!("\t{icon}")).collect();
-    println!("{app_id}\t{game_id}\t{name}\t{warning}{icons}");
+    let separator = if heroes.is_empty() { "" } else { "\t" };
+    let (icons, heroes) = (to_fields(icons), to_fields(heroes));
+    println!("{app_id}\t{game_id}\t{name}\t{warning}{icons}{separator}{heroes}");
+}
+
+fn to_fields(paths: &[PathBuf]) -> String {
+    let paths = paths.iter().filter_map(|path| path.to_str());
+    paths.filter(|path| !path.contains(['\t', '\n'])).map(|path| format!("\t{path}")).collect()
 }
 
 /// The replacement is only found by name, not if the options contain a path
