@@ -65,6 +65,10 @@ impl Questions {
         self.last_shown.is_none_or(|time| time.elapsed() < CLOSED_TIME)
     }
 
+    pub fn is_shown(&self) -> bool {
+        self.shown.is_some()
+    }
+
     pub fn hide(&mut self) {
         if let Some(window) = self.shown.take() {
             let _ = self.display.set_app_id(window, CLIENT_APP_ID);

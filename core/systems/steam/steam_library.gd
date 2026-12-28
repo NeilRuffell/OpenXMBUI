@@ -80,6 +80,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(_notices_path.get_base_dir())
 	DirAccess.remove_absolute(_notices_path)
 	_start()
+	launch_manager.app_stopped.connect(_on_app_stopped)
 
 	var timer := Timer.new()
 	timer.timeout.connect(_update)
@@ -177,6 +178,23 @@ func _find_outdated(old: Array[LibraryLaunchItem], new: Array[LibraryLaunchItem]
 ## the user has added to Steam
 static func has_input_settings(item: LibraryLaunchItem) -> bool:
 	return not item.metadata.get(METADATA_APP_ID, CLIENT_APP_ID) in [0, CLIENT_APP_ID]
+
+
+## End all processes of the given game at once, but not the client
+static func kill_game(item: LibraryLaunchItem) -> void:
+	_run_for_game("kill", item)
+
+
+# Runs a command for a game in the background, but not for the client or its settings
+static func _run_for_game(command: String, item: LibraryLaunchItem) -> void:
+	if not has_input_settings(item) or get_program().is_empty():
+		return
+	OS.create_process(get_program(), [command, str(item.metadata[METADATA_APP_ID])])
+
+
+# Steam can still start a game after the user has quit it. This ends at once if it does not.
+func _on_app_stopped(app: RunningApp) -> void:
+	_run_for_game("cancel", app.launch_item)
 
 
 ## Create an item that opens the controller settings of the given game in Steam. It has the
