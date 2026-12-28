@@ -104,16 +104,11 @@ uninstall-ext: ## Uninstall the OpenXMBUI systemd extension
 
 ##@ Development
 
-ifeq ($(GAMESCOPE_CMD),)
-HEADLESS := --headless
-endif
-
 .PHONY: test
-test: $(IMPORT_DIR) ## Run all unit tests
-	$(GAMESCOPE_CMD) $(GODOT) \
-		--position 320,140 \
-		--path $(PWD) $(HEADLESS) \
-		--script res://addons/gut/gut_cmdln.gd
+test: $(IMPORT_DIR) ## Run all unit tests without access to the desktop, controllers or services
+	core/systems/testing/run_isolated.sh $(GODOT) \
+		--path $(PWD) --headless \
+		--script res://addons/gut/gut_cmdln.gd $(GODOT_ARGS)
 
 .PHONY: build
 build: build/openxmbui.$(TARGET_ARCH) ## Build and export the project
