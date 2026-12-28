@@ -1325,6 +1325,7 @@ dependencies = [
 name = "steam-session"
 version = "0.1.0"
 dependencies = [
+ "log",
  "nix 0.29.0",
  "x11rb",
 ]

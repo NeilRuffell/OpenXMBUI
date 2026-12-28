@@ -14,6 +14,7 @@ use x11rb::{
     },
     rust_connection::RustConnection,
     wrapper::ConnectionExt as _,
+    NONE,
 };
 
 struct Property {
@@ -52,6 +53,15 @@ impl Property {
         }
         Ok(())
     }
+
+    /// Remove another property from the window and set this one if it was there
+    fn supersede(&self, window: Window, other: Atom, value: u32) -> Result<(), Box<dyn Error>> {
+        let request = self.connection.get_property(true, window, other, AtomEnum::ANY, 0, 1)?;
+        if request.reply()?.type_ != NONE {
+            self.set(window, value)?;
+        }
+        Ok(())
+    }
 }
 
 /// Keep Gamescope from passing windows to the desktop, until the display is closed
@@ -76,13 +86,17 @@ pub fn force_composition(display: &str) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// Give another app ID to all windows that have the given one, until the display is closed
+/// Give another app ID to all windows that have the one of Steam, until the display is closed.
+/// Steam marks some windows, like that of its updates, with a second property. Gamescope then
+/// ignores their app ID and uses the one of Steam.
 pub fn replace_app_id(display: &str, from: u32, to: u32) -> Result<(), Box<dyn Error>> {
     let (property, root) = Property::open(display, "STEAM_GAME")?;
+    let mark = property.connection.intern_atom(false, b"STEAM_BIGPICTURE")?.reply()?.atom;
     property.watch(root, EventMask::SUBSTRUCTURE_NOTIFY)?;
     let add = move |property: &Property, window: Window| {
         // These fail if the window was closed just now
         let _ = property.watch(window, EventMask::PROPERTY_CHANGE);
+        let _ = property.supersede(window, mark, to);
         let _ = property.replace(window, from, to);
     };
     for window in property.connection.query_tree(root)?.reply()?.children {
@@ -94,6 +108,9 @@ pub fn replace_app_id(display: &str, from: u32, to: u32) -> Result<(), Box<dyn E
                 Event::CreateNotify(event) => add(&property, event.window),
                 Event::PropertyNotify(event) if event.atom == property.name => {
                     let _ = property.replace(event.window, from, to);
+                }
+                Event::PropertyNotify(event) if event.atom == mark => {
+                    let _ = property.supersede(event.window, mark, to);
                 }
                 _ => (),
             }
