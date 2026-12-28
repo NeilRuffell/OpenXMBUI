@@ -18,6 +18,7 @@ once_cell = "1.21.4"
 tokio = { version = "1.50.0", features = ["full"] }
 zbus = "5.14.0"
 zvariant = "5.10.0"
+x11rb = { version = "0.13.2", features = ["xtest"] }
 gamescope-x11-client = { git = "https://github.com/ShadowBlip/gamescope-x11-client", branch = "main" }
 inotify = "0.11.1"
 byte-unit = "5.2.0"

@@ -1,3 +1,4 @@
+mod held_input;
 pub mod x11_client;
 
 use std::collections::{HashMap, HashSet};

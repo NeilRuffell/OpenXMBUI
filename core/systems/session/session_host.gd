@@ -21,6 +21,8 @@ signal app_visible_changed(is_visible: bool)
 
 ## How long apps have to exit during a shutdown before they are killed
 const SHUTDOWN_TIMEOUT_MSEC := 10000
+## Seconds until Steam Input and the game have reacted to a change
+const MAPPED_INPUT_DELAY := 0.1
 const CONTROLLER_PROGRAM := "controller-broker"
 
 var platform := load("res://core/global/platform.tres") as Platform
@@ -236,6 +238,8 @@ func _update_app_visible() -> void:
 func _on_game_state_entered(_from: State) -> void:
 	# Give controller input to the game
 	controllers.is_capturing = false
+	if _xwayland_game:
+		_xwayland_game.restore_input()
 
 	# Turn off gamescope blur effect
 	_set_blur(GamescopeXWayland.BLUR_MODE_OFF)
@@ -256,6 +260,9 @@ func _on_game_state_exited(to: State) -> void:
 
 	# Set gamescope input focus to on so the user can interact with the UI
 	_set_input_focus(true)
+	var is_steam_game := func(app: RunningApp) -> bool: return ControllerMode.is_steam_game(app.launch_item)
+	if _xwayland_game and launch_manager.get_running().any(is_steam_game):
+		_take_mapped_input()
 
 	# Only blur if the app is still running and is the focused GFX app
 	if not state_machine.has_state(in_game_state) or not _xwayland_primary:
@@ -265,8 +272,20 @@ func _on_game_state_exited(to: State) -> void:
 		_set_blur(GamescopeXWayland.BLUR_MODE_ALWAYS)
 
 
+# Steam Input releases mapped keys together with the controller, except those that the user
+# has toggled
+func _take_mapped_input() -> void:
+	for step: Callable in [_xwayland_game.release_input, _xwayland_game.block_input]:
+		await get_tree().create_timer(MAPPED_INPUT_DELAY).timeout
+		if not controllers.is_capturing or not state_machine.has_state(in_game_state):
+			return
+		step.call()
+
+
 # Invoked when the in-game state is removed
 func _on_game_state_removed() -> void:
+	if _xwayland_game:
+		_xwayland_game.forget_input()
 	_set_blur(GamescopeXWayland.BLUR_MODE_OFF)
 
 	# Return to the launcher. This also closes any overlay that was open over the app.

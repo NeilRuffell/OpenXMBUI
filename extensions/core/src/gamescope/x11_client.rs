@@ -13,6 +13,7 @@ use godot::{obj::WithBaseField, prelude::*};
 
 use godot::classes::{Resource, ResourceLoader};
 
+use super::held_input::HeldInput;
 use crate::RUNTIME;
 
 /// Signals that can be emitted
@@ -49,6 +50,7 @@ pub struct GamescopeXWayland {
     tx: Sender<Signal>,
     xwayland: XWayland,
     window_watch_handles: HashMap<u32, AbortHandle>,
+    held_input: Option<HeldInput>,
 
     /// The name of the XWayland instance (e.g. ":0")
     #[var]
@@ -210,6 +212,7 @@ impl GamescopeXWayland {
                 root_window_id,
                 watched_windows: Default::default(),
                 window_watch_handles: Default::default(),
+                held_input: Default::default(),
                 focusable_apps: Default::default(),
                 focusable_windows: Default::default(),
                 focusable_window_names: Default::default(),
@@ -530,6 +533,40 @@ impl GamescopeXWayland {
             return -1;
         }
         0
+    }
+
+    /// Releases all keys and mouse buttons that are held on this instance, for example by
+    /// Steam Input. Call [method block_input] a moment later to keep further input from apps.
+    #[func]
+    fn release_input(&mut self) {
+        match HeldInput::release(&self.name.to_string()) {
+            Ok(held) => self.held_input = Some(held),
+            Err(e) => log::warn!("Unable to release the input of {}: {e:?}", self.name),
+        }
+    }
+
+    /// Keeps the keyboard and the mouse from apps until [method restore_input]
+    #[func]
+    fn block_input(&mut self) {
+        let result = self.held_input.as_ref().map(HeldInput::block);
+        if let Some(Err(e)) = result {
+            log::warn!("Unable to block the input of {}: {e:?}", self.name);
+        }
+    }
+
+    /// Gives input to apps again, and holds everything that was released
+    #[func]
+    fn restore_input(&mut self) {
+        let result = self.held_input.take().map(HeldInput::restore);
+        if let Some(Err(e)) = result {
+            log::warn!("Unable to restore the input of {}: {e:?}", self.name);
+        }
+    }
+
+    /// Gives input to apps again, without anything that was held
+    #[func]
+    fn forget_input(&mut self) {
+        self.held_input = None;
     }
 
     /// Removes the app ID on the given window. Returns zero if operation succeeds.
