@@ -124,3 +124,72 @@ fn keeps_shortcuts_before_damaged_data() {
     assert!(games.is_empty());
     assert!(errors.contains("damaged"));
 }
+
+/// Create a file and return its path
+fn create(home: &Home, path: &str) -> String {
+    let path = home.0.join(path);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(&path, "").unwrap();
+    path.to_str().unwrap().to_string()
+}
+
+fn icons(line: &str) -> Vec<&str> {
+    line.split('\t').skip(4).collect()
+}
+
+#[test]
+fn finds_icons_of_shortcuts() {
+    let home = Home::new("shortcut-icons");
+    let icon = create(&home, "Größe 日本/my icon.png");
+    let program = create(&home, "Program Files (x86)/Game.EXE");
+    let native = create(&home, "game");
+    let custom = create(&home, &format!(".steam/steam/userdata/1/config/grid/{ID}_icon.png"));
+    create(&home, &format!(".steam/steam/userdata/2/config/grid/{ID}_icon.jpg"));
+    let add = |id: u32, icon: &str, exe: &str| {
+        [shortcut(id, "A", false), text("icon", icon), text("Exe", exe)].concat()
+    };
+    let shortcuts = [
+        add(ID, &icon, &format!("\"{program}\" -windowed")),
+        add(ID + 1, &format!("\"{icon}\""), &native),
+        add(ID + 2, "/missing/icon.png", &program),
+        add(ID + 3, "icon.png", "\"C:\\Game.exe\""),
+        shortcut(ID + 4, "A", false),
+    ];
+    home.write(1, &file(&shortcuts));
+    let (games, errors) = home.list();
+    assert_eq!(errors, "");
+    assert_eq!(icons(&games[0]), [&icon, &custom, &program]);
+    assert_eq!(icons(&games[1]), [&icon]);
+    assert_eq!(icons(&games[2]), [&program]);
+    assert!(icons(&games[3]).is_empty());
+    assert!(icons(&games[4]).is_empty());
+}
+
+#[test]
+fn finds_icons_of_games() {
+    let home = Home::new("game-icons");
+    let apps = ".steam/steam/steamapps";
+    create(&home, &format!("{apps}/libraryfolders.vdf"));
+    let folders = format!(r#""libraryfolders" {{ "0" {{ "path" "{}" }} }}"#, home.0.join(".steam/steam").display());
+    fs::write(home.0.join(apps).join("libraryfolders.vdf"), folders).unwrap();
+    for id in [10, 20, 30] {
+        let manifest = format!(r#""AppState" {{ "appid" "{id}" "name" "Same" "StateFlags" "4" "installdir" "{id}" }}"#);
+        fs::write(home.0.join(apps).join(format!("appmanifest_{id}.acf")), manifest).unwrap();
+    }
+    let cache = ".steam/steam/appcache/librarycache";
+    let current = create(&home, &format!("{cache}/10/{}.jpg", "0a".repeat(20)));
+    for other in ["header.jpg", "library_600x900.jpg", "logo.png", &format!("{}/header.jpg", "0b".repeat(20))] {
+        create(&home, &format!("{cache}/10/{other}"));
+    }
+    let small = create(&home, ".local/share/icons/hicolor/32x32/apps/steam_icon_10.png");
+    let large = create(&home, ".local/share/icons/hicolor/64x64/apps/steam_icon_10.png");
+    let legacy = create(&home, &format!("{cache}/20_icon.jpg"));
+    create(&home, &format!("{cache}/20_header.jpg"));
+
+    let (mut games, errors) = home.list();
+    games.sort();
+    assert_eq!(errors, "");
+    assert_eq!(icons(&games[0]), [&large, &small, &current]);
+    assert_eq!(icons(&games[1]), [&legacy]);
+    assert!(icons(&games[2]).is_empty());
+}

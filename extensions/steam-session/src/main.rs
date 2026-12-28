@@ -15,7 +15,7 @@ use std::{
 
 use nix::sys::signal::{signal, SigHandler, Signal};
 use steam_session::{
-    launch::Launch, notice, pending::{Pending, State}, process::{Owner, Processes}, questions::Questions,
+    icons, launch::Launch, notice, pending::{Pending, State}, process::{Owner, Processes}, questions::Questions,
     refused_marker, runtime_dir,
     vdf::{parse_shortcuts, parse_text, Value},
     window::Display,
@@ -444,7 +444,8 @@ fn print_game_pids(app_id: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Print the installed games and shortcuts: app ID, game ID, name, warning
+/// Print the installed games and shortcuts: app ID, game ID, name, warning, icons. There can be
+/// any number of icons, and the first one that can be read should be used.
 fn list() -> Result<(), String> {
     let home = PathBuf::from(env::var_os("HOME").unwrap_or_default());
     let root = home.join(".steam/steam");
@@ -474,17 +475,20 @@ fn list() -> Result<(), String> {
             }
             let key = id.to_string();
             let launch_options = local.get(&apps).map(|a| a.text(&[&key, "launchoptions"]));
-            print_game(id, id, manifest.text(&["appstate", "name"]), launch_options.unwrap_or(""));
+            let icons = icons::of_game(&home, &root, &config, id);
+            let name = manifest.text(&["appstate", "name"]);
+            print_game(id, id, name, launch_options.unwrap_or(""), &icons);
         }
     }
 
-    print_shortcuts(&config.join("shortcuts.vdf"));
+    print_shortcuts(&config);
     Ok(())
 }
 
 /// Print the games that the user has added to Steam. The file only exists if there are any.
-fn print_shortcuts(path: &Path) {
-    let data = match fs::read(path) {
+fn print_shortcuts(config: &Path) {
+    let path = config.join("shortcuts.vdf");
+    let data = match fs::read(&path) {
         Ok(data) => data,
         Err(error) if error.kind() == ErrorKind::NotFound => return,
         Err(error) => {
@@ -507,18 +511,23 @@ fn print_shortcuts(path: &Path) {
         }
         if shortcut.number(&["ishidden"]) == 0 {
             let options = shortcut.text(&["launchoptions"]);
-            print_game(id, id << 32 | 0x0200_0000, name, options);
+            let icons = icons::of_shortcut(config, id, &shortcut);
+            print_game(id, id << 32 | 0x0200_0000, name, options, &icons);
         }
     }
 }
 
-fn print_game(app_id: u64, game_id: u64, name: &str, launch_options: &str) {
+fn print_game(app_id: u64, game_id: u64, name: &str, launch_options: &str, icons: &[PathBuf]) {
     let warning = if uses_gamescope_path(launch_options) {
         "The launch options contain a path to Gamescope, so a second one will start"
     } else {
         ""
     };
-    println!("{app_id}\t{game_id}\t{}\t{warning}", name.replace(['\t', '\n'], " "));
+    let name = name.replace(['\t', '\n'], " ");
+    let icons = icons.iter().filter_map(|icon| icon.to_str());
+    let icons = icons.filter(|icon| !icon.contains(['\t', '\n']));
+    let icons: String = icons.map(|icon| format!("\t{icon}")).collect();
+    println!("{app_id}\t{game_id}\t{name}\t{warning}{icons}");
 }
 
 /// The replacement is only found by name, not if the options contain a path

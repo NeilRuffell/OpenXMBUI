@@ -61,3 +61,13 @@ func test_removed_items_leave_the_library() -> void:
 	library.launch_item_removed.emit(item)
 	assert_false(library_manager.has_app(item.name))
 	library_manager.unregister_library(library)
+
+
+func test_icons_are_provided_in_order() -> void:
+	const ICON := BoxArtProvider.LAYOUT.ICON
+	var lines := PackedStringArray(["10\t10\tGame\t\t/a b/64.png\t/Größe.jpg", SHORTCUT % "Game"])
+	var items := library._create_items(lines)
+	assert_eq(library.get_artwork_paths(items[1], ICON), PackedStringArray(["/a b/64.png", "/Größe.jpg"]))
+	assert_eq(library.get_artwork_paths(items[1], BoxArtProvider.LAYOUT.BACKGROUND), PackedStringArray())
+	assert_true(library.get_artwork_paths(items[2], ICON).is_empty())
+	assert_true(library.get_artwork_paths(items[0], ICON).is_empty(), "should use the emblem for the client")
