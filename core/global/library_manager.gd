@@ -258,7 +258,7 @@ func register_library(library: Library) -> void:
 	library.launch_item_added.connect(on_launch_item_added)
 	var on_launch_item_removed := func(launch_item: LibraryLaunchItem):
 		remove_library_launch_item(library.library_id, launch_item.name)
-	library.launch_item_removed.connect(on_launch_item_added)
+	library.launch_item_removed.connect(on_launch_item_removed)
 	
 	# Load the library
 	load_library(library.library_id)

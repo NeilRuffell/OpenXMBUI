@@ -19,6 +19,8 @@ const CLIENT_APP_ID := 7770
 const CLIENT_NAME := "Steam"
 const CONFIGURATOR_ID := "input_settings"
 const METADATA_APP_ID := "steam_app_id"
+## The name in Steam, which can differ from the one in the library
+const METADATA_NAME := "steam_name"
 
 ## Seconds until the client has to accept commands
 const START_TIMEOUT := 20.0
@@ -29,6 +31,8 @@ var launch_manager := load("res://core/global/launch_manager.tres") as LaunchMan
 
 var _program := get_program()
 var _xwayland := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_GAME)
+# Items that were returned last
+var _items: Array[LibraryLaunchItem] = []
 # The window of the controller settings belongs to this app
 var _configurator_app_id := 0
 var _notices_path := OS.get_environment("XDG_RUNTIME_DIR").path_join("openxmbui/steam-notices")
@@ -76,6 +80,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(_notices_path.get_base_dir())
 	DirAccess.remove_absolute(_notices_path)
 	_start()
+	launch_manager.app_stopped.connect(_on_app_stopped)
 
 	var timer := Timer.new()
 	timer.timeout.connect(_update)
@@ -132,22 +137,64 @@ func _get_owner() -> String:
 
 
 func get_library_launch_items() -> Array[LibraryLaunchItem]:
+	var items := _create_items(_run(["list"]))
+	for item in _find_outdated(_items, items):
+		launch_item_removed.emit(item)
+	_items = items
+	return items
+
+
+# Games are identified by their name, but Steam allows several with the same one
+func _create_items(lines: PackedStringArray) -> Array[LibraryLaunchItem]:
 	var items: Array[LibraryLaunchItem] = [_create_item(CLIENT_NAME, CLIENT_APP_ID, ["show"])]
-	for line in _run(["list"]):
+	var names := {CLIENT_NAME: true}
+	for line in lines:
 		var fields := line.split("\t")
 		if fields.size() < 4:
 			continue
-		var item := _create_item(fields[2], fields[0].to_int(), ["run", fields[0], fields[1]])
+		var unique_name := fields[2]
+		var count := 1
+		while unique_name in names:
+			count += 1
+			unique_name = "%s (%d)" % [fields[2], count]
+		names[unique_name] = true
+		var item := _create_item(unique_name, fields[0].to_int(), ["run", fields[0], fields[1]])
+		item.metadata[METADATA_NAME] = fields[2]
 		if not fields[3].is_empty():
 			logger.warn(item.name, "-", fields[3])
 		items.append(item)
 	return items
 
 
+# Returns the old items that do not exist anymore, or that launch something else now
+func _find_outdated(old: Array[LibraryLaunchItem], new: Array[LibraryLaunchItem]) -> Array[LibraryLaunchItem]:
+	var args := {}
+	for item in new:
+		args[item.name] = item.args
+	return old.filter(func(item: LibraryLaunchItem) -> bool: return args.get(item.name) != item.args)
+
+
 ## Returns true if Steam has controller settings for the given game, which can be one that
 ## the user has added to Steam
 static func has_input_settings(item: LibraryLaunchItem) -> bool:
 	return not item.metadata.get(METADATA_APP_ID, CLIENT_APP_ID) in [0, CLIENT_APP_ID]
+
+
+## End all processes of the given game at once, but not the client
+static func kill_game(item: LibraryLaunchItem) -> void:
+	_run_for_game("kill", item)
+
+
+# Runs a command for a game in the background, but not for the client or its settings
+static func _run_for_game(command: String, item: LibraryLaunchItem) -> void:
+	if not has_input_settings(item) or get_program().is_empty():
+		return
+	OS.create_process(get_program(), [command, str(item.metadata[METADATA_APP_ID])])
+
+
+# Steam can still start a game after the user has quit it. This ends at once if it does not.
+func _on_app_stopped(app: RunningApp) -> void:
+	_run_for_game("cancel", app.launch_item)
 
 
 ## Create an item that opens the controller settings of the given game in Steam. It has the
@@ -159,7 +206,7 @@ func create_input_settings_item(game: LibraryLaunchItem) -> LibraryLaunchItem:
 	item.name = game.name
 	_configurator_app_id = item.get_app_id()
 	item.command = _program
-	item.args = ["configure", str(game.metadata[METADATA_APP_ID]), str(_configurator_app_id), game.name]
+	item.args = ["configure", str(game.metadata[METADATA_APP_ID]), str(_configurator_app_id), game.metadata[METADATA_NAME]]
 	return item
 
 

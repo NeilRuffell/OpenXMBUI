@@ -4,20 +4,22 @@
 use std::{
     collections::HashMap,
     env, fs,
-    os::unix::fs::MetadataExt,
+    os::{
+        fd::{AsRawFd, FromRawFd, OwnedFd, RawFd},
+        unix::fs::MetadataExt,
+    },
     path::{Path, PathBuf},
 };
 
-use nix::{
-    sys::signal::{kill, Signal},
-    unistd::{getuid, Pid},
-};
+use nix::{libc, sys::signal::Signal, unistd::getuid};
 
 #[derive(Debug)]
 pub struct Process {
     pub parent: i32,
     pub name: String,
     pub args: Vec<String>,
+    /// Together with the ID, this identifies a process, because IDs are used again
+    pub start_time: u64,
 }
 
 /// All processes of the user
@@ -120,6 +122,23 @@ impl Processes {
         games.find(|pid| self.0[pid].args.get(2).is_some_and(|arg| *arg == wanted))
     }
 
+    /// Identifies a process, also after its ID was used again
+    pub fn identity(&self, pid: i32) -> Option<(i32, u64)> {
+        self.0.get(&pid).map(|process| (pid, process.start_time))
+    }
+
+    /// Send a signal to the processes of a game, except to those in the given list, which is
+    /// extended. Steam's own process stays, because it reports the end of the game.
+    pub fn signal_game(&self, game: i32, signal: Signal, done: &mut Vec<(i32, u64)>) {
+        for pid in self.descendants(game) {
+            let Some(identity) = self.identity(pid).filter(|identity| !done.contains(identity)) else {
+                continue;
+            };
+            send(pid, identity.1, signal);
+            done.push(identity);
+        }
+    }
+
     /// Processes of the client without those of games
     pub fn steam_client(&self) -> Vec<i32> {
         let Owner::Session(steam) = self.steam_owner() else {
@@ -139,10 +158,19 @@ fn is_steam_game(process: &Process) -> bool {
         && !process.args.iter().any(|arg| arg.ends_with("/steam-session"))
 }
 
-pub fn send(pids: &[i32], signal: Signal) {
-    for pid in pids {
-        let _ = kill(Pid::from_raw(*pid), signal);
+/// Send a signal to a process, unless its ID belongs to another one by now
+fn send(pid: i32, start_time: u64, signal: Signal) {
+    let fd = unsafe { libc::syscall(libc::SYS_pidfd_open, pid, 0) };
+    if fd < 0 {
+        return;
     }
+    let fd = unsafe { OwnedFd::from_raw_fd(fd as RawFd) };
+    // The descriptor stays with the process that had the ID when it was opened
+    if read_process(pid).is_none_or(|process| process.start_time != start_time) {
+        return;
+    }
+    let info = std::ptr::null::<libc::siginfo_t>();
+    unsafe { libc::syscall(libc::SYS_pidfd_send_signal, fd.as_raw_fd(), signal as i32, info, 0) };
 }
 
 fn read_process(pid: i32) -> Option<Process> {
@@ -153,11 +181,75 @@ fn read_process(pid: i32) -> Option<Process> {
     if fields.next()? == "Z" {
         return None;
     }
+    let parent = fields.next()?.parse().ok()?;
+    // This is field 22, and the fields before the parent are already gone
+    let start_time = fields.nth(17)?.parse().ok()?;
     let args = fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
     let args = args.split(|byte| *byte == 0);
     Some(Process {
-        parent: fields.next()?.parse().ok()?,
+        parent,
+        start_time,
         name: start.split_once('(')?.1.to_string(),
         args: args.map(|arg| String::from_utf8_lossy(arg).into_owned()).collect(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SESSION: i32 = -1;
+    const DESKTOP: i32 = -2;
+    const SHORTCUT: u32 = 3_000_000_001;
+
+    /// Creates processes from their ID, parent, name and arguments. This test runs in the
+    /// session.
+    fn create(list: &[(i32, i32, &str, &str)]) -> Processes {
+        let this = std::process::id() as i32;
+        let base = [(SESSION, 0, "gamescope-wl", ""), (DESKTOP, 0, "plasmashell", ""), (this, SESSION, "test", "")];
+        let create = |(pid, parent, name, args): &(i32, i32, &str, &str)| {
+            let args = args.split(' ').map(str::to_string).collect();
+            (*pid, Process { parent: *parent, name: name.to_string(), args, start_time: 0 })
+        };
+        Processes(base.iter().chain(list).map(create).collect())
+    }
+
+    #[test]
+    fn finds_shortcuts_with_large_ids() {
+        let args = format!("/steam/reaper SteamLaunch AppId={SHORTCUT} -- /games/run");
+        let processes = create(&[(-10, SESSION, "reaper", &args), (-11, -10, "run", ""), (-12, -11, "game", "")]);
+        assert_eq!(processes.steam_game(SHORTCUT), Some(-10));
+        assert_eq!(processes.steam_game(SHORTCUT - 1), None);
+        let mut pids = processes.descendants(-10);
+        pids.sort();
+        assert_eq!(pids, [-12, -11]);
+    }
+
+    #[test]
+    fn ignores_the_reaper_of_the_launcher() {
+        let args = format!("reaper SteamLaunch AppId={SHORTCUT} -- env /bin/steam-session run");
+        let processes = create(&[(-10, SESSION, "reaper", &args)]);
+        assert_eq!(processes.steam_game(SHORTCUT), None);
+    }
+
+    #[test]
+    fn ignores_games_of_the_desktop() {
+        let args = format!("/steam/reaper SteamLaunch AppId={SHORTCUT} -- /games/run");
+        let processes = create(&[(-10, DESKTOP, "reaper", &args)]);
+        assert_eq!(processes.steam_game(SHORTCUT), None);
+        assert!(processes.has_steam_game());
+    }
+
+    #[test]
+    fn signals_only_the_process_that_was_seen() {
+        let mut child = std::process::Command::new("sleep").arg("60").spawn().unwrap();
+        let pid = child.id() as i32;
+        let start_time = read_process(pid).unwrap().start_time;
+        send(pid, start_time + 1, Signal::SIGKILL);
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        assert!(child.try_wait().unwrap().is_none());
+        send(pid, start_time, Signal::SIGKILL);
+        assert!(!child.wait().unwrap().success());
+        send(pid, start_time, Signal::SIGKILL);
+    }
 }

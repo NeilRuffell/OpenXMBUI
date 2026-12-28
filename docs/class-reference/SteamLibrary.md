@@ -27,6 +27,7 @@ Steam only runs once for each user. A client that was started on the desktop is 
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [start_client](./#start_client)() |
 | [LibraryLaunchItem[]](../LibraryLaunchItem) | [get_library_launch_items](./#get_library_launch_items)() |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [has_input_settings](./#has_input_settings)(item: [LibraryLaunchItem](../LibraryLaunchItem)) |
+| void | [kill_game](./#kill_game)(item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | [LibraryLaunchItem](../LibraryLaunchItem) | [create_input_settings_item](./#create_input_settings_item)(game: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_input_settings_item](./#is_input_settings_item)(item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | void | [stop](./#stop)() |
@@ -130,6 +131,13 @@ Start the client if it is not running, and wait until it accepts commands
 
 
 Returns true if Steam has controller settings for the given game, which can be one that the user has added to Steam
+### `kill_game()`
+
+
+void **kill_game**(item: [LibraryLaunchItem](../LibraryLaunchItem))
+
+
+End all processes of the given game at once, but not the client
 ### `create_input_settings_item()`
 
 

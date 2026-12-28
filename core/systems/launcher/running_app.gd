@@ -520,6 +520,9 @@ func switch_window(win_id: int, focus: bool = true) -> int:
 func kill(sig: Reaper.SIG = Reaper.SIG.TERM) -> void:
 	state = STATE.STOPPING
 	app_stopped.emit()
+	# Games of Steam are not children of the process that waits for them
+	if sig == Reaper.SIG.KILL and SteamLibrary.METADATA_APP_ID in launch_item.metadata:
+		SteamLibrary.kill_game(launch_item)
 	Reaper.reap(pid, sig)
 
 

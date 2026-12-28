@@ -30,23 +30,33 @@ pub struct Launch {
     question: Option<Instant>,
     question_count: usize,
     error: Option<String>,
+    /// The number that Steam has given to this launch
+    action: Option<String>,
+    is_replaced: bool,
+    completed: Option<Instant>,
 }
 
 impl Launch {
-    /// Has to be called before the launch, because older ones are ignored
-    pub fn follow(app_id: u32) -> Self {
-        let home = PathBuf::from(env::var_os("HOME").unwrap_or_default());
-        let path = home.join(".steam/steam/logs/console_log.txt");
+    /// Follow a launch from the given position in the log, see [`Launch::position`]
+    pub fn follow(app_id: u32, position: u64) -> Self {
         Self {
-            position: fs::metadata(&path).map_or(0, |data| data.len()),
-            path,
-            prefix: format!("GameAction [AppID {app_id},"),
+            path: log_path(),
+            position,
+            prefix: format!("GameAction [AppID {app_id}, ActionID "),
             started: Instant::now(),
             has_begun: false,
             question: None,
             question_count: 0,
             error: None,
+            action: None,
+            is_replaced: false,
+            completed: None,
         }
+    }
+
+    /// Returns the current end of the log. A launch that begins later is found from there.
+    pub fn position() -> u64 {
+        fs::metadata(log_path()).map_or(0, |data| data.len())
     }
 
     pub fn update(&mut self) {
@@ -71,6 +81,16 @@ impl Launch {
             return Some(self.started.elapsed());
         }
         self.question.and_then(|time| Instant::now().checked_duration_since(time))
+    }
+
+    /// Returns for how long the launch has been complete. The game exists before that.
+    pub fn completed_time(&self) -> Option<Duration> {
+        self.completed.map(|time| time.elapsed())
+    }
+
+    /// Returns true if the game was launched once more by something else
+    pub fn is_replaced(&self) -> bool {
+        self.is_replaced
     }
 
     fn is_stuck(&self) -> bool {
@@ -102,8 +122,13 @@ impl Launch {
         let Some((_, action)) = line.split_once(&self.prefix) else {
             return;
         };
+        let id = action.split(']').next().unwrap_or_default();
+        self.is_replaced |= self.action.as_deref().is_some_and(|current| current != id);
+        self.action = Some(id.to_string());
         self.has_begun = true;
         self.question = None;
+        let is_completed = action.contains(" changed task to Completed ");
+        self.completed = is_completed.then(Instant::now);
         if let Some((_, question)) = action.split_once(" waiting for user response to ") {
             let is_progress = PROGRESS.iter().any(|step| question.starts_with(step));
             let is_slow = question.starts_with(SLOW_STEP);
@@ -116,5 +141,64 @@ impl Launch {
             self.question = Some(Instant::now());
             self.error = Some(error.split(' ').next().unwrap_or_default().to_string());
         }
+    }
+}
+
+fn log_path() -> PathBuf {
+    let home = PathBuf::from(env::var_os("HOME").unwrap_or_default());
+    home.join(".steam/steam/logs/console_log.txt")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SHORTCUT: u32 = 3_000_000_001;
+
+    fn follow(lines: &[&str]) -> Launch {
+        let mut launch = Launch::follow(SHORTCUT, 0);
+        for line in lines {
+            launch.handle_line(&format!("[2026-01-01 00:00:00] GameAction [AppID {line}"));
+        }
+        launch
+    }
+
+    #[test]
+    fn follows_shortcuts_without_a_question() {
+        let launch = follow(&[
+            "3000000001, ActionID 1] : LaunchApp changed task to ShowInterstitials with \"\"",
+            "3000000001, ActionID 1] : LaunchApp waiting for user response to CreatingProcess \"\"",
+        ]);
+        assert!(launch.has_begun);
+        assert!(!launch.has_question());
+        assert!(launch.completed_time().is_none());
+        assert_eq!(launch.error(), None);
+    }
+
+    #[test]
+    fn reports_errors_of_shortcuts() {
+        let launch = follow(&["3000000001, ActionID 1] : LaunchApp failed with AppError_53 with \"\""]);
+        assert!(launch.has_question());
+        assert_eq!(launch.error(), Some("AppError_53"));
+    }
+
+    #[test]
+    fn ignores_other_games() {
+        let launch = follow(&["300000000, ActionID 1] : LaunchApp failed with AppError_53 with \"\""]);
+        assert!(!launch.has_begun);
+        assert_eq!(launch.error(), None);
+    }
+
+    #[test]
+    fn notices_the_end_and_another_launch() {
+        let mut lines = vec!["3000000001, ActionID 1] : LaunchApp changed task to Completed with \"\""];
+        let launch = follow(&lines);
+        assert!(launch.completed_time().is_some());
+        assert!(!launch.is_replaced());
+
+        lines.push("3000000001, ActionID 2] : LaunchApp changed task to ProcessingShaderCache with \"\"");
+        let launch = follow(&lines);
+        assert!(launch.completed_time().is_none());
+        assert!(launch.is_replaced());
     }
 }

@@ -8,6 +8,7 @@ use std::{
 
 pub mod launch;
 pub mod options;
+pub mod pending;
 pub mod process;
 pub mod questions;
 pub mod vdf;
