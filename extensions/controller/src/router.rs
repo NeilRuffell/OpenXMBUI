@@ -201,6 +201,11 @@ impl Router {
         let buttons = controller.routed.into_iter();
         self.outputs.extend(buttons.map(|button| cancel(id, button)));
         self.outputs.push(Output::Changed);
+        // The release of the guide button never arrives, and apps would wait for it
+        if controller.guide_pressed_at.is_some() || controller.is_guide_reported {
+            self.is_deciding = false;
+            self.update();
+        }
     }
 
     /// Give input to the user interface, or to the running app
