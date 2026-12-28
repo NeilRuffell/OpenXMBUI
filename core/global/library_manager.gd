@@ -206,6 +206,9 @@ func load_library(library_id: String) -> void:
 		logger.warn("Unable to load library. Library is not registered: " + library_id)
 		return
 	var items: Array = await library.get_library_launch_items()
+	# The library may have been removed in the meantime
+	if get_library_by_id(library_id) != library:
+		return
 	var ids := {}
 	for i in items:
 		var item: LibraryLaunchItem = i
