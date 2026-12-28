@@ -42,6 +42,8 @@ nav:
   - ./DRMCardInfoIntel.md
   - ./DRMCardPort.md
   - ./Dialog.md
+  - ./DiscImage.md
+  - ./DiscImage.Entry.md
   - ./DiskManager.md
   - ./DisplayManager.md
   - ./DisplayManager.BacklightProvider.md
@@ -160,6 +162,7 @@ nav:
   - ./OverlayInputManager.md
   - ./OverlayProvider.md
   - ./PackageVerifier.md
+  - ./ParamSfo.md
   - ./PartitionCard.md
   - ./PartitionDevice.md
   - ./PerformanceManager.md
@@ -189,6 +192,9 @@ nav:
   - ./Reaper.md
   - ./ResourceProcessor.md
   - ./ResourceRegistry.md
+  - ./Rpcs3Installation.md
+  - ./Rpcs3Library.md
+  - ./Rpcs3Scanner.md
   - ./RunningApp.md
   - ./Sandbox.md
   - ./SandboxBubblewrap.md

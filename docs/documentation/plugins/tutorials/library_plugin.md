@@ -154,6 +154,14 @@ The library is registered when its node is ready, and it is unregistered togethe
 games when the node leaves the scene tree. Set `library_id` before that, and call `super()` if
 you override `_init`.
 
+`core/systems/rpcs3` is a complete library for an emulator. It only uses what is described here,
+and nothing in the user interface knows about it:
+
+- `Rpcs3Installation` finds the program, its folders and its settings.
+- `Rpcs3Scanner` creates a launch item for each game. It runs in another thread, because
+  `get_library_launch_items` can use `await`. `ParamSfo` and `DiscImage` read its file formats.
+- `Rpcs3Library` returns these items, removes games that are gone, and sets the emblem.
+
 To provide artwork for games of other libraries, write a [Box Art plugin](boxart_plugin.md).
 
 ## Settings of games
