@@ -231,3 +231,29 @@ func test_unreadable_images_are_skipped() -> void:
 	while results.is_empty():
 		await wait_frames(1)
 	assert_eq((results[0] as Texture2D).get_image().get_pixel(4, 4), Color.RED)
+
+
+func _wait_for_results(results: Array, count: int) -> void:
+	for i in 300:
+		if results.size() == count:
+			return
+		await wait_frames(1)
+	fail_test("The request did not finish")
+
+
+func test_small_artwork_is_skipped_unless_the_user_has_chosen_it() -> void:
+	Image.create_empty(32, 8, false, Image.FORMAT_RGBA8).save_png(FOLDER.path_join("large.png"))
+	var item := _get_item("red")
+	var results := []
+	emulator.alternatives = [FOLDER.path_join("blue.png"), FOLDER.path_join("large.png")]
+	boxart_manager.request_artwork(item, BACKGROUND, results.append, 0, 32)
+	await _wait_for_results(results, 1)
+	assert_eq((results[0] as Texture2D).get_width(), 32)
+	emulator.alternatives = []
+	boxart_manager.request_artwork(item, BACKGROUND, results.append, 0, 32)
+	await _wait_for_results(results, 2)
+	assert_null(results[1] as Texture2D)
+	boxart_manager.set_artwork_override(item, BACKGROUND, FOLDER.path_join("blue.png"))
+	boxart_manager.request_artwork(item, BACKGROUND, results.append, 0, 32)
+	await _wait_for_results(results, 3)
+	assert_eq(_get_color(results[2] as Texture2D), Color.BLUE)

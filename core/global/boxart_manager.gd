@@ -56,7 +56,8 @@ func _init() -> void:
 
 ## Find artwork for the given game without blocking. The callback receives a texture, or
 ## null if there is none. It is called at once if the artwork was used recently. If a size
-## is given, the longest side of the texture does not exceed it.[br][br]
+## is given, the longest side of the texture does not exceed it. Textures that are narrower than
+## the given width are skipped, unless the user has chosen the image.[br][br]
 ##
 ## The first artwork that can be loaded is used:[br]
 ## 1. The image that the user has chosen, see [method set_artwork_override][br]
@@ -64,9 +65,9 @@ func _init() -> void:
 ## 3. Artwork of the [Library] that the game belongs to[br]
 ## 4. Other [BoxArtProvider] nodes[br]
 ## 5. Only for icons: the emblem of the [Library]
-func request_artwork(item: LibraryItem, kind: BoxArtProvider.LAYOUT, callback: Callable, max_size := 0) -> ArtworkRequest:
+func request_artwork(item: LibraryItem, kind: BoxArtProvider.LAYOUT, callback: Callable, max_size := 0, min_width := 0) -> ArtworkRequest:
 	var request := ArtworkRequest.new(callback)
-	_find_artwork(request, item, kind, max_size)
+	_find_artwork(request, item, kind, max_size, min_width)
 	return request
 
 
@@ -103,8 +104,8 @@ func clear_artwork_cache() -> void:
 	_cache.clear()
 
 
-func _find_artwork(request: ArtworkRequest, item: LibraryItem, kind: BoxArtProvider.LAYOUT, max_size: int) -> void:
-	for load_artwork in _get_sources(item, kind, max_size):
+func _find_artwork(request: ArtworkRequest, item: LibraryItem, kind: BoxArtProvider.LAYOUT, max_size: int, min_width: int) -> void:
+	for load_artwork in _get_sources(item, kind, max_size, min_width):
 		var texture := await load_artwork.call() as Texture2D
 		if request.is_done():
 			return
@@ -114,7 +115,7 @@ func _find_artwork(request: ArtworkRequest, item: LibraryItem, kind: BoxArtProvi
 	request._finish(null)
 
 
-func _get_sources(item: LibraryItem, kind: BoxArtProvider.LAYOUT, max_size: int) -> Array[Callable]:
+func _get_sources(item: LibraryItem, kind: BoxArtProvider.LAYOUT, max_size: int, min_width: int) -> Array[Callable]:
 	var sources: Array[Callable] = []
 	if not item:
 		return sources
@@ -125,41 +126,47 @@ func _get_sources(item: LibraryItem, kind: BoxArtProvider.LAYOUT, max_size: int)
 		var provider := _providers[id] as BoxArtProvider
 		if not kind in provider.get_supported_layouts():
 			continue
-		var source := _load_from_provider.bind(id, item, kind, max_size)
+		var source := _load_from_provider.bind(id, item, kind, max_size, min_width)
 		if id == selected_id:
 			sources.append(source)
 		else:
 			other_sources.append(source)
 	for launch_item in item.launch_items:
-		sources.append(_load_from_library.bind(launch_item, kind, max_size))
+		sources.append(_load_from_library.bind(launch_item, kind, max_size, min_width))
 	sources.append_array(other_sources)
 	if kind == BoxArtProvider.LAYOUT.ICON:
 		sources.append(get_emblem.bind(item))
 	return sources
 
 
-func _load_from_provider(id: String, item: LibraryItem, kind: BoxArtProvider.LAYOUT, max_size: int) -> Texture2D:
+func _load_from_provider(id: String, item: LibraryItem, kind: BoxArtProvider.LAYOUT, max_size: int, min_width: int) -> Texture2D:
 	var provider := _providers.get(id) as BoxArtProvider
 	if not provider:
 		return null
 	var path := provider.get_artwork_path(item, kind)
+	var texture: Texture2D
 	if path.is_empty():
 		var key := "%s%s\n%d" % [_get_cache_prefix(id), item._id, kind]
-		return await _cache.get_texture(key, 0, provider.get_boxart.bind(item, kind))
-	var texture := await _cache.load_file(path, max_size)
-	return texture if _providers.get(id) == provider else null
+		texture = await _cache.get_texture(key, 0, provider.get_boxart.bind(item, kind))
+	else:
+		texture = await _cache.load_file(path, max_size)
+	return texture if _providers.get(id) == provider and _is_wide_enough(texture, min_width) else null
 
 
-func _load_from_library(launch_item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT, max_size: int) -> Texture2D:
+func _load_from_library(launch_item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT, max_size: int, min_width: int) -> Texture2D:
 	var library := _library_manager.get_library_by_id(launch_item._provider_id)
 	var paths := library.get_artwork_paths(launch_item, kind) if library else PackedStringArray()
 	for path in paths:
 		var texture := await _cache.load_file(path, max_size)
 		if not _library_manager.has_library(launch_item._provider_id):
 			return null
-		if texture:
+		if _is_wide_enough(texture, min_width):
 			return texture
 	return null
+
+
+func _is_wide_enough(texture: Texture2D, min_width: int) -> bool:
+	return texture and texture.get_width() >= min_width
 
 
 func _get_cache_prefix(provider_id: String) -> String:

@@ -89,7 +89,7 @@ Log level of the logger.
 [int[]](https://docs.godotengine.org/en/stable/classes/class_int.html) **get_supported_layouts**()
 
 
-Returns the kinds of artwork that this provider is asked for. This method has to be overridden to provide icons or backgrounds.
+Returns the kinds of artwork that this provider is asked for. This method has to be overridden to provide other kinds, like icons or backgrounds.
 ### `get_artwork_path()`
 
 

@@ -25,6 +25,7 @@ enum LAYOUT {
 	LOGO, ## Game art logo
 	ICON, ## Icon of the game
 	BACKGROUND, ## Game art that fills the screen
+	FOREGROUND, ## Game art with a transparent background that can replace the title
 }
 
 var BoxArtManager := load("res://core/global/boxart_manager.tres") as BoxArtManager
@@ -52,7 +53,7 @@ func _ready() -> void:
 
 
 ## Returns the kinds of artwork that this provider is asked for. This method has to be
-## overridden to provide icons or backgrounds.
+## overridden to provide other kinds, like icons or backgrounds.
 func get_supported_layouts() -> Array[LAYOUT]:
 	return [LAYOUT.GRID_PORTRAIT, LAYOUT.GRID_LANDSCAPE, LAYOUT.BANNER, LAYOUT.LOGO]
 

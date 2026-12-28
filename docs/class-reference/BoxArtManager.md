@@ -27,7 +27,7 @@ Views that have to stay responsive use [method request_artwork](https://docs.god
 
 | Returns | Signature |
 | ------- | --------- |
-| [ArtworkRequest](../ArtworkRequest) | [request_artwork](./#request_artwork)(item: [LibraryItem](../LibraryItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), callback: [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html), max_size: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = 0) |
+| [ArtworkRequest](../ArtworkRequest) | [request_artwork](./#request_artwork)(item: [LibraryItem](../LibraryItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), callback: [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html), max_size: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = 0, min_width: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = 0) |
 | void | [set_artwork_override](./#set_artwork_override)(item: [LibraryItem](../LibraryItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), path: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_artwork_override](./#get_artwork_override)(item: [LibraryItem](../LibraryItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [Texture2D](https://docs.godotengine.org/en/stable/classes/class_texture2d.html) | [get_emblem](./#get_emblem)(item: [LibraryItem](../LibraryItem)) |
@@ -65,10 +65,10 @@ Views that have to stay responsive use [method request_artwork](https://docs.god
 ### `request_artwork()`
 
 
-[ArtworkRequest](../ArtworkRequest) **request_artwork**(item: [LibraryItem](../LibraryItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), callback: [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html), max_size: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = 0)
+[ArtworkRequest](../ArtworkRequest) **request_artwork**(item: [LibraryItem](../LibraryItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), callback: [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html), max_size: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = 0, min_width: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = 0)
 
 
-Find artwork for the given game without blocking. The callback receives a texture, or null if there is none. It is called at once if the artwork was used recently. If a size is given, the longest side of the texture does not exceed it.
+Find artwork for the given game without blocking. The callback receives a texture, or null if there is none. It is called at once if the artwork was used recently. If a size is given, the longest side of the texture does not exceed it. Textures that are narrower than the given width are skipped, unless the user has chosen the image.
 The first artwork that can be loaded is used:
 1. The image that the user has chosen, see [method set_artwork_override](https://docs.godotengine.org/en/stable/classes/class_method set_artwork_override.html)
 2. The [BoxArtProvider](../BoxArtProvider) that the user has selected for this game

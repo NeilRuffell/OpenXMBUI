@@ -14,6 +14,7 @@ var layout_map: Dictionary = {
 	LAYOUT.LOGO: "-logo",
 	LAYOUT.ICON: "-icon",
 	LAYOUT.BACKGROUND: "-background",
+	LAYOUT.FOREGROUND: "-foreground",
 }
 
 

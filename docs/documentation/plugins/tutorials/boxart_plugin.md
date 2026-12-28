@@ -63,8 +63,9 @@ such as:
 - `LOGO`
 - `ICON`
 - `BACKGROUND`
+- `FOREGROUND`
 
-Your provider is only asked for `ICON` and `BACKGROUND` if you override
+Your provider is only asked for `ICON`, `BACKGROUND` and `FOREGROUND` if you override
 `get_supported_layouts`.
 
 Each artwork layout will be used in different parts of the UI that
