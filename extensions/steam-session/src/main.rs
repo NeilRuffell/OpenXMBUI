@@ -102,7 +102,18 @@ fn start() -> Result<(), String> {
     // With this from Gamescope, Steam expects to run on the display before the one of the games.
     // It already runs on the display of the games here, so they would get one that does not exist.
     command.env_remove("STEAM_MULTIPLE_XWAYLANDS");
+    set_overlay(&mut command);
     Err(format!("Unable to start Steam: {}", command.exec()))
+}
+
+/// Steam does not load its overlay into games, unless the user wants it. Any value of the
+/// variable turns the overlay off.
+fn set_overlay(command: &mut Command) {
+    if env::var_os("OPENXMBUI_STEAM_OVERLAY").is_some_and(|value| value == "1") {
+        command.env_remove("SUPPRESS_STEAM_OVERLAY");
+        return;
+    }
+    command.env("SUPPRESS_STEAM_OVERLAY", "1");
 }
 
 /// Create a directory that only contains the replacement for Gamescope
