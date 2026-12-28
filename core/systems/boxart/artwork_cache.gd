@@ -171,6 +171,10 @@ static func read_image(path: String, max_size := 0) -> Image:
 	# Icons are often drawn much smaller. Hidden pixels would darken the edges then.
 	if image.get_format() == Image.FORMAT_RGBA8:
 		image.fix_alpha_edges()
+	# Graphics cards do not support three channels. The main thread would be blocked for longer
+	# than a frame if it had to convert a large image.
+	if image.get_format() == Image.FORMAT_RGB8:
+		image.convert(Image.FORMAT_RGBA8)
 	image.generate_mipmaps()
 	return image
 
