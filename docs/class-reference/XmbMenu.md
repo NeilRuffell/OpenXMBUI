@@ -10,7 +10,7 @@ Provides the entries of the XMB and connects them to the services of the session
 | [AudioManager](../AudioManager) | [audio_manager](./#audio_manager) | <unknown> |
 | [DisplayManager](../DisplayManager) | [display_manager](./#display_manager) | <unknown> |
 | [HardwareManager](../HardwareManager) | [hardware_manager](./#hardware_manager) | <unknown> |
-| [InputPlumberInstance](../InputPlumberInstance) | [input_plumber](./#input_plumber) | <unknown> |
+| [ControllerInstance](../ControllerInstance) | [controllers](./#controllers) | <unknown> |
 | [LaunchManager](../LaunchManager) | [launch_manager](./#launch_manager) | <unknown> |
 | [LibraryManager](../LibraryManager) | [library_manager](./#library_manager) | <unknown> |
 | [Platform](../Platform) | [platform](./#platform) | <unknown> |
@@ -59,10 +59,10 @@ Provides the entries of the XMB and connects them to the services of the session
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
-### `input_plumber`
+### `controllers`
 
 
-[InputPlumberInstance](../InputPlumberInstance) input_plumber
+[ControllerInstance](../ControllerInstance) controllers
 
 
 !!! note

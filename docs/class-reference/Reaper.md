@@ -9,6 +9,7 @@
 | ------- | --------- |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [create_process](./#create_process)(cmd: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), args: [PackedStringArray](https://docs.godotengine.org/en/stable/classes/class_packedstringarray.html), app_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = -1) |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_reaper_command](./#get_reaper_command)() |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_program](./#get_program)(program: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | void | [reap](./#reap)(pid: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), sig: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = 15) |
 | [Array](https://docs.godotengine.org/en/stable/classes/class_array.html) | [get_children_with_pgid](./#get_children_with_pgid)(pid: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), pgid: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [get_parent_pid](./#get_parent_pid)(pid: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
@@ -41,6 +42,13 @@ Spawn a process with PR_SET_CHILD_SUBREAPER set so child processes will reparent
 
 
 Discovers the 'reaper' binary to execute commands with PR_SET_CHILD_SUBREAPER.
+### `get_program()`
+
+
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) **get_program**(program: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
+
+
+Returns the absolute path of a program that was built together with 'reaper', or an empty string if it does not exist
 ### `reap()`
 
 

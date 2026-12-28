@@ -12,10 +12,9 @@ To include this functionality, add this as a node to the root node in the scene 
 | Type | Name | Default |
 | ---- | ---- | ------- |
 | [AudioManager](../AudioManager) | [audio_manager](./#audio_manager) | <unknown> |
+| [ControllerInstance](../ControllerInstance) | [controllers](./#controllers) | <unknown> |
 | [InputPlumberInstance](../InputPlumberInstance) | [input_plumber](./#input_plumber) | <unknown> |
 | [LaunchManager](../LaunchManager) | [launch_manager](./#launch_manager) | <unknown> |
-| [StateMachine](../StateMachine) | [state_machine](./#state_machine) | <unknown> |
-| [State](../State) | [in_game_state](./#in_game_state) | <Object> |
 | [Dictionary](https://docs.godotengine.org/en/stable/classes/class_dictionary.html) | [actions_pressed](./#actions_pressed) | {} |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [current_touches](./#current_touches) | 0 |
 | [CustomLogger](../CustomLogger) | [logger](./#logger) | <unknown> |
@@ -42,13 +41,20 @@ To include this functionality, add this as a node to the root node in the scene 
 
 
 The audio manager to use to adjust the audio when audio input events happen.
+### `controllers`
+
+
+[ControllerInstance](../ControllerInstance) controllers
+
+
+Reads the controllers of this computer
 ### `input_plumber`
 
 
 [InputPlumberInstance](../InputPlumberInstance) input_plumber
 
 
-InputPlumber receives and sends DBus input events.
+Only used by the overlay mode, which connects to this service.
 ### `launch_manager`
 
 
@@ -56,22 +62,6 @@ InputPlumber receives and sends DBus input events.
 
 
 LaunchManager provides context on the currently running app so we can switch profiles
-### `state_machine`
-
-
-[StateMachine](../StateMachine) state_machine
-
-
-The Global State Machine
-### `in_game_state`
-
-
-[State](../State) in_game_state
-
-
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
 ### `actions_pressed`
 
 
@@ -122,7 +112,7 @@ Returns true if the given event is an InputPlumber event
 [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) **is_action_pressed**(action: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
 
 
-Returns true if the given action is currently pressed. If InputPlumber is not running, then Godot's Input system will be used to check if the action is pressed. Otherwise, the input manager will track the state of the action.
+Returns true if the given action is currently pressed. If InputPlumber is not used, then Godot's Input system will be used to check if the action is pressed. Otherwise, the input manager will track the state of the action.
 ### `action_release()`
 
 

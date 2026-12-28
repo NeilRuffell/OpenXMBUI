@@ -5,7 +5,7 @@
 Hosts everything that does not depend on the user interface
 ## Description
 
-The [SessionHost](../SessionHost) owns the nodes that drive Gamescope, InputPlumber, the library, plugins and system services, and decides whether the launcher or the running app has input. The user interface is a separate scene, called a shell, that is mounted with [method mount_shell](https://docs.godotengine.org/en/stable/classes/class_method mount_shell.html).
+The [SessionHost](../SessionHost) owns the nodes that drive Gamescope, controllers, the library, plugins and system services, and decides whether the launcher or the running app has input. The user interface is a separate scene, called a shell, that is mounted with [method mount_shell](https://docs.godotengine.org/en/stable/classes/class_method mount_shell.html).
 A shell is a [Control](https://docs.godotengine.org/en/stable/classes/class_control.html) in the "main" node group. It uses the manager resources directly, follows the states of the global state machine, and opens its menus in response to the request signals of the [InputManager](../InputManager):
 - It pushes the "menu" state when it is ready to be used.
 - It pushes the "popup" state to open an overlay over a running app, and removes the state to close it.
@@ -18,7 +18,7 @@ A shell is a [Control](https://docs.godotengine.org/en/stable/classes/class_cont
 | [GamescopeInstance](../GamescopeInstance) | [gamescope](./#gamescope) | <unknown> |
 | [LibraryManager](../LibraryManager) | [library_manager](./#library_manager) | <unknown> |
 | [SettingsManager](../SettingsManager) | [settings_manager](./#settings_manager) | <unknown> |
-| [InputPlumberInstance](../InputPlumberInstance) | [input_plumber](./#input_plumber) | <unknown> |
+| [ControllerInstance](../ControllerInstance) | [controllers](./#controllers) | <unknown> |
 | [LaunchManager](../LaunchManager) | [launch_manager](./#launch_manager) | <unknown> |
 | [StateMachine](../StateMachine) | [state_machine](./#state_machine) | <Object> |
 | [StateMachine](../StateMachine) | [popup_state_machine](./#popup_state_machine) | <Object> |
@@ -79,10 +79,10 @@ A shell is a [Control](https://docs.godotengine.org/en/stable/classes/class_cont
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
-### `input_plumber`
+### `controllers`
 
 
-[InputPlumberInstance](../InputPlumberInstance) input_plumber
+[ControllerInstance](../ControllerInstance) controllers
 
 
 !!! note

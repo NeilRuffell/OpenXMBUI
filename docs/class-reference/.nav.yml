@@ -1,7 +1,6 @@
 nav:
   - ./APUDatabase.md
   - ./APUEntry.md
-  - ./ActionStartInputPlumber.md
   - ./ActionStartPowerStation.md
   - ./ActionTurboTakeover.md
   - ./AppLifecycleHook.md
@@ -16,6 +15,8 @@ nav:
   - ./BluezInstance.md
   - ./BoxArtManager.md
   - ./BoxArtProvider.md
+  - ./ControllerInstance.md
+  - ./ControllerMode.md
   - ./CPU.md
   - ./CPUCore.md
   - ./Cache.md
@@ -206,6 +207,7 @@ nav:
   - ./StateWatcher.md
   - ./StatesWatcher.md
   - ./StatusPanel.md
+  - ./SteamLibrary.md
   - ./SteamRemovableMediaManager.md
   - ./Store.md
   - ./StoreItem.md

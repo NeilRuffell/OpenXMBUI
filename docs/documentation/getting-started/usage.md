@@ -52,6 +52,8 @@ Limitations:
 
 - This needs Gamescope with a separate XWayland server for games
   (`--xwayland-count 2`). Otherwise the menu shows `Unavailable`.
+- On a desktop, start Gamescope with `--force-composition`. Without it, a window outside of the
+  screen can end the whole session.
 - Games that use Wayland directly are not affected. They always see the output of
   Gamescope.
 - All running games share one resolution. A game that is launched while another one

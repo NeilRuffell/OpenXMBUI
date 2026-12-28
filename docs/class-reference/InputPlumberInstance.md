@@ -16,6 +16,7 @@
 
 | Returns | Signature |
 | ------- | --------- |
+| void | [connect_service](./#connect_service)() |
 | [CompositeDevice](../CompositeDevice) | [get_composite_device](./#get_composite_device)(dbus_path: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | [CompositeDevice[]](../CompositeDevice) | [get_composite_devices](./#get_composite_devices)() |
 | [DBusDevice](../DBusDevice) | [get_dbus_device](./#get_dbus_device)(dbus_path: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
@@ -71,6 +72,15 @@
 ------------------
 
 ## Method Descriptions
+
+### `connect_service()`
+
+
+void **connect_service**()
+
+
+!!! note
+    There is currently no description for this method. Please help us by contributing one!
 
 ### `get_composite_device()`
 

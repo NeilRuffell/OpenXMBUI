@@ -38,6 +38,8 @@ The LaunchManager class is responsible starting and managing the lifecycle of ga
 | [State](../State) | [in_game_menu_state](./#in_game_menu_state) | <Object> |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [PID](./#PID) | <unknown> |
 | [GameResolution](../GameResolution) | [game_resolution](./#game_resolution) | <unknown> |
+| [ControllerMode](../ControllerMode) | [controller_mode](./#controller_mode) | <unknown> |
+| [ControllerInstance](../ControllerInstance) | [controllers](./#controllers) | <unknown> |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [should_manage_overlay](./#should_manage_overlay) | true |
 | [CustomLogger](../CustomLogger) | [logger](./#logger) | <unknown> |
 
@@ -131,6 +133,20 @@ The LaunchManager class is responsible starting and managing the lifecycle of ga
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
+### `controller_mode`
+
+
+[ControllerMode](../ControllerMode) controller_mode
+
+
+Chooses how games get access to controllers
+### `controllers`
+
+
+[ControllerInstance](../ControllerInstance) controllers
+
+
+Apps are launched in its sandbox
 ### `should_manage_overlay`
 
 
@@ -171,14 +187,14 @@ The LaunchManager class is responsible starting and managing the lifecycle of ga
 [RunningApp](../RunningApp) **launch**(app: [LibraryLaunchItem](../LibraryLaunchItem))
 
 
-Launches the given application and switches to the in-game state. Returns a [RunningApp](../RunningApp) instance of the application.
+Launches the given application and switches to the in-game state. Returns a [RunningApp](../RunningApp) instance of the application, or null if it can not be launched.
 ### `launch_in_background()`
 
 
 [RunningApp](../RunningApp) **launch_in_background**(app: [LibraryLaunchItem](../LibraryLaunchItem))
 
 
-Launches the given app in the background. Returns the [RunningApp](../RunningApp) instance.
+Launches the given app in the background. Returns the [RunningApp](../RunningApp) instance, or null if it can not be launched.
 ### `stop()`
 
 

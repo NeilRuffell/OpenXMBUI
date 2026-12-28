@@ -30,6 +30,9 @@
 
 | Returns | Signature |
 | ------- | --------- |
+| void | [block_input](./#block_input)() |
+| void | [force_composition](./#force_composition)() |
+| void | [forget_input](./#forget_input)() |
 | [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html) | [get_all_windows](./#get_all_windows)(window_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [get_app_id](./#get_app_id)(window_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [get_input_counter](./#get_input_counter)() |
@@ -50,11 +53,14 @@
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [has_overlay](./#has_overlay)(window_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_focusable_app](./#is_focusable_app)(window_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_mode_control_pending](./#is_mode_control_pending)() |
+| void | [release_input](./#release_input)() |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [remove_app_id](./#remove_app_id)(window_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | void | [remove_baselayer_app](./#remove_baselayer_app)() |
 | void | [remove_baselayer_window](./#remove_baselayer_window)() |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [remove_mode_control](./#remove_mode_control)() |
+| void | [replace_app_id](./#replace_app_id)(from: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), to: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | void | [request_screenshot](./#request_screenshot)() |
+| void | [restore_input](./#restore_input)() |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [set_app_id](./#set_app_id)(window_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), app_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [set_external_overlay](./#set_external_overlay)(window_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), value: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [set_input_focus](./#set_input_focus)(window_id: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), value: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
@@ -239,6 +245,33 @@
 
 ## Method Descriptions
 
+### `block_input()`
+
+
+void **block_input**()
+
+
+!!! note
+    There is currently no description for this method. Please help us by contributing one!
+
+### `force_composition()`
+
+
+void **force_composition**()
+
+
+!!! note
+    There is currently no description for this method. Please help us by contributing one!
+
+### `forget_input()`
+
+
+void **forget_input**()
+
+
+!!! note
+    There is currently no description for this method. Please help us by contributing one!
+
 ### `get_all_windows()`
 
 
@@ -419,6 +452,15 @@
 !!! note
     There is currently no description for this method. Please help us by contributing one!
 
+### `release_input()`
+
+
+void **release_input**()
+
+
+!!! note
+    There is currently no description for this method. Please help us by contributing one!
+
 ### `remove_app_id()`
 
 
@@ -455,10 +497,28 @@ void **remove_baselayer_window**()
 !!! note
     There is currently no description for this method. Please help us by contributing one!
 
+### `replace_app_id()`
+
+
+void **replace_app_id**(from: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), to: [int](https://docs.godotengine.org/en/stable/classes/class_int.html))
+
+
+!!! note
+    There is currently no description for this method. Please help us by contributing one!
+
 ### `request_screenshot()`
 
 
 void **request_screenshot**()
+
+
+!!! note
+    There is currently no description for this method. Please help us by contributing one!
+
+### `restore_input()`
+
+
+void **restore_input**()
 
 
 !!! note

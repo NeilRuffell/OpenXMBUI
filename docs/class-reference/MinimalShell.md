@@ -11,7 +11,7 @@ Shows the least that is needed to use a [SessionHost](../SessionHost): the state
 | Type | Name | Default |
 | ---- | ---- | ------- |
 | [GamescopeInstance](../GamescopeInstance) | [gamescope](./#gamescope) | <unknown> |
-| [InputPlumberInstance](../InputPlumberInstance) | [input_plumber](./#input_plumber) | <unknown> |
+| [ControllerInstance](../ControllerInstance) | [controllers](./#controllers) | <unknown> |
 | [LaunchManager](../LaunchManager) | [launch_manager](./#launch_manager) | <unknown> |
 | [LibraryManager](../LibraryManager) | [library_manager](./#library_manager) | <unknown> |
 | [StateMachine](../StateMachine) | [state_machine](./#state_machine) | <unknown> |
@@ -43,10 +43,10 @@ Shows the least that is needed to use a [SessionHost](../SessionHost): the state
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
-### `input_plumber`
+### `controllers`
 
 
-[InputPlumberInstance](../InputPlumberInstance) input_plumber
+[ControllerInstance](../ControllerInstance) controllers
 
 
 !!! note
