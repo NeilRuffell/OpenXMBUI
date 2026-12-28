@@ -140,6 +140,16 @@ func get_artwork_path(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> S
         return ""
 ```
 
+PNG, JPEG, WebP, SVG, BMP, ICO and XPM are supported, and so are the icons of Windows programs.
+SVGZ, ICNS and animations are not. The extension of the file does not matter. If there are
+several candidates, override `get_artwork_paths` instead. The first image that can be read is
+used. `IconTheme` finds the icons that applications have installed.
+
+The XMB shows icons in their original colors and with their original aspect ratio. Images with
+320x176 pixels use all of the available width. The emblem is drawn over the bottom right corner,
+so it must not be part of the icon. Games without an icon show the emblem alone, or a generic
+icon if there is no emblem either.
+
 The library is registered when its node is ready, and it is unregistered together with its
 games when the node leaves the scene tree. Set `library_id` before that, and call `super()` if
 you override `_init`.

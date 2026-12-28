@@ -27,6 +27,8 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_focused_scale](./#item_focused_scale) | 2.37 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_icon_opacity](./#item_icon_opacity) | 1.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_icon_brightness](./#item_icon_brightness) | 1.0 |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [item_artwork_size](./#item_artwork_size) | Vector2(84, 60) |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_emblem_scale](./#item_emblem_scale) | 0.24 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_title_offset](./#item_title_offset) | 116.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_title_opacity](./#item_title_opacity) | 0.45 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_title_baseline](./#item_title_baseline) | -12.0 |
@@ -336,6 +338,20 @@ Size of the 128x128 artboard of unfocused item icons
 
 
 Item icons are lighter than category icons
+### `item_artwork_size`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) item_artwork_size = <span style="color: red;">Vector2(84, 60)</span>
+
+
+Largest size of the artwork of unfocused items. The width belongs to images with the format of the PS3, which is 320x176. Square images can be higher than those.
+### `item_emblem_scale`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) item_emblem_scale = <span style="color: red;">0.24</span>
+
+
+Size of the emblem relative to the shorter side of the artwork
 ### `item_title_offset`
 
 

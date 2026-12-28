@@ -11,6 +11,7 @@ A category, an item, or an item of a submenu
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [id](./#id) |  |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [subtitle](./#subtitle) |  |
 | [StringName](https://docs.godotengine.org/en/stable/classes/class_stringname.html) | [icon](./#icon) |  |
+| [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) | [request_artwork](./#request_artwork) |  |
 | [StringName](https://docs.godotengine.org/en/stable/classes/class_stringname.html) | [badge](./#badge) |  |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [value](./#value) |  |
 | [XmbEntry[]](../XmbEntry) | [children](./#children) | [] |
@@ -61,6 +62,13 @@ Shown below the title while the entry is focused
 
 
 Name of the icon in [XmbIcon](../XmbIcon)
+### `request_artwork`
+
+
+[Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) request_artwork
+
+
+Requests artwork that replaces the icon, or is empty if there is only the icon. It is called with a method that receives the artwork and the emblem of its source. Both are textures or null. Returns an [ArtworkRequest](../ArtworkRequest).
 ### `badge`
 
 

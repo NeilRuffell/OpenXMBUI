@@ -28,6 +28,7 @@ The Library class provides an interface for creating new library implementations
 | [LibraryLaunchItem[]](../LibraryLaunchItem) | [get_library_launch_items](./#get_library_launch_items)() |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_library_name](./#get_library_name)() |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_artwork_path](./#get_artwork_path)(_item: [LibraryLaunchItem](../LibraryLaunchItem), _kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
+| [PackedStringArray](https://docs.godotengine.org/en/stable/classes/class_packedstringarray.html) | [get_artwork_paths](./#get_artwork_paths)(item: [LibraryLaunchItem](../LibraryLaunchItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [Library.InstallLocation[]](../Library.InstallLocation) | [get_available_install_locations](./#get_available_install_locations)(item: [LibraryLaunchItem](../LibraryLaunchItem) = null) |
 | [Library.InstallOption[]](../Library.InstallOption) | [get_install_options](./#get_install_options)(item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | [AppLifecycleHook[]](../AppLifecycleHook) | [get_app_lifecycle_hooks](./#get_app_lifecycle_hooks)() |
@@ -161,7 +162,14 @@ Returns the name that is shown to the user
 [String](https://docs.godotengine.org/en/stable/classes/class_string.html) **get_artwork_path**(_item: [LibraryLaunchItem](../LibraryLaunchItem), _kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html))
 
 
-Returns the path of an image for the given game, or an empty string if there is none. This method can be overridden in the child class. It is only called when the artwork is needed, and the image is loaded in the background. PNG, JPEG, WebP and SVG are supported.
+Returns the path of an image for the given game, or an empty string if there is none. This method can be overridden in the child class. It is only called when the artwork is needed, and the image is loaded in the background. PNG, JPEG, WebP, SVG, BMP, ICO and XPM are supported, and so are the icons of Windows programs.
+### `get_artwork_paths()`
+
+
+[PackedStringArray](https://docs.godotengine.org/en/stable/classes/class_packedstringarray.html) **get_artwork_paths**(item: [LibraryLaunchItem](../LibraryLaunchItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html))
+
+
+Returns the paths of several images for the given game, best first. The first one that can be read is used. Libraries that do not have alternatives can override [method get_artwork_path](https://docs.godotengine.org/en/stable/classes/class_method get_artwork_path.html) instead.
 ### `get_available_install_locations()`
 
 

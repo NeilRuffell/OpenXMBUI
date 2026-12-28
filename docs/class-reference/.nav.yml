@@ -87,6 +87,10 @@ nav:
   - ./HandheldPlatform.md
   - ./HardwareManager.md
   - ./HardwareManager.GPUInfo.md
+  - ./IconDecoder.md
+  - ./IconTheme.md
+  - ./IconTheme.Folder.md
+  - ./IconTheme.ThemeFolders.md
   - ./InputIcon.md
   - ./InputIconKeyboardMapping.md
   - ./InputIconManager.md
@@ -244,6 +248,7 @@ nav:
   - ./WebsocketRPCClient.md
   - ./WifiNetworkTree.md
   - ./Xdg.md
+  - ./XmbArtwork.md
   - ./XmbBackground.md
   - ./XmbBackgroundColors.md
   - ./XmbButtonGlyph.md

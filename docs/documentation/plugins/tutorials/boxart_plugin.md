@@ -119,7 +119,7 @@ Run `make install` to install your new plugin and test it out!
 ## Artwork from files
 
 If the artwork is a file, override `get_artwork_path` instead of `get_boxart`. The file is then
-loaded in the background. PNG, JPEG, WebP and SVG are supported.
+loaded in the background. PNG, JPEG, WebP, SVG, BMP, ICO and XPM are supported.
 
 ```gdscript
 func get_supported_layouts() -> Array[LAYOUT]:

@@ -20,6 +20,7 @@ Files are read again if they were modified. Files that can not be read are remem
 | [Texture2D](https://docs.godotengine.org/en/stable/classes/class_texture2d.html) | [get_texture](./#get_texture)(key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), version: [int](https://docs.godotengine.org/en/stable/classes/class_int.html), load_texture: [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html)) |
 | void | [clear](./#clear)() |
 | void | [remove](./#remove)(prefix: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
+| [Image](https://docs.godotengine.org/en/stable/classes/class_image.html) | [read_image](./#read_image)(path: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), max_size: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = 0) |
 
 
 ------------------
@@ -68,3 +69,10 @@ void **remove**(prefix: [String](https://docs.godotengine.org/en/stable/classes/
 
 
 Remove all textures whose key begins with the given text, and stop waiting for them
+### `read_image()`
+
+
+[Image](https://docs.godotengine.org/en/stable/classes/class_image.html) **read_image**(path: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), max_size: [int](https://docs.godotengine.org/en/stable/classes/class_int.html) = 0)
+
+
+Returns the image at the given path, or null if it can not be read. This blocks, so it should not be used while the user navigates. If a size is given, the longest side does not exceed it.
