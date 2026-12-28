@@ -67,7 +67,7 @@ static func get_current_theme() -> String:
 	if folder.is_empty():
 		folder = OS.get_environment("HOME").path_join(".config")
 	for file: String in SETTINGS:
-		var sections := _read_sections(folder.path_join(file))
+		var sections := read_sections(folder.path_join(file))
 		var section := sections.get("Icons", sections.get("Settings", {})) as Dictionary
 		var theme := section.get(SETTINGS[file], "") as String
 		if not theme.is_empty():
@@ -129,7 +129,7 @@ func _add_theme(theme_name: String) -> void:
 
 	var sections := {}
 	for folder in _get_theme_folders(theme_name):
-		sections = _read_sections(folder.path_join("index.theme"))
+		sections = read_sections(folder.path_join("index.theme"))
 		if not sections.is_empty():
 			break
 	for section: String in sections:
@@ -171,8 +171,9 @@ func _get_theme_folders(theme_name: String) -> PackedStringArray:
 	return folders
 
 
-# Returns the values by section and key, or nothing if the file does not exist
-static func _read_sections(path: String) -> Dictionary:
+## Returns the values of a file like a desktop entry by section and key, or nothing if it does
+## not exist
+static func read_sections(path: String) -> Dictionary:
 	var sections := {}
 	if not FileAccess.file_exists(path):
 		return sections
