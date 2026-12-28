@@ -51,4 +51,6 @@ func get_artwork_paths(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> 
 			return item.metadata.get(Rpcs3Scanner.METADATA_ICONS, PackedStringArray()) as PackedStringArray
 		BoxArtProvider.LAYOUT.BACKGROUND:
 			return item.metadata.get(Rpcs3Scanner.METADATA_BACKGROUNDS, PackedStringArray()) as PackedStringArray
+		BoxArtProvider.LAYOUT.FOREGROUND:
+			return item.metadata.get(Rpcs3Scanner.METADATA_FOREGROUNDS, PackedStringArray()) as PackedStringArray
 	return []

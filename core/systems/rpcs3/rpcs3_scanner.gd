@@ -13,6 +13,7 @@ class_name Rpcs3Scanner
 ## Paths of images, best first
 const METADATA_ICONS := "rpcs3_icons"
 const METADATA_BACKGROUNDS := "rpcs3_backgrounds"
+const METADATA_FOREGROUNDS := "rpcs3_foregrounds"
 const CATEGORY_DISC_GAME := "DG"
 const CATEGORY_HDD_GAME := "HG"
 ## Updates have this category, but also other data that games install
@@ -145,6 +146,7 @@ func _add_item(id: String, target: String, image: DiscImage, folder: String, met
 	item.metadata = {
 		METADATA_ICONS: _find_artwork("ICON0", title_id, image, folder),
 		METADATA_BACKGROUNDS: _find_artwork("PIC1", title_id, image, folder),
+		METADATA_FOREGROUNDS: _find_artwork("PIC0", title_id, image, folder),
 	}
 	items.append(item)
 

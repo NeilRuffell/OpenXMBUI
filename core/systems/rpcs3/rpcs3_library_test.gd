@@ -3,6 +3,7 @@ extends GutTest
 const SfoTest := preload("res://core/systems/rpcs3/param_sfo_test.gd")
 const ICON := BoxArtProvider.LAYOUT.ICON
 const BACKGROUND := BoxArtProvider.LAYOUT.BACKGROUND
+const FOREGROUND := BoxArtProvider.LAYOUT.FOREGROUND
 const VARIABLES: Array[String] = ["HOME", "PATH", "XDG_DATA_HOME", "XDG_DATA_DIRS", "XDG_CONFIG_HOME"]
 const DISC_SFO := {"CATEGORY": "DG", "TITLE_ID": "BLES00001", "TITLE": "Disc Game"}
 
@@ -293,7 +294,7 @@ func test_registered_games_are_found() -> void:
 
 func test_disc_images_are_found() -> void:
 	var icon := _create_image()
-	var game := {"PARAM.SFO;1": SfoTest.create_sfo(DISC_SFO), "ICON0.PNG;1": icon, "PIC1.PNG;1": "encrypted".to_ascii_buffer(), "USRDIR": {"EBOOT.BIN;1": PackedByteArray([0])}}
+	var game := {"PARAM.SFO;1": SfoTest.create_sfo(DISC_SFO), "ICON0.PNG;1": icon, "PIC0.PNG;1": icon, "PIC1.PNG;1": "encrypted".to_ascii_buffer(), "USRDIR": {"EBOOT.BIN;1": PackedByteArray([0])}}
 	# Fills more than one sector
 	for i in 60:
 		game["FILE%04d.DAT;1" % i] = PackedByteArray()
@@ -307,6 +308,9 @@ func test_disc_images_are_found() -> void:
 	assert_eq(icons.size(), 1)
 	assert_eq(FileAccess.get_file_as_bytes(icons[0]), icon)
 	assert_eq((item.metadata[Rpcs3Scanner.METADATA_BACKGROUNDS] as PackedStringArray).size(), 0)
+	var foregrounds := item.metadata[Rpcs3Scanner.METADATA_FOREGROUNDS] as PackedStringArray
+	assert_eq(foregrounds.size(), 1)
+	assert_eq(FileAccess.get_file_as_bytes(foregrounds[0]), icon)
 
 	# Copies are used again, and are removed together with the game
 	assert_eq(_scan().items[0].to_dict(), item.to_dict())
@@ -350,12 +354,15 @@ func test_artwork_of_an_update_is_preferred() -> void:
 		_write(folder.path_join("ICON0.PNG"), _create_image())
 	_write(update.path_join("ICON0_01.PNG"), _create_image())
 	_write(game.path_join("PIC1.PNG"), _create_image())
+	_write(game.path_join("PIC0.PNG"), _create_image())
+	_write(update.path_join("PIC0_01.PNG"), _create_image())
 	var items := _scan().items
 	assert_eq(items.size(), 1)
 	assert_eq(library.get_artwork_paths(items[0], ICON), PackedStringArray([
 		custom.path_join("ICON0.PNG"), update.path_join("ICON0_01.PNG"), update.path_join("ICON0.PNG"), game.path_join("ICON0.PNG"),
 	]))
 	assert_eq(library.get_artwork_paths(items[0], BACKGROUND), PackedStringArray([game.path_join("PIC1.PNG")]))
+	assert_eq(library.get_artwork_paths(items[0], FOREGROUND), PackedStringArray([update.path_join("PIC0_01.PNG"), game.path_join("PIC0.PNG")]))
 	assert_eq(library.get_artwork_paths(items[0], BoxArtProvider.LAYOUT.LOGO), PackedStringArray())
 
 
