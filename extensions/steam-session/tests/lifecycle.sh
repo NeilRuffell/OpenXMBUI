@@ -32,8 +32,11 @@ EOF
 
 cat > $T/bin/steam <<'EOF'
 #!/bin/bash
+[ "$1" != -silent ] || { env > $T/environment; exit; }
 echo "$1" > $T/fifo
 EOF
+# The one of the system needs a service
+printf '#!/bin/bash\nshift\nexec "$@"\n' > $T/bin/switcherooctl
 
 # DELAY, FAIL and STUBBORN are files, so that scenarios can change them
 cat > $STEAM/steam <<'EOF'
@@ -85,6 +88,19 @@ has_no_record() { [ -z "$(ls $XDG_RUNTIME_DIR/openxmbui | grep steam-launch)" ];
 requests() { grep -c . $T/requests; }
 
 cd $T
+if [ $SCENARIO = overlay ]; then
+	export LD_PRELOAD= USER_VARIABLE=kept
+	starts_with() {
+		rm -f environment; env "${@:2}" $PROGRAM start; check '[ -s environment ]'
+		check 'grep -qx USER_VARIABLE=kept environment'; check 'grep -qx LD_PRELOAD= environment'
+		value=$(grep ^SUPPRESS_STEAM_OVERLAY environment); check "[ '$value' = '$1' ]"
+	}
+	starts_with SUPPRESS_STEAM_OVERLAY=1
+	starts_with SUPPRESS_STEAM_OVERLAY=1 OPENXMBUI_STEAM_OVERLAY=0
+	starts_with "" OPENXMBUI_STEAM_OVERLAY=1
+	starts_with "" OPENXMBUI_STEAM_OVERLAY=1 SUPPRESS_STEAM_OVERLAY=1
+	echo passed; exit
+fi
 Xvfb :9 -screen 0 640x480x24 -nolisten tcp -extension GLX > /dev/null 2>&1 &
 until_true '[ -e /tmp/.X11-unix/X9 ]' 5
 $HOME/.local/share/Steam/steam & steam=$!

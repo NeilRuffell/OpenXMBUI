@@ -145,8 +145,30 @@ as a notification of Steam that slides in, then ends Gamescope with everything i
 
 Steam controls Gamescope too as soon as it notices it, and turns this off when it starts. It
 also gives its windows the app ID 769 right before they appear, which is the one of the menu.
-`GamescopeXWayland.force_composition()` and `replace_app_id()` revert both at once, in threads
-that do not depend on the main loop.
+The window for updates of Steam has the property `STEAM_BIGPICTURE` as well. Gamescope then uses
+769 whatever the app ID says. `GamescopeXWayland.force_composition()` and `replace_app_id()`
+revert all of this at once, in threads that do not depend on the main loop.
+
+Steam also sets a frame rate limit when it starts, which is the refresh rate at that time, and
+allows HDR. It repeats the latter from time to time. The session does not change either. The
+limit is sent over Wayland, so there is no property that shows or removes it. It only has an
+effect if the session moves to a screen with a higher refresh rate later. HDR is only used if the
+desktop offers it for the screen.
+
+#### Steam overlay
+
+The overlay is a library that Steam loads into games. It draws in the picture of the game and
+reads its keys there, so hiding windows does not affect it. `steam-session start` therefore sets
+`SUPPRESS_STEAM_OVERLAY=1` for the client of the session, which then does not load the library.
+Neither the settings of Steam nor a client on the desktop are changed. With
+`OPENXMBUI_STEAM_OVERLAY=1` the variable is removed instead. The guide button never opens the
+overlay in either case, because Steam does not receive that button.
+
+#### Deferred work
+
+- Steam owns the frame rate limit and HDR, as described above.
+- The touchpad of a controller is not taken from the desktop, so it can move the pointer there.
+- Native games only see one of several virtual controllers, see below.
 
 Raw reports can only be filtered if their format is known. To support another controller,
 add its format to `report.rs`. Other controllers only have their evdev device.

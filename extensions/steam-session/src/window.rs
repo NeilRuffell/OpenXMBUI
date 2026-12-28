@@ -13,8 +13,8 @@ use x11rb::{
 const MAX_TITLE_WORDS: u32 = 1024;
 /// The launcher assigns this to all windows of the client, so that Gamescope hides them
 pub const CLIENT_APP_ID: u32 = 7770;
-/// Kinds of windows that never contain a question
-const PASSIVE_KINDS: [&str; 5] = ["DND", "MENU", "NOTIFICATION", "POPUP_MENU", "TOOLTIP"];
+/// Kinds of windows that never contain a question. Notifications of Steam are "UTILITY".
+const PASSIVE_KINDS: [&str; 6] = ["DND", "MENU", "NOTIFICATION", "POPUP_MENU", "TOOLTIP", "UTILITY"];
 
 pub struct Display {
     connection: RustConnection,

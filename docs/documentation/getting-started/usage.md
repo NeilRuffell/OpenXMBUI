@@ -64,6 +64,20 @@ Limitations:
 - The setting of a game from a `.desktop` file belongs to the path of that file. It
   starts again at `Default` if the file is moved or renamed.
 
+## Steam overlay
+
+Steam games that are started by OpenXMBUI do not have the overlay of Steam, so `Shift+Tab` does
+not open it. Steam on the desktop and its settings are not affected.
+
+Functions that need the overlay may not be available in games:
+
+- invitations and the friends list
+- purchases inside of games, and pages of the store or the web that a game opens
+- screenshots of Steam, and notifications in the picture of the game, like achievements
+
+If a game needs one of these, set `OPENXMBUI_STEAM_OVERLAY=1` in the environment of OpenXMBUI
+before it starts Steam. This applies until Steam is closed.
+
 ## File Locations
 
 OpenXMBUI stores its configuration in

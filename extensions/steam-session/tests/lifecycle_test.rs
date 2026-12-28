@@ -39,4 +39,5 @@ scenarios! {
     launch_again_while_stopping
     client_ends
     stubborn
+    overlay
 }

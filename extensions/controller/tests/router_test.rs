@@ -168,6 +168,20 @@ fn disconnecting_releases_buttons_of_the_menu() {
 }
 
 #[test]
+fn the_app_continues_if_a_controller_disconnects_while_guide_is_held() {
+    let mut router = playing();
+    connect(&mut router, "event2", &[]);
+    key(&mut router, BTN_MODE, 1);
+    assert!(!router.is_open("event2"));
+    router.disconnect(PAD);
+    assert_eq!(buttons(&mut router), [(Button::Guide, true, false), (Button::Guide, false, true)]);
+    router.tick(at(60_000));
+    assert!(router.is_open("event2"), "the other controller has input again");
+    connect(&mut router, PAD, &[]);
+    assert!(router.is_open(PAD), "it has input when it reconnects");
+}
+
+#[test]
 fn a_report_with_the_guide_button_stops_the_app() {
     let mut router = playing();
     let mut report = [0u8; 64];
