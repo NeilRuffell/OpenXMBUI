@@ -12,11 +12,16 @@ var libraries: Array[TestLibrary] = []
 
 
 class TestLibrary extends Library:
+	var icon := ""
+
 	func get_library_launch_items() -> Array[LibraryLaunchItem]:
 		var item := LibraryLaunchItem.new()
 		item.provider_app_id = "1"
 		item.name = NAME
 		return [item]
+
+	func get_artwork_path(_item: LibraryLaunchItem, _kind: BoxArtProvider.LAYOUT) -> String:
+		return icon
 
 
 func before_each() -> void:
@@ -79,3 +84,45 @@ func test_focus_returns_to_the_launched_game() -> void:
 	menu._on_app_launched(app)
 	menu.focus_launched()
 	assert_eq(navigator.get_focused().id, "test_second:1")
+
+
+# Returns the artwork and the emblem that are shown for a game
+func _load_artwork(index: int) -> Array[Texture2D]:
+	var results: Array[Texture2D] = []
+	menu._games.children[index].request_artwork.call(func(artwork: Texture2D, emblem: Texture2D) -> void:
+		results.append_array([artwork, emblem] as Array[Texture2D]))
+	while results.is_empty():
+		await wait_frames(1)
+	return results
+
+
+func test_games_with_the_same_name_have_their_own_artwork() -> void:
+	var emblem := PlaceholderTexture2D.new()
+	libraries[0].icon = "res://icon.svg"
+	libraries[0].library_icon = emblem
+	var artwork := await _load_artwork(0)
+	assert_not_null(artwork[0])
+	assert_same(artwork[1], emblem)
+	assert_eq(await _load_artwork(1), [null, null] as Array[Texture2D], "should use the generic icon")
+
+
+func test_emblem_is_not_shown_twice() -> void:
+	var emblem := PlaceholderTexture2D.new()
+	libraries[0].library_icon = emblem
+	assert_eq(await _load_artwork(0), [emblem, null] as Array[Texture2D])
+
+
+func test_native_games_have_no_emblem() -> void:
+	libraries[0].icon = "res://icon.svg"
+	var artwork := await _load_artwork(0)
+	assert_not_null(artwork[0])
+	assert_null(artwork[1])
+
+
+func test_artwork_is_available_at_once_after_the_list_was_replaced() -> void:
+	libraries[0].icon = "res://icon.svg"
+	var artwork := await _load_artwork(0)
+	menu._update_games()
+	var results := []
+	menu._games.children[0].request_artwork.call(func(texture: Texture2D, _emblem: Texture2D) -> void: results.append(texture))
+	assert_eq(results, [artwork[0]])

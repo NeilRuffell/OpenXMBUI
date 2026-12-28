@@ -38,6 +38,11 @@ class_name XmbTheme
 @export var item_icon_opacity := 1.0
 ## Item icons are lighter than category icons
 @export var item_icon_brightness := 1.0
+## Largest size of the artwork of unfocused items. The width belongs to images with the format
+## of the PS3, which is 320x176. Square images can be higher than those.
+@export var item_artwork_size := Vector2(84, 60)
+## Size of the emblem relative to the shorter side of the artwork
+@export var item_emblem_scale := 0.24
 @export var item_title_offset := 116.0
 @export var item_title_opacity := 0.45
 ## Height of the title baseline relative to the centre of the item

@@ -12,6 +12,10 @@ var id: String
 var subtitle: String
 ## Name of the icon in [XmbIcon]
 var icon: StringName
+## Requests artwork that replaces the icon, or is empty if there is only the icon. It is
+## called with a method that receives the artwork and the emblem of its source. Both are
+## textures or null. Returns an [ArtworkRequest].
+var request_artwork: Callable
 ## Name of a small icon that is drawn over the corner of the main icon
 var badge: StringName
 ## Current value, shown at the right of submenu entries

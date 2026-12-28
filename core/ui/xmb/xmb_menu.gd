@@ -17,8 +17,11 @@ const GAME_CATEGORY := 6
 const QUIT_TITLE := "Quit Game"
 const STEAM_INPUT_TITLE := "Steam Input Settings"
 const NO_CONTENT := "No content available."
+## Longest side of the artwork of games in pixels. Focused icons have this size in 4K.
+const ARTWORK_SIZE := 512
 
 var audio_manager := load("res://core/global/audio_manager.tres") as AudioManager
+var boxart_manager := load("res://core/global/boxart_manager.tres") as BoxArtManager
 var display_manager := load("res://core/global/display_manager.tres") as DisplayManager
 var hardware_manager := load("res://core/systems/hardware/hardware_manager.tres") as HardwareManager
 var controllers := load("res://core/systems/input/controllers.tres") as ControllerInstance
@@ -259,9 +262,18 @@ func _update_games() -> void:
 			continue
 		var game := _create_action(item.name, &"gamepad_item", _launch.bind(item))
 		game.id = item._id
+		game.request_artwork = _request_artwork.bind(item)
 		game.get_options = _create_game_options.bind(item)
 		entries.append(game)
 	_navigator.set_children(_games, entries)
+
+
+# Games without an icon use the emblem instead, so they do not have another one
+func _request_artwork(show_artwork: Callable, item: LibraryItem) -> ArtworkRequest:
+	var emblem := boxart_manager.get_emblem(item)
+	var on_loaded := func(artwork: Texture2D) -> void:
+		show_artwork.call(artwork, null if artwork == emblem else emblem)
+	return boxart_manager.request_artwork(item, BoxArtProvider.LAYOUT.ICON, on_loaded, ARTWORK_SIZE)
 
 
 func _get_running_name(app: RunningApp) -> String:
