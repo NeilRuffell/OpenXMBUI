@@ -21,6 +21,8 @@ The BoxArtProvider class provides an interface for providing sources of game art
 
 | Returns | Signature |
 | ------- | --------- |
+| [int[]](https://docs.godotengine.org/en/stable/classes/class_int.html) | [get_supported_layouts](./#get_supported_layouts)() |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_artwork_path](./#get_artwork_path)(_item: [LibraryItem](../LibraryItem), _kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [Texture2D](https://docs.godotengine.org/en/stable/classes/class_texture2d.html) | [get_boxart](./#get_boxart)(item: [LibraryItem](../LibraryItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 
 
@@ -81,6 +83,20 @@ Log level of the logger.
 
 ## Method Descriptions
 
+### `get_supported_layouts()`
+
+
+[int[]](https://docs.godotengine.org/en/stable/classes/class_int.html) **get_supported_layouts**()
+
+
+Returns the kinds of artwork that this provider is asked for. This method has to be overridden to provide icons or backgrounds.
+### `get_artwork_path()`
+
+
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) **get_artwork_path**(_item: [LibraryItem](../LibraryItem), _kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html))
+
+
+Returns the path of an image for the given game, or an empty string if there is none. Override this instead of [method get_boxart](https://docs.godotengine.org/en/stable/classes/class_method get_boxart.html) if the artwork is a file, so that it can be loaded in the background.
 ### `get_boxart()`
 
 

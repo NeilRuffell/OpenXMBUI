@@ -11,6 +11,7 @@ A LibraryLaunchItem is a provider-specific resource that describes a library ite
 | Type | Name | Default |
 | ---- | ---- | ------- |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [provider_app_id](./#provider_app_id) |  |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [library_item_id](./#library_item_id) |  |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [name](./#name) |  |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [command](./#command) |  |
 | [PackedStringArray](https://docs.godotengine.org/en/stable/classes/class_packedstringarray.html) | [args](./#args) |  |
@@ -29,6 +30,7 @@ A LibraryLaunchItem is a provider-specific resource that describes a library ite
 | [Dictionary](https://docs.godotengine.org/en/stable/classes/class_dictionary.html) | [to_dict](./#to_dict)() |
 | [LibraryLaunchItem](../LibraryLaunchItem) | [from_dict](./#from_dict)(d: [Dictionary](https://docs.godotengine.org/en/stable/classes/class_dictionary.html)) |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_stable_id](./#get_stable_id)() |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_library_item_id](./#get_library_item_id)() |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [get_app_id](./#get_app_id)() |
 
 
@@ -42,9 +44,14 @@ A LibraryLaunchItem is a provider-specific resource that describes a library ite
 [String](https://docs.godotengine.org/en/stable/classes/class_string.html) provider_app_id
 
 
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
+Identifier of the game that its provider uses. It has to stay the same if the name of the game changes.
+### `library_item_id`
 
+
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) library_item_id
+
+
+ID of the [LibraryItem](../LibraryItem) that this belongs to. Launch items with the same ID are shown as one game. If this is empty, the launch item is a game of its own.
 ### `name`
 
 
@@ -167,6 +174,13 @@ A LibraryLaunchItem is a provider-specific resource that describes a library ite
 
 
 Returns text that identifies the game, even if its name or its command changes
+### `get_library_item_id()`
+
+
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) **get_library_item_id**()
+
+
+Returns the ID of the [LibraryItem](../LibraryItem) that this belongs to
 ### `get_app_id()`
 
 

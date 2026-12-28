@@ -6,6 +6,7 @@ Get and set user settings
 ## Description
 
 The SettingsManager is a simple class responsible for getting and setting user-specific settings. These settings are stored in a single file at user://settings.cfg.
+Settings of a game are saved in a section with its ID. They used to be saved by name. These old settings are still used, unless several games have that name. They are copied when a setting of the game is changed for the first time, and are never changed or removed.
 ## Properties
 
 | Type | Name | Default |
@@ -21,8 +22,10 @@ The SettingsManager is a simple class responsible for getting and setting user-s
 | void | [reload](./#reload)() |
 | [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) | [get_value](./#get_value)(section: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), default: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) = null) |
 | [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) | [get_library_value](./#get_library_value)(item: [LibraryItem](../LibraryItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), default: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) = null) |
+| [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) | [get_launch_item_value](./#get_launch_item_value)(item: [LibraryLaunchItem](../LibraryLaunchItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), default: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) = null) |
 | void | [set_value](./#set_value)(section: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), value: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html), persist: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) = true) |
 | void | [set_library_value](./#set_library_value)(item: [LibraryItem](../LibraryItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), value: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html), persist: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) = true) |
+| void | [set_launch_item_value](./#set_launch_item_value)(item: [LibraryLaunchItem](../LibraryLaunchItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), value: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html), persist: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) = true) |
 | void | [erase_section_key](./#erase_section_key)(section: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), persist: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) = true) |
 | void | [erase_library_key](./#erase_library_key)(item: [LibraryItem](../LibraryItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), persist: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) = true) |
 
@@ -89,9 +92,14 @@ void **reload**()
 [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) **get_library_value**(item: [LibraryItem](../LibraryItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), default: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) = null)
 
 
-!!! note
-    There is currently no description for this method. Please help us by contributing one!
+Returns the setting of the given game
+### `get_launch_item_value()`
 
+
+[Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) **get_launch_item_value**(item: [LibraryLaunchItem](../LibraryLaunchItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), default: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) = null)
+
+
+Returns the setting of the game that the given launch item belongs to
 ### `set_value()`
 
 
@@ -107,9 +115,14 @@ void **set_value**(section: [String](https://docs.godotengine.org/en/stable/clas
 void **set_library_value**(item: [LibraryItem](../LibraryItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), value: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html), persist: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) = true)
 
 
-!!! note
-    There is currently no description for this method. Please help us by contributing one!
+Change the setting of the given game
+### `set_launch_item_value()`
 
+
+void **set_launch_item_value**(item: [LibraryLaunchItem](../LibraryLaunchItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), value: [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html), persist: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) = true)
+
+
+Change the setting of the game that the given launch item belongs to
 ### `erase_section_key()`
 
 
@@ -125,6 +138,4 @@ void **erase_section_key**(section: [String](https://docs.godotengine.org/en/sta
 void **erase_library_key**(item: [LibraryItem](../LibraryItem), key: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), persist: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) = true)
 
 
-!!! note
-    There is currently no description for this method. Please help us by contributing one!
-
+Remove the setting of the given game

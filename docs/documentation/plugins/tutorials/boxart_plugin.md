@@ -61,6 +61,11 @@ such as:
 - `GRID_LANDSCAPE`
 - `BANNER`
 - `LOGO`
+- `ICON`
+- `BACKGROUND`
+
+Your provider is only asked for `ICON` and `BACKGROUND` if you override
+`get_supported_layouts`.
 
 Each artwork layout will be used in different parts of the UI that
 request it. You should always return `null` if you can't provide the
@@ -110,6 +115,49 @@ automatically get registered with the
 games in your library will show the artwork you used!
 
 Run `make install` to install your new plugin and test it out!
+
+## Artwork from files
+
+If the artwork is a file, override `get_artwork_path` instead of `get_boxart`. The file is then
+loaded in the background. PNG, JPEG, WebP and SVG are supported.
+
+```gdscript
+func get_supported_layouts() -> Array[LAYOUT]:
+        return [LAYOUT.ICON]
+
+
+func get_artwork_path(item: LibraryItem, kind: LAYOUT) -> String:
+        return "/path/to/icons".path_join(item._id.uri_encode() + ".png")
+```
+
+## Requesting artwork
+
+Views use `BoxArtManager.request_artwork`, which does not block. The callback receives `null`
+if there is no artwork. Cancel the request before the view shows another game:
+
+```gdscript
+if _request:
+        _request.cancel()
+_request = BoxArtManager.request_artwork(item, BoxArtProvider.LAYOUT.ICON, _set_icon, 256)
+```
+
+The first artwork that can be loaded is used:
+
+1. The image that the user has chosen for the game with `BoxArtManager.set_artwork_override`
+2. The provider that the user has selected for the game
+3. Artwork of the library that the game belongs to, like the icon of a native application
+4. Other box art providers in the order in which they were registered
+5. Only for icons: the emblem of the library
+
+Artwork that is missing or can not be read is skipped. Images in `boxart/local` of the data
+folder are found automatically, so they come from an ordinary provider with the ID `local`.
+They are named like `steam%3A620-icon.png` (the encoded ID) or `Portal 2-icon.png`.
+
+`BoxArtManager.get_emblem` returns the emblem itself.
+
+Textures that were used recently are kept in memory, up to 192 MiB. They are loaded again if
+the file was modified, if the library is reloaded, or after
+`BoxArtManager.clear_artwork_cache`. Nothing is saved to disk.
 
 If you want to take your boxart plugin further, try taking a look at the
 `HTTPImageFetcher`

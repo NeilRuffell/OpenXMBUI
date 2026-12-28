@@ -144,7 +144,7 @@ End all processes of the given game at once, but not the client
 [LibraryLaunchItem](../LibraryLaunchItem) **create_input_settings_item**(game: [LibraryLaunchItem](../LibraryLaunchItem))
 
 
-Create an item that opens the controller settings of the given game in Steam. It has the name of the game, so the menu returns to the game afterwards.
+Create an item that opens the controller settings of the given game in Steam. It belongs to the game, so the menu returns to the game afterwards.
 ### `is_input_settings_item()`
 
 

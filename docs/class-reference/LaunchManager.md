@@ -52,6 +52,7 @@ The LaunchManager class is responsible starting and managing the lifecycle of ga
 | [RunningApp](../RunningApp) | [launch_in_background](./#launch_in_background)(app: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | void | [stop](./#stop)(app: [RunningApp](../RunningApp)) |
 | [Array](https://docs.godotengine.org/en/stable/classes/class_array.html) | [get_recent_apps](./#get_recent_apps)() |
+| [LibraryItem](../LibraryItem) | [find_recent_app](./#find_recent_app)(entry: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | void | [update_recent_apps](./#update_recent_apps)(app: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | [RunningApp[]](../RunningApp) | [get_running](./#get_running)() |
 | [RunningApp[]](../RunningApp) | [get_running_background](./#get_running_background)() |
@@ -63,6 +64,9 @@ The LaunchManager class is responsible starting and managing the lifecycle of ga
 | void | [set_current_app](./#set_current_app)(app: [RunningApp](../RunningApp), _switch_baselayer: [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) = true) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [can_switch_app](./#can_switch_app)(app: [RunningApp](../RunningApp)) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_running](./#is_running)(app_name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
+| [RunningApp](../RunningApp) | [find_running](./#find_running)(library_item_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [has_name_conflict](./#has_name_conflict)(item: [LibraryLaunchItem](../LibraryLaunchItem)) |
+| void | [select_running](./#select_running)(app: [RunningApp](../RunningApp)) |
 | void | [check_running](./#check_running)() |
 
 
@@ -208,7 +212,14 @@ Stops the game and all its children with the given PID
 [Array](https://docs.godotengine.org/en/stable/classes/class_array.html) **get_recent_apps**()
 
 
-Returns a list of apps that have been launched recently
+Returns the IDs of games that have been launched recently. Games that were launched with an old version are listed by name instead, see [method find_recent_app](https://docs.godotengine.org/en/stable/classes/class_method find_recent_app.html).
+### `find_recent_app()`
+
+
+[LibraryItem](../LibraryItem) **find_recent_app**(entry: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
+
+
+Returns the library item for an entry of [method get_recent_apps](https://docs.godotengine.org/en/stable/classes/class_method get_recent_apps.html), or null if it does not exist or if several games have the same name
 ### `update_recent_apps()`
 
 
@@ -287,7 +298,28 @@ Returns true if the given app can be switched to via Gamescope
 [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) **is_running**(app_name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
 
 
-Returns whether the given app is running
+Returns whether any app with the given name is running. Use [method find_running](https://docs.godotengine.org/en/stable/classes/class_method find_running.html) to know if it is a certain game.
+### `find_running()`
+
+
+[RunningApp](../RunningApp) **find_running**(library_item_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
+
+
+Returns the running app of the [LibraryItem](../LibraryItem) with the given ID, or null if there is none
+### `has_name_conflict()`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) **has_name_conflict**(item: [LibraryLaunchItem](../LibraryLaunchItem))
+
+
+Returns true if another game with the same name is running, or an app that may be another game. Processes and windows are assigned by name, so both can not run at the same time.
+### `select_running()`
+
+
+void **select_running**(app: [RunningApp](../RunningApp))
+
+
+Make sure that the given app is shown when the user returns to the game
 ### `check_running()`
 
 

@@ -13,6 +13,7 @@ The Library class provides an interface for creating new library implementations
 | [LibraryManager](../LibraryManager) | [LibraryManager](./#LibraryManager) | <unknown> |
 | [LibraryManager](../LibraryManager) | [library_manager](./#library_manager) | <unknown> |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [library_id](./#library_id) |  |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [library_name](./#library_name) |  |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [store_id](./#store_id) |  |
 | [Texture2D](https://docs.godotengine.org/en/stable/classes/class_texture2d.html) | [library_icon](./#library_icon) |  |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [supports_uninstall](./#supports_uninstall) | true |
@@ -25,6 +26,8 @@ The Library class provides an interface for creating new library implementations
 | Returns | Signature |
 | ------- | --------- |
 | [LibraryLaunchItem[]](../LibraryLaunchItem) | [get_library_launch_items](./#get_library_launch_items)() |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_library_name](./#get_library_name)() |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_artwork_path](./#get_artwork_path)(_item: [LibraryLaunchItem](../LibraryLaunchItem), _kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [Library.InstallLocation[]](../Library.InstallLocation) | [get_available_install_locations](./#get_available_install_locations)(item: [LibraryLaunchItem](../LibraryLaunchItem) = null) |
 | [Library.InstallOption[]](../Library.InstallOption) | [get_install_options](./#get_install_options)(item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | [AppLifecycleHook[]](../AppLifecycleHook) | [get_app_lifecycle_hooks](./#get_app_lifecycle_hooks)() |
@@ -64,7 +67,14 @@ The Library class provides an interface for creating new library implementations
 [String](https://docs.godotengine.org/en/stable/classes/class_string.html) library_id
 
 
-Unique identifier for the library
+Unique identifier for the library. It is part of the ID of every game, so it must not change.
+### `library_name`
+
+
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) library_name
+
+
+Name of the library that is shown to the user
 ### `store_id`
 
 
@@ -78,7 +88,7 @@ Optional store that this library is linked to
 [Texture2D](https://docs.godotengine.org/en/stable/classes/class_texture2d.html) library_icon
 
 
-Icon for library provider
+Optional emblem of the library. It is shared by all of its games, and is also used for games without an icon.
 ### `supports_uninstall`
 
 
@@ -138,6 +148,20 @@ Returns an array of available library launch items that this library provides. T
 ```
 
 
+### `get_library_name()`
+
+
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) **get_library_name**()
+
+
+Returns the name that is shown to the user
+### `get_artwork_path()`
+
+
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) **get_artwork_path**(_item: [LibraryLaunchItem](../LibraryLaunchItem), _kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html))
+
+
+Returns the path of an image for the given game, or an empty string if there is none. This method can be overridden in the child class. It is only called when the artwork is needed, and the image is loaded in the background. PNG, JPEG, WebP and SVG are supported.
 ### `get_available_install_locations()`
 
 

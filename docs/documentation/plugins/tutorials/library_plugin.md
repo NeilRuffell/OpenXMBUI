@@ -45,6 +45,7 @@ func _ready() -> void:
 # Return a list of installed steam apps. Called by the LibraryManager.
 func get_library_launch_items() -> Array[LibraryLaunchItem]:
         var item: LibraryLaunchItem = LibraryLaunchItem.new()
+        item.provider_app_id = "vkcube" # (1)
         item.name = "vkCube"
         item.command = "vkcube"
         item.args = []
@@ -53,6 +54,8 @@ func get_library_launch_items() -> Array[LibraryLaunchItem]:
 
         return [item]
 ```
+
+1. Identifies the game. See [Game identity](#game-identity).
 
 Now in our entrypoint script, load our new library scene and add it as a
 child of the plugin.
@@ -74,3 +77,82 @@ automatically get registered with the library manager and games that
 your library provides will show up in your library!
 
 Run `make install` to install your new plugin and test it out!
+
+## Game identity
+
+A game is identified by the `library_id` of its library and its `provider_app_id`, for example
+`steam:620`. Set `provider_app_id` to something that does not change, like the serial number of
+a console game or the path of its file. If it is empty, the name is used instead, and the
+settings of the game are lost when it is renamed.
+
+- Games with the same name are separate, even if they are from the same library.
+- Each `provider_app_id` can only be used once in a library. Further items are ignored.
+- If a launch item is only another way to launch a game of another library, set its
+  `library_item_id` to the ID of that game. Both are then shown as one.
+- When the library is loaded again, items with a known ID are updated. Emit
+  `launch_item_removed` for games that do not exist anymore.
+
+Running games are found by this ID as well, with `LaunchManager.find_running`. An app that was
+not launched here belongs to the game with the same Steam app ID, or else to the only game with
+its name. If there are several, it is not assigned to any of them. Processes and windows are
+still assigned by name, so a game is not launched while another one with the same name runs.
+
+## Adding artwork
+
+A library can also provide artwork for its games. All of this is optional, and the user
+interface does not have to be changed for it. This is a library for an emulator:
+
+```gdscript title="core/library.gd" linenums="1"
+extends Library
+
+const GAMES := "/path/to/games"
+
+
+func _init() -> void:
+        super()
+        library_id = "example"
+        library_name = "Example Emulator"
+        # The emblem that all games of this library share
+        library_icon = load("res://plugins/example/assets/emblem.svg")
+
+
+func get_library_launch_items() -> Array[LibraryLaunchItem]:
+        var items: Array[LibraryLaunchItem] = []
+        for serial in DirAccess.get_directories_at(GAMES):
+                var item := LibraryLaunchItem.new()
+                item.provider_app_id = serial
+                item.name = _read_title(serial)
+                item.command = "example-emulator"
+                item.args = [GAMES.path_join(serial)]
+                item.installed = true
+                items.append(item)
+        return items
+
+
+# Only called when the artwork is needed. The file does not have to exist.
+func get_artwork_path(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> String:
+        var folder := GAMES.path_join(item.provider_app_id)
+        match kind:
+                BoxArtProvider.LAYOUT.ICON:
+                        return folder.path_join("icon.png")
+                BoxArtProvider.LAYOUT.BACKGROUND:
+                        return folder.path_join("background.png")
+        return ""
+```
+
+The library is registered when its node is ready, and it is unregistered together with its
+games when the node leaves the scene tree. Set `library_id` before that, and call `super()` if
+you override `_init`.
+
+To provide artwork for games of other libraries, write a [Box Art plugin](boxart_plugin.md).
+
+## Settings of games
+
+Settings of a game are saved in the section `game.<ID>` of `settings.cfg`. Use
+`SettingsManager.get_library_value` and `set_library_value` instead of the name of the section.
+
+Old versions used the name of the game in lower case. These sections are still read, but only
+if no other game in the library has that name. Otherwise they are ignored, because it is not
+known which game they belong to. Keys that end with a library, like `command.steam`, are only
+compared with games of that library. The old values are copied when a setting of the game is
+changed for the first time. The old section is never changed.

@@ -142,7 +142,7 @@ Focus the entry that quits the running game
 void **focus_launched**()
 
 
-Focus the game that was launched last
+Focus the game that was launched or resumed last
 ### `turn_off()`
 
 

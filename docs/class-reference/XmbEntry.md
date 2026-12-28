@@ -8,6 +8,7 @@ A category, an item, or an item of a submenu
 | Type | Name | Default |
 | ---- | ---- | ------- |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [title](./#title) |  |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [id](./#id) |  |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [subtitle](./#subtitle) |  |
 | [StringName](https://docs.godotengine.org/en/stable/classes/class_stringname.html) | [icon](./#icon) |  |
 | [StringName](https://docs.godotengine.org/en/stable/classes/class_stringname.html) | [badge](./#badge) |  |
@@ -22,6 +23,7 @@ A category, an item, or an item of a submenu
 
 | Returns | Signature |
 | ------- | --------- |
+| [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [get_key](./#get_key)() |
 | [XmbEntry](../XmbEntry) | [create](./#create)(entry_title: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), entry_icon: [StringName](https://docs.godotengine.org/en/stable/classes/class_stringname.html), entry_subtitle: [String](https://docs.godotengine.org/en/stable/classes/class_string.html) = "", entry_children: [XmbEntry[]](../XmbEntry) = []) |
 
 
@@ -38,6 +40,13 @@ A category, an item, or an item of a submenu
 !!! note
     There is currently no description for this property. Please help us by contributing one!
 
+### `id`
+
+
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) id
+
+
+Tells entries with the same title apart, for example games
 ### `subtitle`
 
 
@@ -108,6 +117,13 @@ Returns the entries of the options menu, or is empty if there is no such menu
 
 ## Method Descriptions
 
+### `get_key()`
+
+
+[String](https://docs.godotengine.org/en/stable/classes/class_string.html) **get_key**()
+
+
+Returns the text that the entry is found by after the entries were replaced
 ### `create()`
 
 

@@ -4,6 +4,10 @@ nav:
   - ./ActionStartPowerStation.md
   - ./ActionTurboTakeover.md
   - ./AppLifecycleHook.md
+  - ./ArtworkCache.md
+  - ./ArtworkCache.Entry.md
+  - ./ArtworkCache.Load.md
+  - ./ArtworkRequest.md
   - ./AudioManager.md
   - ./BackInputHandler.md
   - ./BehaviorNode.md
@@ -15,8 +19,6 @@ nav:
   - ./BluezInstance.md
   - ./BoxArtManager.md
   - ./BoxArtProvider.md
-  - ./ControllerInstance.md
-  - ./ControllerMode.md
   - ./CPU.md
   - ./CPUCore.md
   - ./Cache.md
@@ -29,6 +31,8 @@ nav:
   - ./Command.md
   - ./ComponentTextInput.md
   - ./CompositeDevice.md
+  - ./ControllerInstance.md
+  - ./ControllerMode.md
   - ./Cpu.md
   - ./CpuCore.md
   - ./CustomLogger.md
@@ -61,9 +65,9 @@ nav:
   - ./FocusSetter.md
   - ./FocusStack.md
   - ./GameCard.md
+  - ./GameResolution.md
   - ./GamepadDevice.md
   - ./GamepadMapper.md
-  - ./GameResolution.md
   - ./Gamescope.md
   - ./GamescopeInstance.md
   - ./GamescopeXWayland.md
@@ -189,9 +193,9 @@ nav:
   - ./SearchBar.md
   - ./SelectableText.md
   - ./SemanticVersion.md
-  - ./SettingsManager.md
   - ./SessionBackdrop.md
   - ./SessionHost.md
+  - ./SettingsManager.md
   - ./SharedThread.md
   - ./SharedThread.ExecutingTask.md
   - ./SharedThread.ScheduledTask.md
@@ -254,6 +258,7 @@ nav:
   - ./XmbMenuItem.md
   - ./XmbMenuView.md
   - ./XmbMotion.md
+  - ./XmbMotion.Track.md
   - ./XmbNavigator.md
   - ./XmbOptionsMenu.md
   - ./XmbOptionsPage.md
