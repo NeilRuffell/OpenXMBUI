@@ -19,10 +19,6 @@ if [[ $1 == "turbo_takeover" ]]; then
 	turbo_takeover "$2"
 fi
 
-if [[ $1 == "startInputPlumber" ]]; then
-	systemctl enable --now inputplumber
-fi
-
 if [[ $1 == "startPowerStation" ]]; then
 	systemctl enable --now powerstation
 fi

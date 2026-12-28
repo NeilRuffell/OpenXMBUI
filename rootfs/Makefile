@@ -29,8 +29,9 @@ install: ## Install OpenXMBUI (default: ~/.local)
 		$(PREFIX)/share/openxmbui/openxmbui.$(ARCH)
 	install -Dm644 usr/share/openxmbui/openxmbui.pck \
 		$(PREFIX)/share/openxmbui/openxmbui.pck
-	install -Dm755 usr/share/openxmbui/reaper \
-		$(PREFIX)/share/openxmbui/reaper
+	install -Dm755 -t $(PREFIX)/share/openxmbui \
+		usr/share/openxmbui/reaper \
+		usr/share/openxmbui/controller-broker
 	setcap 'cap_sys_nice=eip' $(PREFIX)/share/openxmbui/openxmbui.$(ARCH) || true
 	mkdir -p $(PREFIX)/share/openxmbui/scripts
 	install -Dm755 usr/share/openxmbui/scripts/manage_input \
@@ -55,6 +56,7 @@ uninstall: ## Uninstall OpenXMBUI
 	rm -rf $(PREFIX)/share/openxmbui/openxmbui.$(ARCH)
 	rm -rf $(PREFIX)/share/openxmbui/openxmbui.pck
 	rm -rf $(PREFIX)/share/openxmbui/reaper
+	rm -rf $(PREFIX)/share/openxmbui/controller-broker
 	rm -rf $(PREFIX)/share/openxmbui/*.so
 	rm -rf $(PREFIX)/lib/systemd/user/openxmbui-sysext-updater.service
 	rm -rf $(PREFIX)/lib/systemd/user/openxmbui-overlay-mode.service

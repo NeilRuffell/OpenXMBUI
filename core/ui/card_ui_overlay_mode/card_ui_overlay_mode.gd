@@ -65,6 +65,9 @@ var logger := Log.get_logger("Main", Log.LEVEL.INFO)
 
 ## Sets up overlay mode.
 func _init():
+	# This mode runs beside another launcher, which InputPlumber takes the input from
+	input_plumber.connect_service()
+
 	# Discover the OpenGamepadUI window ID
 	if xwayland_ogui:
 		var ogui_windows := xwayland_ogui.get_windows_for_pid(PID)

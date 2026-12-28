@@ -7,7 +7,7 @@ class_name MinimalShell
 ## a list of apps to launch, and an overlay for the running app.
 
 var gamescope := load("res://core/systems/gamescope/gamescope.tres") as GamescopeInstance
-var input_plumber := load("res://core/systems/input/input_plumber.tres") as InputPlumberInstance
+var controllers := load("res://core/systems/input/controllers.tres") as ControllerInstance
 var launch_manager := load("res://core/global/launch_manager.tres") as LaunchManager
 var library_manager := load("res://core/global/library_manager.tres") as LibraryManager
 var state_machine := load("res://assets/state/state_machines/global_state_machine.tres") as StateMachine
@@ -100,9 +100,9 @@ func _update_status() -> void:
 	var displays := PackedStringArray()
 	for xwayland in gamescope.get_xwaylands():
 		displays.append(xwayland.name)
-	status.text = "Gamescope: {0}\nInputPlumber: {1}\nLibrary: {2} apps\nRunning: {3}".format([
+	status.text = "Gamescope: {0}\nControllers: {1}\nLibrary: {2} apps\nRunning: {3}".format([
 		", ".join(displays),
-		"running" if input_plumber.is_running() else "not running",
+		controllers.get_controllers().size(),
 		app_list.get_child_count(),
 		launch_manager.get_running().size(),
 	])

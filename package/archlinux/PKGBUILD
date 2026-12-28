@@ -8,10 +8,11 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/NeilRuffell/OpenXMBUI"
 license=('GPL')
 depends=('glibc' 'gcc-libs' 'libx11' 'libxres' 'libxcb' 'libxext' 'libxau'
-  'libxdmcp' 'gamescope' 'vulkan-tools' 'inputplumber'
+  'libxdmcp' 'gamescope' 'vulkan-tools'
   'mesa-utils'
 )
-optdepends=('firejail' 'bubblewrap' 'wireplumber' 'networkmanager' 'bluez' 'dbus' 'powerstation')
+optdepends=('firejail' 'bubblewrap' 'wireplumber' 'networkmanager' 'bluez' 'dbus' 'powerstation'
+  'inputplumber: overlay mode')
 provides=('openxmbui')
 conflicts=('openxmbui-git')
 source_x86_64=(openxmbui-v${pkgver}.tar.gz::https://github.com/NeilRuffell/OpenXMBUI/releases/download/v${pkgver}/openxmbui-x86_64.tar.gz)

@@ -66,7 +66,7 @@ This is a Godot 4 project using GDScript with GDExtension modules written in Rus
   ```bash
   make test GODOT_ARGS="-gtest=res://path/to/test_file.gd"
   ```
-  Example: `make test GODOT_ARGS="--gtest res://core/systems/input/input_plumber_test.gd"`
+- **Test the controller module**: `cd extensions && cargo test -p controller` - Uses simulated controllers
 - **Clean**: `make clean` - Removes build artifacts
 - **Import Assets**: `make import` - Imports project assets (required after code changes)
 - **Development Server**: `make edit` - Opens project in Godot editor

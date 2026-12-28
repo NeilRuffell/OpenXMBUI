@@ -62,6 +62,19 @@ static func get_reaper_command() -> String:
 	return ""
 
 
+## Returns the absolute path of a program that was built together with 'reaper', or an empty
+## string if it does not exist
+static func get_program(program: String) -> String:
+	var reaper := get_reaper_command()
+	if reaper.is_empty():
+		return ""
+	# Apps start in another working directory, so the path has to be absolute
+	var directory := DirAccess.open(reaper.get_base_dir())
+	if not directory or not directory.file_exists(program):
+		return ""
+	return directory.get_current_dir().path_join(program)
+
+
 # Returns the directories that `make build` writes the 'reaper' binary to for the
 # given Godot architecture name. The profile matching the running build is first.
 static func _get_build_paths(arch: String, is_debug: bool) -> PackedStringArray:

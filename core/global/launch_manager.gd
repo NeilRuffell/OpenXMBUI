@@ -31,6 +31,8 @@ class_name LaunchManager
 
 signal all_apps_stopped()
 signal app_launched(app: RunningApp)
+## Emitted when an app was not started, because it would have access to the real controllers
+signal launch_refused(app: LibraryLaunchItem)
 signal app_stopped(app: RunningApp)
 signal app_switched(from: RunningApp, to: RunningApp)
 signal app_lifecycle_progressed(progress: float, type: AppLifecycleHook.TYPE)
@@ -53,6 +55,8 @@ var _xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
 var _xwayland_ogui := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_OGUI)
 var _xwayland_game := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_GAME)
 var game_resolution := GameResolution.new()
+## Apps are launched in its sandbox
+var controllers := load("res://core/systems/input/controllers.tres") as ControllerInstance
 var _sandbox := Sandbox.get_sandbox()
 var _current_app: RunningApp
 var _pid_to_windows := {}
@@ -216,9 +220,21 @@ func setup(input_manager: InputManager):
 	set_gamepad_profile("")
 
 
+# Apps must never get input that is meant for the user interface
+func _can_launch(app: LibraryLaunchItem) -> bool:
+	if not controllers.is_running() or controllers.is_available():
+		return true
+	logger.error("Not launching", app.name, "because controllers can not be isolated")
+	launch_refused.emit(app)
+	return false
+
+
 ## Launches the given application and switches to the in-game state. Returns a
-## [RunningApp] instance of the application.
+## [RunningApp] instance of the application, or null if it can not be launched.
 func launch(app: LibraryLaunchItem) -> RunningApp:
+	if not _can_launch(app):
+		return null
+
 	# Create a running app from the launch item
 	var running_app := _launch(app)
 
@@ -279,8 +295,12 @@ func _apply_resolution(app: LibraryLaunchItem) -> void:
 		logger.warn("Unable to use the chosen resolution for", app.name, "-", error_string(error))
 
 
-## Launches the given app in the background. Returns the [RunningApp] instance.
+## Launches the given app in the background. Returns the [RunningApp] instance, or null if
+## it can not be launched.
 func launch_in_background(app: LibraryLaunchItem) -> RunningApp:
+	if not _can_launch(app):
+		return null
+
 	# Start the application
 	var running_app := _launch(app)
 	running_app.start()
@@ -399,6 +419,11 @@ func _launch(app: LibraryLaunchItem) -> RunningApp:
 	command.append_array(sandbox)
 	command.append(cmd)
 	command.append_array(args)
+	var launcher := controllers.get_launch_command()
+	if not launcher.is_empty():
+		command.push_front(exec)
+		command = Array(launcher.slice(1)) + command
+		exec = launcher[0]
 	logger.info("Launching game with command: {0} {1}".format([exec, str(command)]))
 
 	# Create the running app instance, but do not start it yet.

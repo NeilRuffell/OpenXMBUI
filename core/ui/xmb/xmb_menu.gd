@@ -20,7 +20,7 @@ const NO_CONTENT := "No content available."
 var audio_manager := load("res://core/global/audio_manager.tres") as AudioManager
 var display_manager := load("res://core/global/display_manager.tres") as DisplayManager
 var hardware_manager := load("res://core/systems/hardware/hardware_manager.tres") as HardwareManager
-var input_plumber := load("res://core/systems/input/input_plumber.tres") as InputPlumberInstance
+var controllers := load("res://core/systems/input/controllers.tres") as ControllerInstance
 var launch_manager := load("res://core/global/launch_manager.tres") as LaunchManager
 var library_manager := load("res://core/global/library_manager.tres") as LibraryManager
 var platform := load("res://core/global/platform.tres") as Platform
@@ -34,7 +34,7 @@ var _session: SessionHost
 var _launched_title := ""
 var _games := XmbEntry.create("Game", &"game")
 var _visible_games := _create_setting("Visible Games", "Selects the games that are shown in the Game category.")
-var _controllers := _create_setting("Controllers", "Shows the connected controllers.")
+var _controllers := _create_setting("Controllers", "Selects the controllers that are used here instead of the desktop.")
 var _volume := _create_setting("Volume", "Sets the volume of the current output device.")
 var _output_device := _create_setting("Output Device", "Sets the device that plays the sound.")
 
@@ -50,10 +50,10 @@ func _init(navigator: XmbNavigator, session: SessionHost) -> void:
 	library_manager.library_loaded.connect(_on_library_changed.unbind(1))
 	library_manager.library_item_removed.connect(_on_library_changed.unbind(1))
 	launch_manager.app_launched.connect(_on_app_launched)
+	launch_manager.launch_refused.connect(_on_launch_refused.unbind(1))
 	launch_manager.app_stopped.connect(_on_app_stopped.unbind(1))
-	Input.joy_connection_changed.connect(_update_controllers.unbind(2))
-	input_plumber.composite_device_added.connect(_update_controllers.unbind(1))
-	input_plumber.composite_device_removed.connect(_update_controllers.unbind(1))
+	controllers.controllers_changed.connect(_update_controllers)
+	controllers.readers_changed.connect(_update_controllers)
 	audio_manager.volume_changed.connect(_update_volume.unbind(1))
 	_on_library_changed()
 	_update_controllers()
@@ -285,6 +285,11 @@ func _launch(item: LibraryItem) -> void:
 	launch_manager.launch(item.launch_items[0])
 
 
+func _on_launch_refused() -> void:
+	var information: Array[XmbEntry] = [_create_information("Error", "The controllers can not be isolated on this system.")]
+	information_requested.emit(information)
+
+
 func _get_visibility(item: LibraryItem) -> String:
 	return "Hidden" if item.is_hidden else "Shown"
 
@@ -302,17 +307,21 @@ func _toggle_visibility(item: LibraryItem) -> void:
 
 
 func _update_controllers() -> void:
-	var names := PackedStringArray()
-	if input_plumber.is_running():
-		for device in input_plumber.get_composite_devices():
-			names.append(device.name)
-	else:
-		for id in Input.get_connected_joypads():
-			names.append(Input.get_joy_name(id))
 	var entries: Array[XmbEntry] = []
-	for controller in names:
-		entries.append(XmbEntry.create(controller, &"game"))
+	for controller: Dictionary in controllers.get_controllers():
+		if controller["is_virtual"]:
+			continue
+		var entry := XmbEntry.create(controller["name"], &"game", "Hold the PS button to use a released controller again.")
+		entry.value = "In Use" if controller["is_acquired"] else "Released"
+		entry.action = controllers.set_released.bind(controller["id"], controller["is_acquired"])
+		entries.append(entry)
 	_controllers.value = str(entries.size())
+	# The system does not prevent this, so the user has to close them
+	var readers := controllers.get_readers()
+	if not readers.is_empty() and not entries.is_empty():
+		var shared := _create_information("Also Used on the Desktop By", ", ".join(readers))
+		shared.subtitle = "These applications receive the PS button as well."
+		entries.append(shared)
 	_navigator.set_children(_controllers, entries)
 
 

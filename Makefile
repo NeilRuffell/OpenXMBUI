@@ -270,7 +270,8 @@ rootfs: build/openxmbui.$(TARGET_ARCH)
 	cp -r build/*.$(TARGET_ARCH).so $(ROOTFS)/usr/share/openxmbui
 	cp -r build/openxmbui.$(TARGET_ARCH) $(ROOTFS)/usr/share/openxmbui
 	cp -r build/openxmbui.pck $(ROOTFS)/usr/share/openxmbui
-	cp ./extensions/target/$(TARGET_ARCH)-unknown-linux-gnu/release/reaper $(ROOTFS)/usr/share/openxmbui
+	cd ./extensions/target/$(TARGET_ARCH)-unknown-linux-gnu/release && \
+		cp reaper controller-broker $(abspath $(ROOTFS))/usr/share/openxmbui
 	touch $(ROOTFS)/.gdignore
 
 

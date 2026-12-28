@@ -3,7 +3,7 @@ class_name SessionHost
 
 ## Hosts everything that does not depend on the user interface
 ##
-## The [SessionHost] owns the nodes that drive Gamescope, InputPlumber, the
+## The [SessionHost] owns the nodes that drive Gamescope, controllers, the
 ## library, plugins and system services, and decides whether the launcher or the
 ## running app has input. The user interface is a separate scene, called a shell,
 ## that is mounted with [method mount_shell].[br][br]
@@ -21,12 +21,13 @@ signal app_visible_changed(is_visible: bool)
 
 ## How long apps have to exit during a shutdown before they are killed
 const SHUTDOWN_TIMEOUT_MSEC := 10000
+const CONTROLLER_PROGRAM := "controller-broker"
 
 var platform := load("res://core/global/platform.tres") as Platform
 var gamescope := load("res://core/systems/gamescope/gamescope.tres") as GamescopeInstance
 var library_manager := load("res://core/global/library_manager.tres") as LibraryManager
 var settings_manager := load("res://core/global/settings_manager.tres") as SettingsManager
-var input_plumber := load("res://core/systems/input/input_plumber.tres") as InputPlumberInstance
+var controllers := load("res://core/systems/input/controllers.tres") as ControllerInstance
 var launch_manager := load("res://core/global/launch_manager.tres") as LaunchManager
 
 # These are active for as long as they are loaded
@@ -108,7 +109,17 @@ func _ready() -> void:
 		_xwayland_primary.focused_window_updated.connect(_update_app_visible.unbind(2))
 		_xwayland_primary.focused_app_updated.connect(_update_app_visible.unbind(2))
 	library_manager.reload_library()
-	_setup_input_plumber()
+
+
+# Services like Steam already need the controllers when they start
+func _enter_tree() -> void:
+	if controllers.start(Reaper.get_program(CONTROLLER_PROGRAM)) != OK:
+		logger.error("Unable to use controllers. Apps can not be launched.")
+
+
+# Without this, controllers are only released when the process ends
+func _exit_tree() -> void:
+	controllers.stop()
 
 
 ## Add the given user interface to the session. This should be called before the
@@ -130,8 +141,6 @@ func shutdown() -> void:
 	await _stop_apps(Reaper.SIG.TERM)
 	await _stop_apps(Reaper.SIG.KILL)
 
-	# Without this, InputPlumber keeps input from reaching other applications
-	input_plumber.set_intercept_mode(InputPlumberInstance.INTERCEPT_MODE_NONE)
 	get_tree().quit()
 
 
@@ -215,27 +224,10 @@ func _update_app_visible() -> void:
 	app_visible_changed.emit(is_app_visible)
 
 
-func _setup_input_plumber() -> void:
-	# Enable InputPlumber management of all supported input devices
-	input_plumber.manage_all_devices = true
-
-	# Setup inputplumber to receive guide presses.
-	input_plumber.set_intercept_mode(InputPlumberInstance.INTERCEPT_MODE_ALL)
-	input_plumber.set_intercept_activation(PackedStringArray(["Gamepad:Button:Guide"]), "Gamepad:Button:Guide")
-
-	# Sets the intercept mode and intercept activation keys on new devices.
-	var on_device_changed := func(device: CompositeDevice):
-		var intercept_mode := input_plumber.intercept_mode
-		logger.debug("Setting intercept mode to: " + str(intercept_mode))
-		device.intercept_mode = intercept_mode
-		device.set_intercept_activation(PackedStringArray(["Gamepad:Button:Guide"]), "Gamepad:Button:Guide")
-	input_plumber.composite_device_added.connect(on_device_changed)
-
-
 # Invoked when the in-game state was entered
 func _on_game_state_entered(_from: State) -> void:
-	# Pass all gamepad input to the game
-	input_plumber.set_intercept_mode(InputPlumberInstance.INTERCEPT_MODE_PASS)
+	# Give controller input to the game
+	controllers.is_capturing = false
 
 	# Turn off gamescope blur effect
 	_set_blur(GamescopeXWayland.BLUR_MODE_OFF)
@@ -247,8 +239,8 @@ func _on_game_state_entered(_from: State) -> void:
 
 # Invoked when the in-game state is exited
 func _on_game_state_exited(to: State) -> void:
-	# Intercept all gamepad input when not in-game
-	input_plumber.set_intercept_mode(InputPlumberInstance.INTERCEPT_MODE_ALL)
+	# Keep controller input from the game
+	controllers.is_capturing = true
 
 	# The on-screen keyboard types into the running app, so the app keeps its focus
 	if to == popup_state and popup_state_machine.current_state() == osk_state:

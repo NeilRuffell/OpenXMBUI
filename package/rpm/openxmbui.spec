@@ -29,6 +29,7 @@ make install PREFIX=%{buildroot}%{_prefix} INSTALL_PREFIX=%{_prefix} ARCH=%{_arc
 /usr/bin/openxmbui
 /usr/share/openxmbui/*.so
 /usr/share/openxmbui/reaper
+/usr/share/openxmbui/controller-broker
 /usr/share/openxmbui/scripts/*
 /usr/share/openxmbui/openxmbui.%{_arch}
 /usr/share/openxmbui/openxmbui.pck
