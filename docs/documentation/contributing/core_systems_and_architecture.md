@@ -111,6 +111,28 @@ client may need an answer, for example about saves. `steam-session run` follows 
 the log of the client. Only while Steam waits for the user, the first window that appears is
 assigned to the game, which shows it. Progress windows, menus and notifications stay hidden.
 
+Steam can not cancel a launch, and preparing shaders can take minutes. If the user quits a game
+before it exists, `steam-session run` ends at once. The library then starts `steam-session
+cancel`, which follows this launch in the log and asks the game to exit if it still starts. It
+ends when the launch does, or with the client. If the user launches the game again before that,
+`run` takes the launch back. Files in the runtime directory say who is responsible, and only
+one process can rename them (`pending.rs`).
+
+Quitting a game asks its processes to exit. Quitting a second time runs `steam-session kill`,
+which ends everything below the process that Steam started for the game, but not the client.
+There is no time limit after which a game is ended by force.
+
+This has some limits. A cancelled game can appear for a moment before it exits. If it ignores
+the request, it keeps running until the user selects it again and quits it twice. A launch that
+waits for an answer stays pending until the game is launched again or the client ends. Processes
+that a game starts outside of its own process tree are not ended.
+
+Games that the user has added to Steam are read from `shortcuts.vdf`. Their app IDs use all
+32 bits, and the game ID for `steam://rungameid/` is `app ID << 32 | 0x02000000`. The library
+identifies games by name, so further games with the same name in Steam get a number. If the
+file is damaged, the shortcuts before the damage are kept and the log says so. A path to
+Gamescope in launch options, like `/usr/bin/gamescope`, is not replaced and starts a second one.
+
 #### Wayland
 
 Gamescope removes `WAYLAND_DISPLAY`, but Wayland libraries then look for `wayland-0`, which is
