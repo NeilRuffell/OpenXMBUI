@@ -106,16 +106,16 @@ func _on_search(text: String):
 	# If the text is empty, set all items to visible
 	if text == "":
 		for tab_num in _library:
-			for item_name in _library[tab_num]:
-				var item: Control = _library[tab_num][item_name]
+			for item_id in _library[tab_num]:
+				var item: Control = _library[tab_num][item_id]
 				item.visible = true
 		return
 		
 	# TODO: Fuzzy searching?
 	for tab_num in _library:
-		for item_name in _library[tab_num]:
-			var item: Control = _library[tab_num][item_name]
-			if (item_name as String).to_lower().contains(text):
+		for item_id in _library[tab_num]:
+			var item := _library[tab_num][item_id] as GameCard
+			if item.library_item.name.to_lower().contains(text):
 				item.visible = true
 				continue
 			item.visible = false
@@ -133,19 +133,19 @@ func _reload_library() -> void:
 	
 	# If the library has been loaded before, check for removed items
 	if _library.size() > 0:
-		var card_names := _library[available_tab_idx].keys() as Array
+		var card_ids := _library[available_tab_idx].keys() as Array
 
 		# Delete any library cards that no longer exist in the library
-		for card_name in card_names:
-			if library_manager.has_app(card_name):
+		for card_id: String in card_ids:
+			if library_manager.get_app(card_id):
 				continue
-			var card := _library[available_tab_idx][card_name] as Control
-			_library[available_tab_idx].erase(card_name)
+			var card := _library[available_tab_idx][card_id] as Control
+			_library[available_tab_idx].erase(card_id)
 			
-			if not card_name in _library[installed_tab_idx]:
+			if not card_id in _library[installed_tab_idx]:
 				continue
-			card = _library[installed_tab_idx][card_name] as Control
-			_library[installed_tab_idx].erase(card_name)
+			card = _library[installed_tab_idx][card_id] as Control
+			_library[installed_tab_idx].erase(card_id)
 			card.queue_free()
 
 	# Populate the installed games grid
@@ -186,8 +186,8 @@ func _populate_grid(grid: HFlowContainer, library_items: Array, tab_num: int):
 			continue
 		
 		# If the card node already exists, move it to the correct place
-		if tab_num in _library and item.name in _library[tab_num]:
-			var card := _library[tab_num][item.name] as GameCard
+		if tab_num in _library and item._id in _library[tab_num]:
+			var card := _library[tab_num][item._id] as GameCard
 			grid.move_child(card, i)
 			continue
 		
@@ -200,7 +200,7 @@ func _populate_grid(grid: HFlowContainer, library_items: Array, tab_num: int):
 		
 		# Listen for library item removed events
 		var on_removed := func():
-			_library[tab_num].erase(item.name)
+			_library[tab_num].erase(item._id)
 		item.removed_from_library.connect(on_removed)
 		item.hidden.connect(on_removed)
 		
@@ -210,16 +210,16 @@ func _populate_grid(grid: HFlowContainer, library_items: Array, tab_num: int):
 		# Keep track of all the library items so we can search them.
 		if not tab_num in _library:
 			_library[tab_num] = {}
-		_library[tab_num][item.name] = card
+		_library[tab_num][item._id] = card
 
 
 # When an install is queued, connect signals to show a progress bar on the library
 # card.
 func _on_install_queued(req: InstallManager.Request) -> void:
 	for tab_num in _library.keys():
-		if not req.item.name in _library[tab_num]:
+		if not req.item.get_library_item_id() in _library[tab_num]:
 			continue
-		var card := _library[tab_num][req.item.name] as GameCard
+		var card := _library[tab_num][req.item.get_library_item_id()] as GameCard
 		card.value = 0
 		card.show_progress = true
 		var on_progress := func(progress: float):
@@ -244,10 +244,10 @@ func _on_uninstalled(req: InstallManager.Request) -> void:
 		return
 	if not tab_num in _library:
 		return
-	if not req.item.name in _library[tab_num]:
+	if not req.item.get_library_item_id() in _library[tab_num]:
 		return
-	var card: Control = _library[tab_num][req.item.name]
-	_library[tab_num].erase(req.item.name)
+	var card: Control = _library[tab_num][req.item.get_library_item_id()]
+	_library[tab_num].erase(req.item.get_library_item_id())
 	if tab_num in _current_selection and _current_selection[tab_num] == card:
 		_current_selection.erase(tab_num)
 	card.queue_free()

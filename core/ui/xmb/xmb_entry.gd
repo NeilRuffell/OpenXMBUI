@@ -6,6 +6,8 @@ class_name XmbEntry
 signal value_changed
 
 var title: String
+## Tells entries with the same title apart, for example games
+var id: String
 ## Shown below the title while the entry is focused
 var subtitle: String
 ## Name of the icon in [XmbIcon]
@@ -28,6 +30,11 @@ var default_index := 0
 var action: Callable
 ## Returns the entries of the options menu, or is empty if there is no such menu
 var get_options: Callable
+
+
+## Returns the text that the entry is found by after the entries were replaced
+func get_key() -> String:
+	return id if not id.is_empty() else title
 
 
 static func create(entry_title: String, entry_icon: StringName, entry_subtitle := "", entry_children: Array[XmbEntry] = []) -> XmbEntry:

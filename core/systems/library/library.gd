@@ -32,8 +32,10 @@ signal move_progressed(item: LibraryLaunchItem, percent_completed: float)
 var LibraryManager := load("res://core/global/library_manager.tres") as LibraryManager # TODO: Remove this
 var library_manager := load("res://core/global/library_manager.tres") as LibraryManager
 
-## Unique identifier for the library
+## Unique identifier for the library. It is part of the ID of every game, so it must not change.
 @export var library_id: String
+## Name of the library that is shown to the user
+@export var library_name: String
 ## Optional store that this library is linked to
 @export var store_id: String
 ## Icon for library provider
@@ -75,6 +77,11 @@ func _ready() -> void:
 ##     [/codeblock]
 func get_library_launch_items() -> Array[LibraryLaunchItem]:
 	return []
+
+
+## Returns the name that is shown to the user
+func get_library_name() -> String:
+	return library_name if not library_name.is_empty() else library_id.capitalize()
 
 
 ## Returns an array of available install locations for this library provider.

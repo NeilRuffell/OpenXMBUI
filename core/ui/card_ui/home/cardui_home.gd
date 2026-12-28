@@ -113,14 +113,11 @@ func _input(event: InputEvent) -> void:
 # When an install is queued, connect signals to show a progress bar on the library
 # card.
 func _on_install_queued(req: InstallManager.Request) -> void:
-	if not req.item.name in recent_apps:
-		return
 	# Find the card
-	var node := container.find_child(req.item.name, false)
-	if not node is GameCard:
+	var node = card_nodes.get(req.item.get_library_item_id())
+	if not is_instance_valid(node):
 		return
 	var card := node as GameCard
-	var item := LibraryManager.get_app_by_name(req.item.name)
 	card.value = 0
 	card.show_progress = true
 	var on_progress := func(progress: float):
@@ -139,7 +136,7 @@ func _on_library_item_changed(item: LibraryItem) -> void:
 		_update_library_deck()
 		library_deck.timer.start()
 	update_deck.call_deferred()
-	if not item.name in recent_apps:
+	if not item._id in recent_apps and not item.name in recent_apps:
 		return
 	logger.debug("Recent app changed: " + item.name)
 	queue_refresh()
@@ -150,10 +147,9 @@ func _update_recent_apps() -> void:
 
 	# Get the list of recent apps from LaunchManager
 	var items: Array[LibraryItem] = []
-	for n in recent_apps:
-		var name: String = n
-		var library_item: LibraryItem = LibraryManager.get_app_by_name(name)
-		if library_item == null:
+	for entry: String in recent_apps:
+		var library_item := LaunchManager.find_recent_app(entry)
+		if library_item == null or library_item in items:
 			continue
 		items.append(library_item)
 		
@@ -246,21 +242,21 @@ func _build_card(item: LibraryItem) -> GameCard:
 # Populates the given grid with library items
 func _repopulate_grid(grid: HBoxContainer, library_items: Array[LibraryItem]) -> void:
 	logger.debug("Repopulating grid: " + grid.name)
-	# Create an array of library item names
-	var item_names := PackedStringArray()
+	# Create an array of library item IDs
+	var item_ids := PackedStringArray()
 	for item in library_items:
-		item_names.append(item.name)
+		item_ids.append(item._id)
 	
 	# Clear any old grid items
-	for card_name in card_nodes.keys():
-		if card_name in item_names:
+	for card_id: String in card_nodes.keys():
+		if card_id in item_ids:
 			continue
-		if not is_instance_valid(card_nodes[card_name]):
+		if not is_instance_valid(card_nodes[card_id]):
 			continue
-		logger.debug("Game " + card_name + " no longer exists in library. Removing.")
-		var card_to_remove := card_nodes[card_name] as Control
+		logger.debug("Game " + card_id + " no longer exists in library. Removing.")
+		var card_to_remove := card_nodes[card_id] as Control
 		card_to_remove.queue_free()
-		card_nodes.erase(card_name)
+		card_nodes.erase(card_id)
 	
 	# Organize posters by recently played
 	var i: int = 0
@@ -268,11 +264,11 @@ func _repopulate_grid(grid: HBoxContainer, library_items: Array[LibraryItem]) ->
 		var card: Control
 		
 		# Build a card for each library item if one does not exist
-		if item.name in card_nodes and is_instance_valid(card_nodes[item.name]):
-			card = card_nodes[item.name]
+		if item._id in card_nodes and is_instance_valid(card_nodes[item._id]):
+			card = card_nodes[item._id]
 		else:
 			card = await _build_card(item) as Control
-			card_nodes[item.name] = card
+			card_nodes[item._id] = card
 			
 			# Add the poster to the grid
 			grid.add_child(card)

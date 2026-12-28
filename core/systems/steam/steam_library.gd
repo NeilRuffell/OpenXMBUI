@@ -197,12 +197,13 @@ func _on_app_stopped(app: RunningApp) -> void:
 	_run_for_game("cancel", app.launch_item)
 
 
-## Create an item that opens the controller settings of the given game in Steam. It has the
-## name of the game, so the menu returns to the game afterwards.
+## Create an item that opens the controller settings of the given game in Steam. It belongs
+## to the game, so the menu returns to the game afterwards.
 func create_input_settings_item(game: LibraryLaunchItem) -> LibraryLaunchItem:
 	var item := LibraryLaunchItem.new()
 	item._provider_id = library_id
 	item.provider_app_id = CONFIGURATOR_ID
+	item.library_item_id = game.get_library_item_id()
 	item.name = game.name
 	_configurator_app_id = item.get_app_id()
 	item.command = _program

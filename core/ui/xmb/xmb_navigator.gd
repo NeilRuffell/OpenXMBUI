@@ -30,12 +30,12 @@ func set_categories(entries: Array[XmbEntry], index: int) -> void:
 
 
 ## Replace the children of the given entry. This closes its submenus. The focus stays
-## on the child with the same title.
+## on the child with the same key, see [method XmbEntry.get_key].
 func set_children(entry: XmbEntry, children: Array[XmbEntry]) -> void:
-	var focused := entry.children[get_entry_index(entry)].title if not entry.children.is_empty() else ""
+	var focused := entry.children[get_entry_index(entry)].get_key() if not entry.children.is_empty() else ""
 	entry.children = children
 	_indices.erase(entry)
-	_set_focused_title(entry, focused)
+	_set_focused_key(entry, focused)
 	var depth := _path.find(entry)
 	if depth < 0:
 		return
@@ -81,17 +81,17 @@ func move_category(direction: int) -> void:
 	category_changed.emit(from, to)
 
 
-## Close all submenus and focus the item with the given title in a category
-func focus_item(index: int, title: String) -> void:
+## Close all submenus and focus the item with the given key in a category
+func focus_item(index: int, key: String) -> void:
 	category_index = index
 	_path = [categories[index]]
-	_set_focused_title(categories[index], title)
+	_set_focused_key(categories[index], key)
 	reset.emit()
 
 
-func _set_focused_title(entry: XmbEntry, title: String) -> void:
+func _set_focused_key(entry: XmbEntry, key: String) -> void:
 	for i in entry.children.size():
-		if entry.children[i].title == title:
+		if entry.children[i].get_key() == key:
 			_indices[entry] = i
 			return
 

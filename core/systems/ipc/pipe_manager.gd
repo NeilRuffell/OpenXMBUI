@@ -107,10 +107,15 @@ func _handle_run_cmd(args: Array[String]) -> void:
 		logger.warn("Unable to find game with name:", game_name)
 		return
 
+	# Several games can have this name, so use the provider that the user has selected for it
+	var old_provider_id := settings_manager.get_value("game." + game_name.to_lower(), "provider", "") as String
+	for app in library_manager.get_apps_by_name(game_name):
+		if app.has_launch_item(old_provider_id):
+			library_item = app
+
 	# Select the provider
 	var launch_item := library_item.launch_items[0] as LibraryLaunchItem
-	var section := "game.{0}".format([library_item.name.to_lower()])
-	var provider_id = settings_manager.get_value(section, "provider", "")
+	var provider_id = settings_manager.get_library_value(library_item, "provider", "")
 	if provider_id != "":
 		var p := library_item.get_launch_item(provider_id)
 		if p != null:

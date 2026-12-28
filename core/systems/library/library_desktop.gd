@@ -16,6 +16,7 @@ func _ready() -> void:
 
 func get_library_launch_items() -> Array:
 	var launch_items := []
+	var names := {}
 	for folder in desktop_folders:
 		logger.debug("Searching for .desktop files in: " + folder)
 		if not DirAccess.dir_exists_absolute(folder):
@@ -23,8 +24,12 @@ func get_library_launch_items() -> Array:
 			continue
 		var files := DirAccess.get_files_at(folder)
 		for file in files:
+			# Files in the folder of the user replace those of the system
+			if file in names:
+				continue
 			var launch_item := _desktop_file_to_launch_item("/".join([folder, file]))
 			if launch_item:
+				names[file] = true
 				launch_items.append(launch_item)
 	return launch_items
 

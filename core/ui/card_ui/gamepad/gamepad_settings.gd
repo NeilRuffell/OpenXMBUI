@@ -678,7 +678,7 @@ func _save_profile() -> void:
 		return
 
 	# Try to save the profile
-	var filename := library_item.name.sha256_text() + ".json"
+	var filename := library_item._id.sha256_text() + ".json"
 	var path := "/".join([USER_PROFILES, filename])
 	if profile.save(path) != OK:
 		logger.error("Failed to save gamepad profile to: " + path)
@@ -687,9 +687,8 @@ func _save_profile() -> void:
 		return
 
 	# Update the game settings to use this gamepad profile
-	var section := "game.{0}".format([library_item.name.to_lower()])
-	settings_manager.set_value(section, "gamepad_profile", path)
-	settings_manager.set_value(section, "gamepad_profile_target", self.profile_gamepad)
+	settings_manager.set_library_value(library_item, "gamepad_profile", path)
+	settings_manager.set_library_value(library_item, "gamepad_profile_target", self.profile_gamepad)
 	logger.debug("Saved gamepad profile to: " + path)
 	notify.text = "Gamepad profile saved"
 	notification_manager.show(notify)
@@ -697,9 +696,7 @@ func _save_profile() -> void:
 	# Update/reload the saved profile
 	#profile = ResourceLoader.load(path, "GamepadProfile", ResourceLoader.CACHE_MODE_IGNORE)
 	var running_app := launch_manager.get_current_app()
-	if running_app:
-		if running_app.launch_item.name != library_item.name:
-			pass
+	if running_app and running_app.launch_item.get_library_item_id() == library_item._id:
 		logger.debug("Reloading gamepad profile for running game")
 		launch_manager.set_gamepad_profile(path)
 

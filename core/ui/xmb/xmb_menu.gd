@@ -31,8 +31,8 @@ var logger := Log.get_logger("XmbMenu", Log.LEVEL.INFO)
 
 var _navigator: XmbNavigator
 var _session: SessionHost
-# Title of the game that was launched last
-var _launched_title := ""
+# ID of the game that was launched or resumed last
+var _launched_id := ""
 var _games := XmbEntry.create("Game", &"game")
 var _visible_games := _create_setting("Visible Games", "Selects the games that are shown in the Game category.")
 var _controllers := _create_setting("Controllers", "Selects the controllers that are used here instead of the desktop.")
@@ -56,7 +56,7 @@ func _init(navigator: XmbNavigator, session: SessionHost) -> void:
 		if library is SteamLibrary:
 			_steam = library as SteamLibrary
 			_steam.notice_received.connect(_show_steam_notice)
-	launch_manager.launch_refused.connect(_on_launch_refused.unbind(1))
+	launch_manager.launch_refused.connect(_on_launch_refused)
 	launch_manager.app_stopped.connect(_on_app_stopped.unbind(1))
 	controllers.controllers_changed.connect(_update_controllers)
 	controllers.readers_changed.connect(_update_controllers)
@@ -199,12 +199,21 @@ func _set_percentages(setting: XmbEntry, minimum: int, current: float, apply: Ca
 
 ## Focus the entry that quits the running game
 func focus_quit() -> void:
-	_navigator.focus_item(GAME_CATEGORY, QUIT_TITLE)
+	var app := launch_manager.get_current_app()
+	var running := launch_manager.get_running()
+	if not app in running and not running.is_empty():
+		app = running[-1]
+	if app:
+		_navigator.focus_item(GAME_CATEGORY, _get_quit_id(app))
 
 
-## Focus the game that was launched last
+func _get_quit_id(app: RunningApp) -> String:
+	return "quit:" + app.launch_item.get_library_item_id()
+
+
+## Focus the game that was launched or resumed last
 func focus_launched() -> void:
-	_navigator.focus_item(GAME_CATEGORY, _launched_title)
+	_navigator.focus_item(GAME_CATEGORY, _launched_id)
 
 
 func _show_steam_notice(text: String) -> void:
@@ -213,7 +222,7 @@ func _show_steam_notice(text: String) -> void:
 
 
 func _on_app_launched(app: RunningApp) -> void:
-	_launched_title = app.launch_item.name
+	_launched_id = app.launch_item.get_library_item_id()
 	_update_games()
 
 
@@ -231,6 +240,7 @@ func _on_library_changed() -> void:
 	var entries: Array[XmbEntry] = []
 	for item in library_manager.get_library_items():
 		var entry := XmbEntry.create(item.name, &"gamepad_item")
+		entry.id = item._id
 		entry.value = _get_visibility(item)
 		entry.action = _toggle_visibility.bind(item)
 		entries.append(entry)
@@ -241,12 +251,14 @@ func _update_games() -> void:
 	var entries: Array[XmbEntry] = []
 	for app in launch_manager.get_running():
 		var quit := _create_action(QUIT_TITLE, &"power", launch_manager.stop.bind(app))
+		quit.id = _get_quit_id(app)
 		quit.subtitle = _get_running_name(app)
 		entries.append(quit)
 	for item in library_manager.get_library_items():
 		if item.is_hidden or item.launch_items.is_empty():
 			continue
 		var game := _create_action(item.name, &"gamepad_item", _launch.bind(item))
+		game.id = item._id
 		game.get_options = _create_game_options.bind(item)
 		entries.append(game)
 	_navigator.set_children(_games, entries)
@@ -261,9 +273,10 @@ func _get_running_name(app: RunningApp) -> String:
 func _create_game_options(item: LibraryItem) -> Array[XmbEntry]:
 	var launch_item := item.launch_items[0] as LibraryLaunchItem
 	var command := PackedStringArray([launch_item.command]) + launch_item.args
+	var library := library_manager.get_library_by_id(launch_item._provider_id)
 	var information: Array[XmbEntry] = [
 		_create_information("Title", item.name),
-		_create_information("Source", launch_item._provider_id.capitalize()),
+		_create_information("Source", library.get_library_name() if library else ""),
 		_create_information("Resolution", _get_resolution_name(launch_manager.game_resolution.get_choice(launch_item))),
 		_create_information("Controller Mode", launch_manager.controller_mode.get_choice(launch_item).capitalize()),
 		_create_information("Command", " ".join(command)),
@@ -315,10 +328,16 @@ func _get_resolution_name(choice: String) -> String:
 
 # Launch the given game, or return to it if it is running already
 func _launch(item: LibraryItem) -> void:
-	if launch_manager.is_running(item.name):
+	var running := launch_manager.find_running(item._id)
+	if running:
+		_launched_id = item._id
+		launch_manager.select_running(running)
 		resume_requested.emit()
 		return
 	var launch_item := item.launch_items[0] as LibraryLaunchItem
+	if launch_manager.has_name_conflict(launch_item):
+		_on_launch_refused(launch_item)
+		return
 	if not _steam or not SteamLibrary.METADATA_APP_ID in launch_item.metadata:
 		launch_manager.launch(launch_item)
 		return
@@ -351,8 +370,15 @@ func _launch_with_steam(launch_item: LibraryLaunchItem, is_taking_over: bool) ->
 	launch_manager.launch(launch_item)
 
 
-func _on_launch_refused() -> void:
-	var information: Array[XmbEntry] = [_create_information("Error", "The controllers can not be isolated on this system.")]
+func _on_launch_refused(launch_item: LibraryLaunchItem) -> void:
+	if launch_manager.has_name_conflict(launch_item):
+		_show_error("Quit the running game with the same title before you start this one.")
+		return
+	_show_error("The controllers can not be isolated on this system.")
+
+
+func _show_error(text: String) -> void:
+	var information: Array[XmbEntry] = [_create_information("Error", text)]
 	information_requested.emit(information)
 
 
