@@ -179,6 +179,9 @@ func update(all_windows: PackedInt64Array, app_pids: PackedInt64Array) -> void:
 				app_type_detected.emit()
 				self.update(self.window_ids, app_pids)
 				return
+			# Gamescope only tells about Wayland windows when they have the focus
+			if window_ids.is_empty() and not app_pids.is_empty():
+				_allow_focus()
 			_check_failed_start(app_pids)
 		APP_TYPE.X11:
 			update_xwayland_app(all_windows, app_pids)
@@ -448,6 +451,9 @@ func grab_focus() -> void:
 	if not xwayland_primary:
 		return
 	if self.window_ids.is_empty():
+		if app_type == APP_TYPE.WAYLAND:
+			_allow_focus()
+			return
 		logger.warn("No windows to grab focus on")
 		return
 
@@ -457,19 +463,7 @@ func grab_focus() -> void:
 		# Gamescope sometimes focuses correctly if the baselayer apps is set, so this is necessary
 		xwayland_primary.baselayer_apps = focused_apps
 	else:
-		# The app id NEEDS to be sandwiched between the extra "unknown" app id and
-		# the overlay app id.
-		var new_focused_apps := PackedInt64Array()
-		new_focused_apps.push_back(GamescopeInstance.EXTRA_UNKNOWN_GAME_ID)
-		new_focused_apps.push_back(self.app_id)
-		for other_app_id in focused_apps:
-			if other_app_id in [self.app_id, GamescopeInstance.EXTRA_UNKNOWN_GAME_ID, GamescopeInstance.OVERLAY_GAME_ID, SessionBackdrop.APP_ID]:
-				continue
-			new_focused_apps.push_back(other_app_id)
-		new_focused_apps.push_back(GamescopeInstance.OVERLAY_GAME_ID)
-		if SessionBackdrop.APP_ID in focused_apps:
-			new_focused_apps.push_back(SessionBackdrop.APP_ID)
-		xwayland_primary.baselayer_apps = new_focused_apps
+		_allow_focus()
 
 	# Set the baselayer window id
 	var focus_window := self.last_focused_window_id
@@ -477,6 +471,30 @@ func grab_focus() -> void:
 		focus_window = self.window_ids[0]
 	xwayland_primary.baselayer_window = focus_window
 	self.focused = true
+
+
+# Let Gamescope show the windows of this app
+func _allow_focus() -> void:
+	var xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
+	if not xwayland_primary:
+		return
+	var focused_apps := xwayland_primary.baselayer_apps
+	if self.app_id in focused_apps:
+		return
+
+	# The app id NEEDS to be sandwiched between the extra "unknown" app id and
+	# the overlay app id.
+	var new_focused_apps := PackedInt64Array()
+	new_focused_apps.push_back(GamescopeInstance.EXTRA_UNKNOWN_GAME_ID)
+	new_focused_apps.push_back(self.app_id)
+	for other_app_id in focused_apps:
+		if other_app_id in [self.app_id, GamescopeInstance.EXTRA_UNKNOWN_GAME_ID, GamescopeInstance.OVERLAY_GAME_ID, SessionBackdrop.APP_ID]:
+			continue
+		new_focused_apps.push_back(other_app_id)
+	new_focused_apps.push_back(GamescopeInstance.OVERLAY_GAME_ID)
+	if SessionBackdrop.APP_ID in focused_apps:
+		new_focused_apps.push_back(SessionBackdrop.APP_ID)
+	xwayland_primary.baselayer_apps = new_focused_apps
 
 
 ## Switches the app window to the given window ID. Returns an error if unable

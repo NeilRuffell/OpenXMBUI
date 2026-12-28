@@ -185,7 +185,15 @@ func _setup_gamescope() -> void:
 	_xwayland_primary.baselayer_window = 0
 	_xwayland_primary.baselayer_apps = PackedInt64Array([GamescopeInstance.EXTRA_UNKNOWN_GAME_ID, GamescopeInstance.OVERLAY_GAME_ID])
 
+	# Steam turns this off when it starts, even if Gamescope was started with it
+	_xwayland_primary.force_composition()
 	if not _xwayland_game:
+		return
+	_xwayland_game.force_composition()
+
+	# Gamescope would show windows of Steam in place of the menu, which has the same app ID
+	if SteamLibrary.is_enabled():
+		_xwayland_game.replace_app_id(GamescopeInstance.OVERLAY_GAME_ID, SteamLibrary.CLIENT_APP_ID)
 		return
 
 	# Override reserved app ids for any newly created windows

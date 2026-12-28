@@ -4,7 +4,9 @@ PREFIX=$(dirname -- "${SCRIPT_DIR}")
 ARCH=$(uname -m)
 
 OPENXMBUI_BIN=${OPENXMBUI_BIN:-"${PREFIX}/share/openxmbui/openxmbui.${ARCH}"}
-GAMESCOPE_CMD=${GAMESCOPE_CMD:-gamescope -e -w 1920 -h 1080 -f --xwayland-count 2}
+# Without --force-composition, Gamescope passes the position of each window to the desktop, and
+# crashes if a window is outside of the screen
+GAMESCOPE_CMD=${GAMESCOPE_CMD:-gamescope -e --force-composition -w 1920 -h 1080 -f --xwayland-count 2}
 
 # Check to see if a URI is being sent
 if [[ "$1" == openxmbui://* ]]; then

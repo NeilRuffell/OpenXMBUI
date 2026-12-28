@@ -8,7 +8,7 @@ GODOT_VERSION ?= $(shell $(GODOT) --version | grep -o '[0-9].*[0-9]\.' | sed 's/
 GODOT_RELEASE ?= $(shell $(GODOT) --version | grep -oP '^[0-9].*?[a-z]\.' | grep -oP '[a-z]+')
 GODOT_REVISION := $(GODOT_VERSION).$(GODOT_RELEASE)
 GAMESCOPE ?= gamescope
-GAMESCOPE_CMD ?= $(GAMESCOPE) -e --xwayland-count 2 --
+GAMESCOPE_CMD ?= $(GAMESCOPE) --force-composition -e --xwayland-count 2 --
 BUILD_TYPE ?= release
 HOST_ARCH := $(shell uname -m)
 TARGET_ARCH ?= $(HOST_ARCH)
@@ -157,7 +157,7 @@ clean: ## Remove Godot build artifacts
 .PHONY: run run-force
 run: build/openxmbui.$(TARGET_ARCH) run-force ## Run the project in gamescope
 run-force:
-	$(GAMESCOPE) -w 1920 -h 1080 -f \
+	$(GAMESCOPE) --force-composition -w 1920 -h 1080 -f \
 		--xwayland-count 2 -- ./build/openxmbui.$(TARGET_ARCH)
 
 $(EXPORT_TEMPLATE):
@@ -172,18 +172,18 @@ $(EXPORT_TEMPLATE):
 UI ?= xmb
 .PHONY: dev
 dev: $(IMPORT_DIR) ## Run the project in gamescope without exporting it (UI=<shell>)
-	$(GAMESCOPE) -w 1920 -h 1080 --xwayland-count 2 -- \
+	$(GAMESCOPE) --force-composition -w 1920 -h 1080 --xwayland-count 2 -- \
 		$(GODOT) --path $(PWD) --shell $(UI)
 
 .PHONY: debug 
 debug: $(IMPORT_DIR) ## Run the project in debug mode in gamescope
-	$(GAMESCOPE) -e --xwayland-count 2 --expose-wayland -- \
+	$(GAMESCOPE) --force-composition -e --xwayland-count 2 --expose-wayland -- \
 		$(GODOT) --path $(PWD) --remote-debug tcp://127.0.0.1:6007 \
 		--position 320,140 res://entrypoint.tscn
 
 .PHONY: debug-overlay
 debug-overlay: $(IMPORT_DIR) ## Run the project in debug mode in gamescope with --overlay-mode
-	$(GAMESCOPE) --xwayland-count 2 -- \
+	$(GAMESCOPE) --force-composition --xwayland-count 2 -- \
 		$(GODOT) --path $(PWD) --remote-debug tcp://127.0.0.1:6007 \
 		--position 320,140 res://entrypoint.tscn --overlay-mode -- steam -gamepadui -steamos3 -steampal -steamdeck
 

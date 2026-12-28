@@ -13,7 +13,7 @@ use godot::{obj::WithBaseField, prelude::*};
 
 use godot::classes::{Resource, ResourceLoader};
 
-use super::held_input::HeldInput;
+use super::{guard, held_input::HeldInput};
 use crate::RUNTIME;
 
 /// Signals that can be emitted
@@ -533,6 +533,23 @@ impl GamescopeXWayland {
             return -1;
         }
         0
+    }
+
+    /// Makes Gamescope draw all windows itself, also if another program turns that off. On a
+    /// desktop, Gamescope can crash if it passes a window outside of the screen to the desktop.
+    #[func]
+    fn force_composition(&self) {
+        if let Err(e) = guard::force_composition(&self.name.to_string()) {
+            log::warn!("Unable to force the composition of {}: {e}", self.name);
+        }
+    }
+
+    /// Gives another app ID to all windows that have the given one, now and in the future
+    #[func]
+    fn replace_app_id(&self, from: u32, to: u32) {
+        if let Err(e) = guard::replace_app_id(&self.name.to_string(), from, to) {
+            log::warn!("Unable to replace app IDs on {}: {e}", self.name);
+        }
     }
 
     /// Releases all keys and mouse buttons that are held on this instance, for example by

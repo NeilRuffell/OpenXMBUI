@@ -24,6 +24,7 @@ use crate::{
     shared::Shared,
     sysfs::{self, Sysfs},
     uinput::FIRST_NUMBER,
+    wayland,
 };
 use nix::{
     errno::Errno,
@@ -200,6 +201,9 @@ fn hold(socket: OwnedFd, shared: &Shared) -> io::Result<()> {
     if let Err(e) = &mounts {
         log::warn!("AppImages may not work: {e}");
     }
+    if let Err(e) = wayland::redirect() {
+        log::warn!("Apps may open windows on the desktop: {e}");
+    }
     send_fd(&socket, &device)?;
     drop(device);
 
@@ -223,6 +227,9 @@ fn hold(socket: OwnedFd, shared: &Shared) -> io::Result<()> {
         }
         while inotify.read_events().is_ok() {}
         mirror.update();
+        if let Err(e) = wayland::redirect() {
+            log::debug!("Unable to redirect a Wayland socket: {e}");
+        }
     }
 }
 

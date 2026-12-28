@@ -23,3 +23,4 @@ pub mod shared;
 pub mod supervisor;
 pub mod sysfs;
 pub mod uinput;
+pub mod wayland;
