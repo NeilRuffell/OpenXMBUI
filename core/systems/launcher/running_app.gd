@@ -89,7 +89,7 @@ var window_ids: PackedInt64Array = PackedInt64Array():
 			window_ids_changed.emit(old_windows, window_ids)
 ## The window id of the last focused window
 var last_focused_window_id: int
-## The identifier that is set as the OGUI_ID environment variable
+## The identifier that is set as the OPENXMBUI_ID environment variable
 var ogui_id: String
 ## The current app ID of the application
 var app_id: int:
@@ -132,8 +132,8 @@ static func create(app: LibraryLaunchItem, env: Dictionary, cmd: String, args: P
 	var app_id := app.get_app_id()
 	var display := env["DISPLAY"] as String
 	var ogui_id := ""
-	if "OGUI_ID" in env:
-		ogui_id = env["OGUI_ID"]
+	if "OPENXMBUI_ID" in env:
+		ogui_id = env["OPENXMBUI_ID"]
 	var command := PackedStringArray([cmd])
 	command.append_array(args)
 
@@ -167,7 +167,7 @@ func start() -> void:
 
 ## Updates the state of the running app and fires signals using the given
 ## list of window ids from XWayland and list of process ids that match
-## the OGUI_ID of this application.
+## the OPENXMBUI_ID of this application.
 func update(all_windows: PackedInt64Array, app_pids: PackedInt64Array) -> void:
 	# Updating the app state differs depending on whether it is running as an
 	# X11 app or a Wayland app. When an app is first started, the app type is
@@ -177,11 +177,29 @@ func update(all_windows: PackedInt64Array, app_pids: PackedInt64Array) -> void:
 			self.app_type = discover_app_type(all_windows, app_pids)
 			if self.app_type != APP_TYPE.UNKNOWN:
 				app_type_detected.emit()
-				self.update(all_windows, app_pids)
+				self.update(self.window_ids, app_pids)
+				return
+			# Gamescope only tells about Wayland windows when they have the focus
+			if window_ids.is_empty() and not app_pids.is_empty():
+				_allow_focus()
+			_check_failed_start(app_pids)
 		APP_TYPE.X11:
 			update_xwayland_app(all_windows, app_pids)
 		APP_TYPE.WAYLAND:
 			update_wayland_app(app_pids)
+
+
+# Stops waiting for an app that ended before it created a window. Steam is different,
+# because its command can end while another process starts the game.
+func _check_failed_start(app_pids: PackedInt64Array) -> void:
+	if pid <= 0 or is_steam_app() or not _has_ended(app_pids):
+		return
+	not_running_count += 1
+	if not_running_count <= 3:
+		return
+	logger.warn(launch_item.name, "ended without creating a window")
+	state = STATE.STOPPED
+	app_killed.emit()
 
 
 ## Tries to discover if the launched app is an X11 or Wayland application
@@ -194,6 +212,13 @@ func discover_app_type(all_windows: PackedInt64Array, app_pids: PackedInt64Array
 	var focused_app := xwayland_primary.focused_app
 	var focusable_apps := xwayland_primary.focusable_apps
 	if (self.app_id == focused_app or self.app_id in focusable_apps) and self.window_ids.is_empty():
+		# The app may have started and created its window after the given lists were read
+		var xwayland := gamescope.get_xwayland_by_name(display)
+		if xwayland:
+			var current_windows := xwayland.get_all_windows(xwayland.root_window_id)
+			self.window_ids = self.get_all_window_ids(current_windows, _get_current_pids())
+
+	if (self.app_id == focused_app or self.app_id in focusable_apps) and self.window_ids.is_empty():
 		logger.debug("Discovered app type: Wayland")
 		return APP_TYPE.WAYLAND
 	
@@ -204,6 +229,27 @@ func discover_app_type(all_windows: PackedInt64Array, app_pids: PackedInt64Array
 	return APP_TYPE.UNKNOWN
 
 
+# Returns the processes that currently belong to this app
+func _get_current_pids() -> PackedInt64Array:
+	var pids := PackedInt64Array()
+	for process_id in Reaper.get_pids():
+		if Reaper.get_pid_environment(process_id).get("OPENXMBUI_ID", "") == ogui_id:
+			pids.push_back(process_id)
+	pids.append_array(get_steam_pids())
+	return pids
+
+
+## Returns the processes of a game that was launched by the Steam client of this session.
+## They are children of the client instead of the process that was launched.
+func get_steam_pids() -> PackedInt64Array:
+	if not SteamLibrary.METADATA_APP_ID in launch_item.metadata:
+		return []
+	if app_id != SteamLibrary.CLIENT_APP_ID:
+		return SteamLibrary.get_pids(app_id)
+	# The client is already running before it is shown
+	return SteamLibrary.get_pids() if is_running() else PackedInt64Array()
+
+
 func update_wayland_app(app_pids: PackedInt64Array) -> void:
 	# Check if the app, or any of its children, are still running
 	var running := is_running()
@@ -211,7 +257,7 @@ func update_wayland_app(app_pids: PackedInt64Array) -> void:
 		self.not_running_count += 1
 
 	# Update the running app's state
-	if not_running_count > 3:
+	if not_running_count > 3 or _has_ended(app_pids):
 		state = STATE.STOPPED
 		app_killed.emit()
 	elif state == STATE.STARTED:
@@ -256,7 +302,7 @@ func update_xwayland_app(all_windows: PackedInt64Array, app_pids: PackedInt64Arr
 		not_running_count += 1
 
 	# Update the running app's state
-	if not_running_count > 3:
+	if not_running_count > 3 or _has_ended(app_pids):
 		state = STATE.STOPPED
 		app_killed.emit()
 	elif state in [STATE.STARTED, STATE.MISSING_WINDOW] and self.window_ids.size() > 0:
@@ -384,6 +430,12 @@ func is_running() -> bool:
 	return OS.is_process_running(pid)
 
 
+# Returns true if nothing is left of the app, so there is no need to wait for other
+# processes or windows that may still belong to it
+func _has_ended(app_pids: PackedInt64Array) -> bool:
+	return not is_running() and app_pids.is_empty() and window_ids.is_empty()
+
+
 ## Return true if the currently running app is focused
 func is_focused() -> bool:
 	var xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
@@ -399,6 +451,9 @@ func grab_focus() -> void:
 	if not xwayland_primary:
 		return
 	if self.window_ids.is_empty():
+		if app_type == APP_TYPE.WAYLAND:
+			_allow_focus()
+			return
 		logger.warn("No windows to grab focus on")
 		return
 
@@ -408,17 +463,7 @@ func grab_focus() -> void:
 		# Gamescope sometimes focuses correctly if the baselayer apps is set, so this is necessary
 		xwayland_primary.baselayer_apps = focused_apps
 	else:
-		# The app id NEEDS to be sandwiched between the extra "unknown" app id and
-		# the overlay app id.
-		var new_focused_apps := PackedInt64Array()
-		new_focused_apps.push_back(GamescopeInstance.EXTRA_UNKNOWN_GAME_ID)
-		new_focused_apps.push_back(self.app_id)
-		for other_app_id in focused_apps:
-			if other_app_id in [GamescopeInstance.EXTRA_UNKNOWN_GAME_ID, GamescopeInstance.OVERLAY_GAME_ID]:
-				continue
-			new_focused_apps.push_back(other_app_id)
-		new_focused_apps.push_back(GamescopeInstance.OVERLAY_GAME_ID)
-		xwayland_primary.baselayer_apps = new_focused_apps
+		_allow_focus()
 
 	# Set the baselayer window id
 	var focus_window := self.last_focused_window_id
@@ -426,6 +471,30 @@ func grab_focus() -> void:
 		focus_window = self.window_ids[0]
 	xwayland_primary.baselayer_window = focus_window
 	self.focused = true
+
+
+# Let Gamescope show the windows of this app
+func _allow_focus() -> void:
+	var xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
+	if not xwayland_primary:
+		return
+	var focused_apps := xwayland_primary.baselayer_apps
+	if self.app_id in focused_apps:
+		return
+
+	# The app id NEEDS to be sandwiched between the extra "unknown" app id and
+	# the overlay app id.
+	var new_focused_apps := PackedInt64Array()
+	new_focused_apps.push_back(GamescopeInstance.EXTRA_UNKNOWN_GAME_ID)
+	new_focused_apps.push_back(self.app_id)
+	for other_app_id in focused_apps:
+		if other_app_id in [self.app_id, GamescopeInstance.EXTRA_UNKNOWN_GAME_ID, GamescopeInstance.OVERLAY_GAME_ID, SessionBackdrop.APP_ID]:
+			continue
+		new_focused_apps.push_back(other_app_id)
+	new_focused_apps.push_back(GamescopeInstance.OVERLAY_GAME_ID)
+	if SessionBackdrop.APP_ID in focused_apps:
+		new_focused_apps.push_back(SessionBackdrop.APP_ID)
+	xwayland_primary.baselayer_apps = new_focused_apps
 
 
 ## Switches the app window to the given window ID. Returns an error if unable

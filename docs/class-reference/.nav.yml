@@ -1,7 +1,6 @@
 nav:
   - ./APUDatabase.md
   - ./APUEntry.md
-  - ./ActionStartInputPlumber.md
   - ./ActionStartPowerStation.md
   - ./ActionTurboTakeover.md
   - ./AppLifecycleHook.md
@@ -16,6 +15,8 @@ nav:
   - ./BluezInstance.md
   - ./BoxArtManager.md
   - ./BoxArtProvider.md
+  - ./ControllerInstance.md
+  - ./ControllerMode.md
   - ./CPU.md
   - ./CPUCore.md
   - ./Cache.md
@@ -62,6 +63,7 @@ nav:
   - ./GameCard.md
   - ./GamepadDevice.md
   - ./GamepadMapper.md
+  - ./GameResolution.md
   - ./Gamescope.md
   - ./GamescopeInstance.md
   - ./GamescopeXWayland.md
@@ -130,6 +132,7 @@ nav:
   - ./Log.md
   - ./LogManager.md
   - ./MangoApp.md
+  - ./MinimalShell.md
   - ./MouseDevice.md
   - ./MultiHTTPRequest.md
   - ./NetworkAccessPoint.md
@@ -187,6 +190,8 @@ nav:
   - ./SelectableText.md
   - ./SemanticVersion.md
   - ./SettingsManager.md
+  - ./SessionBackdrop.md
+  - ./SessionHost.md
   - ./SharedThread.md
   - ./SharedThread.ExecutingTask.md
   - ./SharedThread.ScheduledTask.md
@@ -202,6 +207,7 @@ nav:
   - ./StateWatcher.md
   - ./StatesWatcher.md
   - ./StatusPanel.md
+  - ./SteamLibrary.md
   - ./SteamRemovableMediaManager.md
   - ./Store.md
   - ./StoreItem.md
@@ -234,3 +240,26 @@ nav:
   - ./WebsocketRPCClient.md
   - ./WifiNetworkTree.md
   - ./Xdg.md
+  - ./XmbBackground.md
+  - ./XmbBackgroundColors.md
+  - ./XmbButtonGlyph.md
+  - ./XmbButtonHint.md
+  - ./XmbButtonHints.md
+  - ./XmbButtonIndicator.md
+  - ./XmbDialog.md
+  - ./XmbEntry.md
+  - ./XmbIcon.md
+  - ./XmbMenu.md
+  - ./XmbMenuColumn.md
+  - ./XmbMenuItem.md
+  - ./XmbMenuView.md
+  - ./XmbMotion.md
+  - ./XmbNavigator.md
+  - ./XmbOptionsMenu.md
+  - ./XmbOptionsPage.md
+  - ./XmbPalette.md
+  - ./XmbShell.md
+  - ./XmbStage.md
+  - ./XmbStatusPanel.md
+  - ./XmbText.md
+  - ./XmbTheme.md

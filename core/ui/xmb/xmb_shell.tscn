@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_shell.gd" id="1_shell"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_background.tscn" id="2_background"]
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_stage.gd" id="3_stage"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_menu_view.tscn" id="4_menu"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_status_panel.tscn" id="5_status"]
+[ext_resource type="PackedScene" path="res://core/ui/components/containers/overlay_container.tscn" id="6_overlay"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_dialog.tscn" id="7_dialog"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_options_menu.tscn" id="8_options"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_button_hints.tscn" id="9_hints"]
+
+[node name="XmbShell" type="Control" groups=["main"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 2
+script = ExtResource("1_shell")
+
+[node name="Background" parent="." instance=ExtResource("2_background")]
+unique_name_in_owner = true
+
+[node name="Dimmer" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_stage")
+
+[node name="MenuView" parent="Stage" instance=ExtResource("4_menu")]
+unique_name_in_owner = true
+
+[node name="Dialog" parent="Stage" instance=ExtResource("7_dialog")]
+unique_name_in_owner = true
+
+[node name="StatusPanel" parent="Stage" instance=ExtResource("5_status")]
+unique_name_in_owner = true
+
+[node name="OptionsMenu" parent="Stage" instance=ExtResource("8_options")]
+unique_name_in_owner = true
+
+[node name="ItemHints" parent="Stage" instance=ExtResource("9_hints")]
+unique_name_in_owner = true
+has_panel = true
+glyph_style = 1
+separator = ": "
+pivot = Vector2(1, 1)
+
+[node name="OverlayContainer" parent="." instance=ExtResource("6_overlay")]
+layout_mode = 1

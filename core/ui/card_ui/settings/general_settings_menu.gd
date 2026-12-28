@@ -17,6 +17,9 @@ var logger := Log.get_logger("GeneralSettings")
 @onready var updater := $SoftwareUpdater as SoftwareUpdater
 @onready var update_timer := $UpdateTimer as Timer
 @onready var update_section := $%UpdateSection as VBoxContainer
+@onready var update_focus_group := $%UpdateSection/FocusGroup as FocusGroup
+@onready var updates_label := $%UpdateSection/UpdatesLabel as Control
+@onready var updates_separator := $%UpdateSection/HSeparator2 as Control
 @onready var auto_update_toggle := $%AutoUpdateToggle
 @onready var check_update_button := $%CheckUpdateButton
 @onready var update_button := $%UpdateButton
@@ -114,9 +117,9 @@ func _ready() -> void:
 	if auto_update and feature_flags.is_enabled("updater"):
 		update_timer.start()
 
-	# Hide the update section when the updater feature is disabled
+	# Hide the update controls when the updater feature is disabled
 	feature_flags.feature_changed.connect(_on_feature_changed)
-	_update_update_section(feature_flags.is_enabled("updater"))
+	_set_update_controls_visible(feature_flags.is_enabled("updater"))
 
 	# Configure the language dropdown
 	var current_locale := SettingsManager.get_value("general", "locale", "en_US") as String
@@ -185,16 +188,18 @@ func _add_user_themes() -> void:
 		logger.debug("Add user theme: " + theme_name)
 
 
-# Shows or hides the update section for the updater feature
-func _update_update_section(enabled: bool) -> void:
-	update_section.visible = enabled
+# Shows or hides the update controls for the updater feature
+func _set_update_controls_visible(enabled: bool) -> void:
+	for control: Control in [updates_label, auto_update_toggle, check_update_button, update_button, updates_separator]:
+		control.visible = enabled
+	update_focus_group.current_focus = FocusGroup.find_focusable(update_section.get_children(), update_section)
 
 
 # Reacts to a feature flag being toggled at runtime
 func _on_feature_changed(feature: Feature, enabled: bool) -> void:
 	if feature.id != "updater":
 		return
-	_update_update_section(enabled)
+	_set_update_controls_visible(enabled)
 	update_timer.stop()
 	if enabled and SettingsManager.get_value("general.updates", "auto_update", false) as bool:
 		update_timer.start()

@@ -1,8 +1,14 @@
+> [!IMPORTANT]
+> Remove this line to confirm you've reviewed this PR before submitting.
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/ShadowBlip/OpenGamepadUI/main/icon.svg" alt="OpenGamepadUI Logo" width="200">
   <br>
-  Open Gamepad UI
+  OpenXMBUI
 </h1>
+
+<p align="center">
+  An independent fork of <a href="https://github.com/ShadowBlip/OpenGamepadUI">OpenGamepadUI</a> by William Edwards, Derek Clark, and the OpenGamepadUI community.
+</p>
 
 <p align="center">
   <a href="https://github.com/ShadowBlip/OpenGamepadUI/stargazers"><img src="https://img.shields.io/github/stars/ShadowBlip/OpenGamepadUI" /></a>
@@ -21,7 +27,11 @@
 
 ## About
 
-Open Gamepad UI is a free and open source game launcher and overlay written using the
+OpenXMBUI is installed separately from OpenGamepadUI and uses its own settings,
+data and runtime files, so both can be installed side by side. It does not check for updates
+and has no plugin store. The links and screenshots on this page are from the upstream project.
+
+OpenXMBUI is a free and open source game launcher and overlay written using the
 [Godot Game Engine 4](https://godotengine.org/) designed with a gamepad native
 experience in mind. Its goal is to provide an open and extendable foundation
 to launch and play games. It also implements a gamepad input system that can allow
@@ -33,7 +43,7 @@ you to remap gamepad input to mouse and keyboard inputs.
 
 - In-game overlay menus
 - Power tools (TDP control, SMT, etc.) through [PowerStation](https://github.com/ShadowBlip/PowerStation)
-- Fully configurable gamepad input (buttons, axes, mouse & keyboard, etc.) through [InputPlumber](https://github.com/ShadowBlip/InputPlumber/)
+- Controllers work without a background service, additional permissions or permanent changes to them
 - Per-game customizable gamepad profiles
 - Launch games from multiple sources
 - Automatic artwork downloading
@@ -50,4 +60,4 @@ You can [read documentation](https://opengamepadui.readthedocs.io/) about how to
 
 ## License
 
-OpenGamepadUI is licensed under THE GNU GPLv3+. See [LICENSE](./LICENSE) for details.
+OpenXMBUI, like OpenGamepadUI, is licensed under THE GNU GPLv3+. See [LICENSE](./LICENSE) for details.

@@ -1,7 +1,7 @@
 {
 	"version": 1,
 	"kind": "DeviceProfile",
-	"name": "OpenGamepadUI Default",
+	"name": "OpenXMBUI Default",
 	"mapping": [
 		{
 			"name": "LeftTop",

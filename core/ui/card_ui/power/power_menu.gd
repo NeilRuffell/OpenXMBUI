@@ -39,7 +39,11 @@ func _on_systemctl_cmd(command: String) -> void:
 
 
 func _on_exit() -> void:
-	get_tree().quit()
+	var session := get_tree().get_first_node_in_group("session_host") as SessionHost
+	if not session:
+		get_tree().quit()
+		return
+	session.shutdown()
 
 
 func _on_cancel() -> void:

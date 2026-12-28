@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_options_page.gd" id="1_page"]
+
+[sub_resource type="Gradient" id="Gradient_edge"]
+offsets = PackedFloat32Array(0.445, 0.5, 0.565)
+colors = PackedColorArray(1, 1, 1, 0.1, 1, 1, 1, 0.33, 1, 1, 1, 0.03)
+
+[sub_resource type="GradientTexture2D" id="Texture_edge"]
+gradient = SubResource("Gradient_edge")
+width = 2
+height = 1024
+fill_to = Vector2(0, 1)
+
+[node name="OptionsPage" type="Node2D"]
+script = ExtResource("1_page")
+
+[node name="Fill" type="TextureRect" parent="."]
+offset_top = -4000.0
+offset_right = 460.0
+offset_bottom = 4000.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Edge" type="TextureRect" parent="."]
+offset_top = -4000.0
+offset_right = 2.0
+offset_bottom = 4000.0
+mouse_filter = 2
+texture = SubResource("Texture_edge")
+expand_mode = 1
+
+[node name="Rows" type="Node2D" parent="."]

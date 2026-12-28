@@ -135,6 +135,38 @@ impl InputPlumberInstance {
     #[signal]
     fn composite_device_removed(dbus_path: GString);
 
+    /// Connect to the InputPlumber service. Without this, the service is never contacted.
+    #[func]
+    fn connect_service(&mut self) {
+        if self.conn.is_some() || Engine::singleton().is_editor_hint() {
+            return;
+        }
+        let Ok(conn) = get_dbus_system_blocking() else {
+            log::error!("Unable to connect to the system bus");
+            return;
+        };
+        self.proxy = InputManagerProxyBlocking::builder(&conn).build().ok();
+        self.conn = Some(conn);
+
+        let (tx, rx) = channel();
+        self.rx = rx;
+        RUNTIME.spawn(async move {
+            if let Err(e) = run(tx).await {
+                log::error!("Failed to run InputPlumber task: ${e:?}");
+            }
+        });
+
+        // Do initial device discovery
+        for device in self.discover_composite_devices().iter_shared() {
+            let path = device.bind().get_dbus_path();
+            self.composite_devices.insert(path.into(), device);
+        }
+        for device in self.discover_dbus_devices().iter_shared() {
+            let path = device.bind().get_dbus_path();
+            self.dbus_devices.insert(path.into(), device);
+        }
+    }
+
     /// Returns true if the InputPlumber service is currently running
     #[func]
     fn is_running(&self) -> bool {
@@ -264,6 +296,10 @@ impl InputPlumberInstance {
     /// should be called every frame in the "_process" loop of a node.
     #[func]
     fn process(&mut self) {
+        if self.conn.is_none() {
+            return;
+        }
+
         // Drain all messages from the channel to process them
         loop {
             let signal = match self.rx.try_recv() {
@@ -439,69 +475,20 @@ impl IResource for InputPlumberInstance {
     fn init(base: Base<Self::Base>) -> Self {
         log::debug!("Initializing InputPlumber instance");
 
-        // Create a channel to communicate with the service
-        let (tx, rx) = channel();
-        let conn = get_dbus_system_blocking().ok();
-
-        // Don't run in the editor
-        let engine = Engine::singleton();
-        if engine.is_editor_hint() {
-            return Self {
-                base,
-                rx,
-                conn,
-                proxy: None,
-                composite_devices: Default::default(),
-                dbus_devices: Default::default(),
-                intercept_mode: Default::default(),
-                intercept_triggers: Default::default(),
-                intercept_target: Default::default(),
-                manage_all_devices: Default::default(),
-            };
-        }
-
-        // Spawn a task using the shared tokio runtime to listen for signals
-        RUNTIME.spawn(async move {
-            if let Err(e) = run(tx).await {
-                log::error!("Failed to run InputPlumber task: ${e:?}");
-            }
-        });
-
-        // Get a proxy instance to the input manager
-        let proxy = if let Some(conn) = conn.as_ref() {
-            InputManagerProxyBlocking::builder(conn).build().ok()
-        } else {
-            None
-        };
-
-        // Create a new InputPlumber instance
-        let mut instance = Self {
+        // The service is only contacted by [InputPlumberInstance::connect_service]
+        let (_, rx) = channel();
+        Self {
             base,
             rx,
-            conn,
-            proxy,
+            conn: None,
+            proxy: None,
             composite_devices: HashMap::new(),
             dbus_devices: HashMap::new(),
             intercept_mode: 0,
             intercept_triggers: PackedStringArray::from(&["Gamepad:Button:Guide".into()]),
             intercept_target: "Gamepad:Button:Guide".into(),
             manage_all_devices: Default::default(),
-        };
-
-        // Do initial device discovery
-        let devices = instance.discover_composite_devices();
-        for device in devices.iter_shared() {
-            let path = device.bind().get_dbus_path();
-            instance.composite_devices.insert(path.into(), device);
         }
-        let dbus_devices = instance.discover_dbus_devices();
-        for dbus_device in dbus_devices.iter_shared() {
-            let path = dbus_device.bind().get_dbus_path();
-            instance
-                .dbus_devices
-                .insert(path.into(), dbus_device.clone());
-        }
-        instance
     }
 }
 

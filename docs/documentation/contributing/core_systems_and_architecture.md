@@ -36,6 +36,145 @@ as well as compiled [GDExtension](https://docs.godotengine.org/en/stable/tutoria
 code from the `extensions` folder. Some 3rd party libraries include the
 [GUT testing framework ](https://github.com/bitwes/Gut) and more.
 
+### Session and shells
+
+The user interface is separate from everything else in the application:
+
+- `core/systems/session/session_host.tscn` is the `SessionHost`. It owns the
+  nodes that drive Gamescope, controllers, the library, plugins and system
+  services. It also decides whether the launcher or the running app has input,
+  and stops launched apps on exit. It does not use any scene of a user interface.
+- A *shell* is a user interface that is mounted in the session. `core/main.gd`
+  lists the available shells in `SHELLS`, and `--shell <name>` selects one.
+
+| Shell     | Scene                                 | Description                    |
+| --------- | ------------------------------------- | ------------------------------ |
+| `card`    | `core/ui/card_ui/card_ui.tscn`        | The default user interface     |
+| `minimal` | `core/ui/minimal/minimal_shell.tscn`  | Diagnostic interface           |
+| `xmb`     | `core/ui/xmb/xmb_shell.tscn`          | Category and item axes         |
+
+To add a shell, create a scene and add it to `SHELLS`. The scene has to follow
+these rules:
+
+- Its root is a `Control` in the `main` node group.
+- It pushes the `menu` state to the global state machine when it can be used.
+- It shows its launcher while the `in_game` state is not in the stack, and hides
+  everything while `in_game` is the current state.
+- It connects to `menu_requested`, `quick_bar_requested` and `osk_requested` of
+  the session's `input_manager` for each menu that it has. It can also connect to
+  `guide_held`. The menu then does not open after a long press of the guide button.
+- It pushes the `popup` state to open something over a running app, and removes
+  it to close it. The session handles window focus and controller input.
+- It uses the manager resources directly to list, launch and stop apps, e.g.
+  `library_manager.tres` and `launch_manager.tres`.
+- It calls `SessionHost.shutdown()` to exit.
+
+Plugins can add to a shell that has an `OverlayContainer`, or a node in the
+`quick-bar` group with an `add_child_menu` method. `minimal_shell.gd` is a small
+example of a complete shell.
+
+`launch_manager.game_resolution` holds the resolution for each game. The launch
+manager applies it before it starts a game and restores the previous one when no game
+is left. It writes `GAMESCOPE_XWAYLAND_MODE_CONTROL` (server, width, height, allow
+super resolution) to the root window of the primary XWayland. Gamescope removes the
+property when it is done, and the size of the root window of the game server is then
+compared with the request. If this fails, the game starts at the previous resolution.
+
+### Controllers
+
+A desktop application can not prevent other programs from reading a controller. Launched
+apps therefore run in a sandbox, which only contains filtered controllers. No part of
+this needs privileges. `ControllerInstance` starts `controller-broker supervise`
+(`extensions/controller`), which consists of three processes:
+
+- The *holder* has a private mount namespace. Its `/dev` is a mirror of the real one, but
+  `hidraw*` and `input/event*` are files of the broker. Interfaces that can not be
+  filtered are missing: raw USB, `js*` and `uhid`.
+- The *broker* takes the controllers from the desktop and answers the requests of apps
+  with its own implementation of the FUSE protocol. The rules for who gets which input are
+  in `router.rs`, and those for the raw reports of controllers in `report.rs`.
+- The *supervisor* owns the connection to the apps. It replaces a broker that has crashed
+  or does not respond, without interrupting apps. When the user interface ends, even if it
+  has crashed, the supervisor stops the remaining apps and releases the controllers.
+
+The launch manager starts apps with `controller-broker run <holder> -- <command>`. If
+controllers can not be isolated, it does not launch anything and emits `launch_refused`.
+The distribution has to allow unprivileged user namespaces, and Linux 6.9 or newer is
+required. Steam also runs in the sandbox, so that all of its games do.
+
+Steam and its games share the display of the games. `steam-session` removes
+`STEAM_MULTIPLE_XWAYLANDS`, which Gamescope sets, from the environment of Steam. With it,
+Steam starts games on the display after its own, which does not exist here.
+
+Windows of the client are hidden with an app ID of their own. Before a game starts, the
+client may need an answer, for example about saves. `steam-session run` follows the launch in
+the log of the client. Only while Steam waits for the user, the first window that appears is
+assigned to the game, which shows it. Progress windows, menus and notifications stay hidden.
+
+#### Wayland
+
+Gamescope removes `WAYLAND_DISPLAY`, but Wayland libraries then look for `wayland-0`, which is
+the compositor of the desktop. In the sandbox, the sockets with such names lead to Gamescope
+instead. Apps with support for X11 still use that, and all others run in the session as well.
+
+On a desktop, Gamescope has to run with `--force-composition`. Without it, Gamescope 3.16
+passes the position of each window to the desktop. A window below or beside the screen, such
+as a notification of Steam that slides in, then ends Gamescope with everything in it.
+
+Steam controls Gamescope too as soon as it notices it, and turns this off when it starts. It
+also gives its windows the app ID 769 right before they appear, which is the one of the menu.
+`GamescopeXWayland.force_composition()` and `replace_app_id()` revert both at once, in threads
+that do not depend on the main loop.
+
+Raw reports can only be filtered if their format is known. To support another controller,
+add its format to `report.rs`. Other controllers only have their evdev device.
+
+#### Steam Input
+
+Steam creates a virtual controller for games with `/dev/uinput`. In the sandbox this is
+also a file of the broker (`uinput.rs`), so the controller exists only there and no other
+program of the system can see it. It never controls the user interface, and it is neutral
+while a menu is open.
+
+- Some commands of `uinput` have a number where FUSE expects an address. A seccomp filter
+  passes only these commands to the holder, which sends them to the broker in another form
+  (`requests.rs`).
+- Proton finds controllers with sysfs. The holder mounts a copy of `/sys/class/input`
+  that also contains the virtual controllers (`sysfs.rs`).
+- There are no udev notifications. Apps have to watch `/dev/input`, like SDL and Proton do.
+- SDL can not tell several evdev-only controllers apart, because all files of FUSE have
+  the device number 0. A native game sees only the first one.
+
+Mapped keys and mouse buttons are sent to the Xwayland instance of the games, so they
+never reach the desktop. While a menu is open over a Steam game, `SessionHost` releases
+what is held there and blocks further input with `GamescopeXWayland`.
+
+The entry *Steam Input Settings* launches `steam-session configure`. It asks the client to
+open its own editor, shows only that window, and ends when the window is closed.
+
+Steam only accepts a controller in its editor while that is the active window. Gamescope
+does not say which window is active, so `steam-session` sets `_NET_ACTIVE_WINDOW` on the
+display of the games while the editor is open.
+
+### Button hints
+
+Screens of the `xmb` shell describe their buttons with an instance of
+`xmb_button_hints.tscn`, which fits its size to any number of hints. The screen handles
+the input itself and calls `show_hints()` or `clear()` when its context changes:
+
+```gdscript
+hints.show_hints([
+    XmbButtonHint.create(XmbButtonGlyph.Type.CROSS, "Enter"),
+    XmbButtonHint.create(XmbButtonGlyph.Type.CIRCLE, "Back"),
+])
+```
+
+`XmbButtonGlyph` draws only the symbol and can be used on its own. Colors, sizes and
+timing are in `xmb_theme.gd`.
+
+Overlay mode (`--overlay-mode`) is not a shell. It runs over another launcher and
+has its own scene.
+
 ### Extensions
 
 Godot Engine provides a lot of functionality, but not everything that OpenGamepadUI
@@ -128,28 +267,26 @@ rootfs
 ├── Makefile
 └── usr
     ├── bin
-    │   └── opengamepadui
+    │   └── openxmbui
     ├── lib
     │   └── systemd
     │       └── user
-    │           ├── ogui-overlay-mode.service
-    │           └── systemd-sysext-updater.service
+    │           ├── openxmbui-overlay-mode.service
+    │           └── openxmbui-sysext-updater.service
     └── share
         ├── applications
-        │   └── opengamepadui.desktop
+        │   └── io.github.NeilRuffell.OpenXMBUI.desktop
         ├── icons
         │   └── hicolor
         │       └── scalable
         │           └── apps
-        │               └── opengamepadui.svg
-        ├── opengamepadui
+        │               └── io.github.NeilRuffell.OpenXMBUI.svg
+        ├── openxmbui
         │   └── scripts
-        │       ├── make_nice
         │       ├── manage_input
         │       └── update_systemd_ext.sh
         └── polkit-1
             └── actions
-                ├── org.shadowblip.manage_input.policy
-                ├── org.shadowblip.nixos_updater.policy
-                └── org.shadowblip.setcap.policy
+                ├── io.github.NeilRuffell.OpenXMBUI.manage_input.policy
+                └── io.github.NeilRuffell.OpenXMBUI.nixos_updater.policy
 ```

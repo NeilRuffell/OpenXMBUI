@@ -42,14 +42,23 @@ func _desktop_file_to_launch_item(file: String) -> LibraryLaunchItem:
 		return null
 	var text := f.get_as_text()
 	var lines := text.split("\n")
+	var in_entry := false
 	for line in lines:
+		# Other sections describe additional actions with their own name and command
+		if line.begins_with("["):
+			in_entry = line.strip_edges() == "[Desktop Entry]"
+			continue
+		if not in_entry:
+			continue
+		if line.strip_edges() in ["NoDisplay=true", "Hidden=true"]:
+			return null
 		if line.begins_with("Name="):
 			launch_item.name = line.replace("Name=", "")
 			continue
 		if line.begins_with("Exec="):
 			var cmdline := line.replace("Exec=", "").split(" ") as Array
 			launch_item.command = cmdline.pop_front()
-			launch_item.args = cmdline
+			launch_item.args = cmdline.filter(_is_not_field_code)
 			continue
 		if line.begins_with("Categories="):
 			launch_item.categories = line.replace("Categories=", "").split(";", false)
@@ -67,6 +76,10 @@ func _desktop_file_to_launch_item(file: String) -> LibraryLaunchItem:
 	if not "Game" in launch_item.categories:
 		return null
 
+	# The Steam library launches its games, and opens the client of this session
+	if SteamLibrary.is_enabled() and launch_item.command.get_file() == "steam":
+		return null
+
 	# Apply any launch quirks if applicable
 	_apply_quirks(launch_item)
 
@@ -79,6 +92,11 @@ func _desktop_file_to_launch_item(file: String) -> LibraryLaunchItem:
 		return null
 
 	return launch_item
+
+
+# Field codes like "%U" are placeholders for files, which games are not opened with
+func _is_not_field_code(arg: String) -> bool:
+	return not (arg.length() == 2 and arg.begins_with("%"))
 
 
 func _apply_quirks(launch_item: LibraryLaunchItem) -> void:

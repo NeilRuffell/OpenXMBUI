@@ -12,6 +12,10 @@ To include this functionality, add this as a node to the root node in the scene 
 | Type | Name | Default |
 | ---- | ---- | ------- |
 | [StateMachine](../StateMachine) | [menu_state_machine](./#menu_state_machine) | <Object> |
+| [StateMachine](../StateMachine) | [popup_state_machine](./#popup_state_machine) | <Object> |
+| [State](../State) | [in_game_menu_state](./#in_game_menu_state) | <Object> |
+| [State](../State) | [main_menu_state](./#main_menu_state) | <Object> |
+| [State](../State) | [quick_bar_state](./#quick_bar_state) | <Object> |
 | [Variant](https://docs.godotengine.org/en/stable/classes/class_variant.html) | [base_state](./#base_state) | <Object> |
 
 ## Methods
@@ -31,6 +35,42 @@ To include this functionality, add this as a node to the root node in the scene 
 
 
 [StateMachine](../StateMachine) menu_state_machine
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `popup_state_machine`
+
+
+[StateMachine](../StateMachine) popup_state_machine
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `in_game_menu_state`
+
+
+[State](../State) in_game_menu_state
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `main_menu_state`
+
+
+[State](../State) main_menu_state
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `quick_bar_state`
+
+
+[State](../State) quick_bar_state
 
 
 !!! note

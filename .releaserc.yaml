@@ -24,7 +24,7 @@ plugins:
           from: "core = .*"
           to: 'core = "${nextRelease.version}"'
         - files:
-            - package/rpm/opengamepadui.spec
+            - package/rpm/openxmbui.spec
           from: "Version:        .*"
           to: "Version:        ${nextRelease.version}"
         - files:
@@ -45,7 +45,7 @@ plugins:
   - - "@semantic-release/git"
     - assets:
         - core/global/version.tres
-        - package/rpm/opengamepadui.spec
+        - package/rpm/openxmbui.spec
         - package/archlinux/PKGBUILD
         - docs/class-reference/.nav.yml
         - docs/class-reference/*.md
@@ -53,12 +53,9 @@ plugins:
   # Publish artifacts as a GitHub release
   - - "@semantic-release/github"
     - assets:
-        - path: dist/opengamepadui-*.rpm
-        - path: dist/opengamepadui-*.rpm.sha256.txt
-        - path: dist/opengamepadui*.raw
-        - path: dist/opengamepadui*.raw.sha256.txt
-        - path: dist/opengamepadui*.tar.gz
-        - path: dist/opengamepadui*.tar.gz.sha256.txt
-        - path: dist/update*.zip
-        - path: dist/update*.zip.sha256.txt
-        - path: docs/install/opengamepadui_deck_installer.desktop
+        - path: dist/openxmbui-*.rpm
+        - path: dist/openxmbui-*.rpm.sha256.txt
+        - path: dist/openxmbui*.raw
+        - path: dist/openxmbui*.raw.sha256.txt
+        - path: dist/openxmbui*.tar.gz
+        - path: dist/openxmbui*.tar.gz.sha256.txt

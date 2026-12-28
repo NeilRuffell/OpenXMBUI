@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=OpenXMBUI
+GenericName=Game launcher and overlay
+Type=Application
+Comment=Game launcher and overlay
+Icon=io.github.NeilRuffell.OpenXMBUI
+Exec=openxmbui %u
+Terminal=false
+StartupNotify=false
+StartupWMClass=OpenXMBUI
+MimeType=x-scheme-handler/openxmbui;

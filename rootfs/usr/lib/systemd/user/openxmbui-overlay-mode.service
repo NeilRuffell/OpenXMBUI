@@ -1,0 +1,9 @@
+[Unit]
+Description=OpenXMBUI in Overlay Mode
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/bin/openxmbui --overlay-mode
+
+[Install]
+WantedBy=default.target

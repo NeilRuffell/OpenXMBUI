@@ -3,6 +3,7 @@ class_name PlatformNixOS
 
 const UPDATER_CMD: String = "os-updater"
 
+var feature_flags := load("res://core/systems/features/feature_flags.tres") as FeatureFlags
 var settings_manager := load("res://core/global/settings_manager.tres") as SettingsManager
 var notification_manager := load("res://core/global/notification_manager.tres") as NotificationManager
 var sections_label_scene := load("res://core/ui/components/section_label.tscn") as PackedScene
@@ -36,8 +37,8 @@ func ready(root: Window) -> void:
 	# Remove the existing updater
 	_remove_updater(main)
 
-	# Add the update interface if the os update script exists
-	if _has_updater():
+	# Add the update interface if updates are enabled and the os update script exists
+	if feature_flags.is_enabled("updater") and _has_updater():
 		_add_updater(main)
 
 

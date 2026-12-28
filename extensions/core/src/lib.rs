@@ -49,14 +49,14 @@ unsafe impl ExtensionLibrary for OpenGamepadUICore {
             return;
         }
         logger::init();
-        log::info!("Initializing OpenGamepadUI Core");
+        log::info!("Initializing OpenXMBUI Core");
     }
 
     fn on_level_deinit(level: InitLevel) {
         if level != InitLevel::Scene {
             return;
         }
-        log::info!("De-initializing OpenGamepadUI Core");
+        log::info!("De-initializing OpenXMBUI Core");
         tokio_deinit();
     }
 }

@@ -11,17 +11,10 @@ To include this functionality, add this as a node to the root node in the scene 
 
 | Type | Name | Default |
 | ---- | ---- | ------- |
-| [KeyboardInstance](../KeyboardInstance) | [osk](./#osk) | <unknown> |
 | [AudioManager](../AudioManager) | [audio_manager](./#audio_manager) | <unknown> |
+| [ControllerInstance](../ControllerInstance) | [controllers](./#controllers) | <unknown> |
 | [InputPlumberInstance](../InputPlumberInstance) | [input_plumber](./#input_plumber) | <unknown> |
 | [LaunchManager](../LaunchManager) | [launch_manager](./#launch_manager) | <unknown> |
-| [StateMachine](../StateMachine) | [state_machine](./#state_machine) | <unknown> |
-| [StateMachine](../StateMachine) | [popup_state_machine](./#popup_state_machine) | <Object> |
-| [State](../State) | [in_game_menu_state](./#in_game_menu_state) | <Object> |
-| [State](../State) | [main_menu_state](./#main_menu_state) | <Object> |
-| [State](../State) | [quick_bar_state](./#quick_bar_state) | <Object> |
-| [State](../State) | [osk_state](./#osk_state) | <Object> |
-| [State](../State) | [popup_state](./#popup_state) | <Object> |
 | [Dictionary](https://docs.godotengine.org/en/stable/classes/class_dictionary.html) | [actions_pressed](./#actions_pressed) | {} |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [current_touches](./#current_touches) | 0 |
 | [CustomLogger](../CustomLogger) | [logger](./#logger) | <unknown> |
@@ -41,13 +34,6 @@ To include this functionality, add this as a node to the root node in the scene 
 
 ## Property Descriptions
 
-### `osk`
-
-
-[KeyboardInstance](../KeyboardInstance) osk
-
-
-Reference to the on-screen keyboard instance to open when the OSK action is pressed.
 ### `audio_manager`
 
 
@@ -55,13 +41,20 @@ Reference to the on-screen keyboard instance to open when the OSK action is pres
 
 
 The audio manager to use to adjust the audio when audio input events happen.
+### `controllers`
+
+
+[ControllerInstance](../ControllerInstance) controllers
+
+
+Reads the controllers of this computer
 ### `input_plumber`
 
 
 [InputPlumberInstance](../InputPlumberInstance) input_plumber
 
 
-InputPlumber receives and sends DBus input events.
+Only used by the overlay mode, which connects to this service.
 ### `launch_manager`
 
 
@@ -69,65 +62,6 @@ InputPlumber receives and sends DBus input events.
 
 
 LaunchManager provides context on the currently running app so we can switch profiles
-### `state_machine`
-
-
-[StateMachine](../StateMachine) state_machine
-
-
-The Global State Machine
-### `popup_state_machine`
-
-
-[StateMachine](../StateMachine) popup_state_machine
-
-
-State machine to use to switch menu states in response to input events.
-### `in_game_menu_state`
-
-
-[State](../State) in_game_menu_state
-
-
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
-### `main_menu_state`
-
-
-[State](../State) main_menu_state
-
-
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
-### `quick_bar_state`
-
-
-[State](../State) quick_bar_state
-
-
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
-### `osk_state`
-
-
-[State](../State) osk_state
-
-
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
-### `popup_state`
-
-
-[State](../State) popup_state
-
-
-!!! note
-    There is currently no description for this property. Please help us by contributing one!
-
 ### `actions_pressed`
 
 
@@ -178,7 +112,7 @@ Returns true if the given event is an InputPlumber event
 [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) **is_action_pressed**(action: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
 
 
-Returns true if the given action is currently pressed. If InputPlumber is not running, then Godot's Input system will be used to check if the action is pressed. Otherwise, the input manager will track the state of the action.
+Returns true if the given action is currently pressed. If InputPlumber is not used, then Godot's Input system will be used to check if the action is pressed. Otherwise, the input manager will track the state of the action.
 ### `action_release()`
 
 

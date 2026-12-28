@@ -36,12 +36,13 @@ static func create_process(cmd: String, args: PackedStringArray, app_id: int = -
 static func get_reaper_command() -> String:
 	var logger := Log.get_logger("Reaper")
 	var home := OS.get_environment("HOME")
-	var search_paths := [
+	var search_paths := _get_build_paths(Engine.get_architecture_name(), OS.is_debug_build())
+	search_paths.append_array([
 		"./extensions/target/release",
-		"/usr/share/opengamepadui",
-		"{0}/.local/share/opengamepadui".format([home]),
-		"/run/current-system/sw/share/opengamepadui"
-	]
+		"/usr/share/openxmbui",
+		"{0}/.local/share/openxmbui".format([home]),
+		"/run/current-system/sw/share/openxmbui"
+	])
 	
 	for path in search_paths:
 		logger.debug("Checking for reaper in path:", path)
@@ -59,6 +60,38 @@ static func get_reaper_command() -> String:
 			return reaper_path
 	
 	return ""
+
+
+## Returns the absolute path of a program that was built together with 'reaper', or an empty
+## string if it does not exist
+static func get_program(program: String) -> String:
+	var reaper := get_reaper_command()
+	if reaper.is_empty():
+		return ""
+	# Apps start in another working directory, so the path has to be absolute
+	var directory := DirAccess.open(reaper.get_base_dir())
+	if not directory or not directory.file_exists(program):
+		return ""
+	return directory.get_current_dir().path_join(program)
+
+
+# Returns the directories that `make build` writes the 'reaper' binary to for the
+# given Godot architecture name. The profile matching the running build is first.
+static func _get_build_paths(arch: String, is_debug: bool) -> PackedStringArray:
+	# Godot and Rust use different names for 64-bit ARM
+	var rust_arch := "aarch64" if arch == "arm64" else arch
+	var profiles := ["debug", "release"] if is_debug else ["release", "debug"]
+
+	# Exported builds are in the 'build' directory of the project, but may be started
+	# from any working directory.
+	var project_dirs := [".", OS.get_executable_path().get_base_dir().path_join("..")]
+
+	var paths := PackedStringArray()
+	for project_dir: String in project_dirs:
+		for profile: String in profiles:
+			var target_dir := "extensions/target/{0}-unknown-linux-gnu/{1}".format([rust_arch, profile])
+			paths.append(project_dir.path_join(target_dir))
+	return paths
 
 
 # Kills the given PID and all its descendants

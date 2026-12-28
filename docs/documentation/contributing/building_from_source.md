@@ -2,17 +2,17 @@
 
 ## Getting the source
 
-Before building OpenGamepadUI, you first need to actually download the
+Before building OpenXMBUI, you first need to actually download the
 source code using `git`. Ensure you have `git` installed, and run the
 following to clone the project locally:
 
 ``` bash
-git clone https://github.com/ShadowBlip/OpenGamepadUI.git
+git clone https://github.com/NeilRuffell/OpenXMBUI.git
 ```
 
 ## Build Requirements
 
-The following are required to build Open Gamepad UI:
+The following are required to build OpenXMBUI:
 
 - Godot 4.x
 - GCC 7+ or Clang 6+.
@@ -35,12 +35,13 @@ pacman -S --needed scons pkgconf gcc gcc-libs libxcursor libxinerama libxi libxr
 
 ## Building
 
-OpenGamepadUI uses `make` to help make developing the project easier.
+OpenXMBUI uses `make` to help make developing the project easier.
 You can view the things you can do with `make` by running `make help`:
 
 ![image](../../assets/makefile.png)
 
-You can build the OpenGamepadUI binary using the following:
+You can build the OpenXMBUI binary using the following. It is written to
+`build/openxmbui.<arch>`:
 
 ``` bash
 make build
@@ -55,17 +56,17 @@ make import
 
 ## Usage
 
-Open Gamepad UI works in conjunction with
+OpenXMBUI works in conjunction with
 [gamescope](https://github.com/Plagman/gamescope/) to manage launching
 games in a seamless way.
 
-To run OpenGamepadUI, run the following to launch through gamescope:
+To run OpenXMBUI, run the following to launch through gamescope:
 
 ``` bash
 make run
 ```
 
-You can also run OpenGamepadUI in gamescope in debug mode with the Godot
+You can also run OpenXMBUI in gamescope in debug mode with the Godot
 editor open with:
 
 ``` bash

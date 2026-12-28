@@ -6,6 +6,7 @@ var next_state := load("res://assets/state/states/first_boot_plugin_select.tres"
 var no_networking_state := load("res://assets/state/states/first_boot_finished.tres") as State
 var plugin_store_state := load("res://assets/state/states/settings_plugin_store.tres") as State
 var plugin_select_state := load("res://assets/state/states/first_boot_plugin_select.tres") as State
+var plugin_setup_state := load("res://assets/state/states/first_boot_plugin_setup.tres") as State
 
 
 var logger := Log.get_logger("PluginSelect")
@@ -15,9 +16,13 @@ func _ready() -> void:
 	plugin_select_state.state_entered.connect(_on_state_entered)
 
 
-# When this menu is shown, check if networking is supported. If not,
-# proceed to the next OOBE menu.
+# When this menu is shown, check if the plugin store is enabled and networking
+# is supported. If not, proceed to the next OOBE menu.
 func _on_state_entered(_from: State) -> void:
+	if PluginLoader.PLUGIN_STORE_URL.is_empty():
+		logger.info("The plugin store is disabled. Skipping.")
+		state_machine.replace_state.call_deferred(plugin_setup_state)
+		return
 	if not network_manager.is_running():
 		logger.info("Networking is not supported. Skipping.")
 		state_machine.replace_state(no_networking_state)

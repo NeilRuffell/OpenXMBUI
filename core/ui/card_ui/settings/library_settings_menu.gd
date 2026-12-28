@@ -82,10 +82,13 @@ func _enable_local_library() -> void:
 		return
 	library = load("res://core/systems/library/library_desktop.tscn").instantiate()
 
-	var main := get_tree().get_first_node_in_group("main")
-	if not main:
+	var parent := get_tree().get_first_node_in_group("session_host")
+	if not parent:
+		parent = get_tree().get_first_node_in_group("main")
+	if not parent:
 		return
-	main.add_child(library)
+	parent.add_child(library)
+	parent.move_child(library, 0)
 
 
 func _disable_local_library() -> void:

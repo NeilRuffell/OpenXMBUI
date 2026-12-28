@@ -59,12 +59,14 @@ This is a Godot 4 project using GDScript with GDExtension modules written in Rus
 ## Build/Lint/Test Commands
 
 - **Build**: `make build` - Builds the project for the current platform
-- **Run All Tests**: `make test` - Runs all unit tests using GUT (Godot Unit Test)
+- **Run All Tests**: `make test` - Runs all unit tests using GUT (Godot Unit Test).
+  They run without access to the display, controllers and D-Bus of the user, and refuse to
+  start otherwise. Never work around this.
 - **Run Specific Test File**: 
   ```bash
-  godot --path . --headless --script addons/gut/gut_cmdln.gd --gtest res://path/to/test_file.gd
+  make test GODOT_ARGS="-gtest=res://path/to/test_file.gd"
   ```
-  Example: `make test GODOT_ARGS="--gtest res://core/systems/input/input_plumber_test.gd"`
+- **Test the controller module**: `cd extensions && cargo test -p controller` - Uses simulated controllers
 - **Clean**: `make clean` - Removes build artifacts
 - **Import Assets**: `make import` - Imports project assets (required after code changes)
 - **Development Server**: `make edit` - Opens project in Godot editor

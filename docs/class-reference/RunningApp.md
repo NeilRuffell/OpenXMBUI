@@ -42,6 +42,7 @@ RunningApp contains details and methods around running applications
 | void | [start](./#start)() |
 | void | [update](./#update)(all_windows: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html), app_pids: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html)) |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [discover_app_type](./#discover_app_type)(all_windows: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html), app_pids: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html)) |
+| [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html) | [get_steam_pids](./#get_steam_pids)() |
 | void | [update_wayland_app](./#update_wayland_app)(app_pids: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html)) |
 | void | [update_xwayland_app](./#update_xwayland_app)(all_windows: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html), app_pids: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html)) |
 | void | [update_steam_xwayland_app](./#update_steam_xwayland_app)(app_pids: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html)) |
@@ -166,7 +167,7 @@ The window id of the last focused window
 [String](https://docs.godotengine.org/en/stable/classes/class_string.html) ogui_id
 
 
-The identifier that is set as the OGUI_ID environment variable
+The identifier that is set as the OPENXMBUI_ID environment variable
 ### `app_id`
 
 
@@ -259,7 +260,7 @@ Start the running app
 void **update**(all_windows: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html), app_pids: [PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html))
 
 
-Updates the state of the running app and fires signals using the given list of window ids from XWayland and list of process ids that match the OGUI_ID of this application.
+Updates the state of the running app and fires signals using the given list of window ids from XWayland and list of process ids that match the OPENXMBUI_ID of this application.
 ### `discover_app_type()`
 
 
@@ -267,6 +268,13 @@ Updates the state of the running app and fires signals using the given list of w
 
 
 Tries to discover if the launched app is an X11 or Wayland application
+### `get_steam_pids()`
+
+
+[PackedInt64Array](https://docs.godotengine.org/en/stable/classes/class_packedint64array.html) **get_steam_pids**()
+
+
+Returns the processes of a game that was launched by the Steam client of this session. They are children of the client instead of the process that was launched.
 ### `update_wayland_app()`
 
 

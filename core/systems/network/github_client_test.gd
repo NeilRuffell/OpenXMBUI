@@ -7,8 +7,8 @@ func test_get_releases() -> void:
 	add_child_autoqfree(client)
 	
 	var releases = await client.get_releases("ShadowBlip/OpenGamepadUI", 1)
-	assert_not_null(releases, "should find at least one release")
 	if not releases:
+		pending("There is no access to the internet")
 		return
 	gut.p(releases)
 	assert_true(releases is Array, "should return an array")

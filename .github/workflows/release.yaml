@@ -1,4 +1,4 @@
-# Build and publish a release of OpenGamepadUI using semantic-release whenever
+# Build and publish a release of OpenXMBUI using semantic-release whenever
 # this job is run manually.
 name: "🎉 Release"
 
@@ -28,12 +28,6 @@ jobs:
 
       - name: Install Dependencies
         run: npm install @semantic-release/exec @google/semantic-release-replace-plugin @semantic-release/git
-
-      - name: Save the signing key to sign update packs
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-        run: |
-          echo "$SIGNING_KEY" > assets/crypto/keys/opengamepadui.key
 
       - name: Release
         env:
@@ -76,7 +70,7 @@ jobs:
   publish-docs:
     name: 📔 Publish documentation
     needs: release
-    if: needs.release.outputs.should_publish == 'yes'
+    if: github.repository == 'ShadowBlip/OpenGamepadUI' && needs.release.outputs.should_publish == 'yes'
     runs-on: ubuntu-latest
 
     steps:
@@ -92,7 +86,7 @@ jobs:
   publish-to-aur:
     name: 🐧 Publish to AUR
     needs: release
-    if: needs.release.outputs.should_publish == 'yes'
+    if: github.repository == 'ShadowBlip/OpenGamepadUI' && needs.release.outputs.should_publish == 'yes'
     runs-on: ubuntu-latest
 
     steps:

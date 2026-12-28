@@ -1,0 +1,8 @@
+[package]
+name = "steam-session"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+x11rb = "0.13.2"
+nix = { version = "0.29.0", features = ["process", "signal", "user"] }

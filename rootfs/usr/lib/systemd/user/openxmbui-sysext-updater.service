@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenXMBUI systemd-sysext updater
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash -c "~/.local/bin/openxmbui-update-systemd-ext.sh"
+
+[Install]
+WantedBy=default.target

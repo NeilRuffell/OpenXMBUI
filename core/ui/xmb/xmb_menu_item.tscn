@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_menu_item.gd" id="1_item"]
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_icon.gd" id="2_icon"]
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_text.gd" id="3_text"]
+
+[node name="XmbMenuItem" type="Node2D"]
+script = ExtResource("1_item")
+
+[node name="Icon" type="Node2D" parent="."]
+script = ExtResource("2_icon")
+
+[node name="Title" type="Node2D" parent="."]
+script = ExtResource("3_text")
+
+[node name="Subtitle" type="Node2D" parent="."]
+script = ExtResource("3_text")
+style = 2
+
+[node name="Subtitle2" type="Node2D" parent="."]
+script = ExtResource("3_text")
+style = 2
+
+[node name="Value" type="Node2D" parent="."]
+script = ExtResource("3_text")
+style = 4

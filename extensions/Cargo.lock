@@ -300,6 +300,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "controller"
+version = "0.2.0"
+dependencies = [
+ "log",
+ "nix 0.31.2",
+]
+
+[[package]]
 name = "crossbeam-utils"
 version = "0.8.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -818,6 +826,7 @@ dependencies = [
  "cfg-if",
  "cfg_aliases",
  "libc",
+ "memoffset",
 ]
 
 [[package]]
@@ -840,6 +849,7 @@ name = "opengamepadui-core"
 version = "0.1.0"
 dependencies = [
  "byte-unit",
+ "controller",
  "futures-util",
  "gamescope-x11-client",
  "godot",
@@ -849,6 +859,7 @@ dependencies = [
  "nix 0.31.2",
  "once_cell",
  "tokio",
+ "x11rb",
  "zbus",
  "zvariant",
 ]
@@ -1308,6 +1319,14 @@ checksum = "3a766e1110788c36f4fa1c2b71b387a7815aa65f88ce0229841826633d93723e"
 dependencies = [
  "libc",
  "windows-sys",
+]
+
+[[package]]
+name = "steam-session"
+version = "0.1.0"
+dependencies = [
+ "nix 0.29.0",
+ "x11rb",
 ]
 
 [[package]]

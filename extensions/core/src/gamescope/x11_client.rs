@@ -13,6 +13,7 @@ use godot::{obj::WithBaseField, prelude::*};
 
 use godot::classes::{Resource, ResourceLoader};
 
+use super::{guard, held_input::HeldInput};
 use crate::RUNTIME;
 
 /// Signals that can be emitted
@@ -49,6 +50,7 @@ pub struct GamescopeXWayland {
     tx: Sender<Signal>,
     xwayland: XWayland,
     window_watch_handles: HashMap<u32, AbortHandle>,
+    held_input: Option<HeldInput>,
 
     /// The name of the XWayland instance (e.g. ":0")
     #[var]
@@ -210,6 +212,7 @@ impl GamescopeXWayland {
                 root_window_id,
                 watched_windows: Default::default(),
                 window_watch_handles: Default::default(),
+                held_input: Default::default(),
                 focusable_apps: Default::default(),
                 focusable_windows: Default::default(),
                 focusable_window_names: Default::default(),
@@ -530,6 +533,57 @@ impl GamescopeXWayland {
             return -1;
         }
         0
+    }
+
+    /// Makes Gamescope draw all windows itself, also if another program turns that off. On a
+    /// desktop, Gamescope can crash if it passes a window outside of the screen to the desktop.
+    #[func]
+    fn force_composition(&self) {
+        if let Err(e) = guard::force_composition(&self.name.to_string()) {
+            log::warn!("Unable to force the composition of {}: {e}", self.name);
+        }
+    }
+
+    /// Gives another app ID to all windows that have the given one, now and in the future
+    #[func]
+    fn replace_app_id(&self, from: u32, to: u32) {
+        if let Err(e) = guard::replace_app_id(&self.name.to_string(), from, to) {
+            log::warn!("Unable to replace app IDs on {}: {e}", self.name);
+        }
+    }
+
+    /// Releases all keys and mouse buttons that are held on this instance, for example by
+    /// Steam Input. Call [method block_input] a moment later to keep further input from apps.
+    #[func]
+    fn release_input(&mut self) {
+        match HeldInput::release(&self.name.to_string()) {
+            Ok(held) => self.held_input = Some(held),
+            Err(e) => log::warn!("Unable to release the input of {}: {e:?}", self.name),
+        }
+    }
+
+    /// Keeps the keyboard and the mouse from apps until [method restore_input]
+    #[func]
+    fn block_input(&mut self) {
+        let result = self.held_input.as_ref().map(HeldInput::block);
+        if let Some(Err(e)) = result {
+            log::warn!("Unable to block the input of {}: {e:?}", self.name);
+        }
+    }
+
+    /// Gives input to apps again, and holds everything that was released
+    #[func]
+    fn restore_input(&mut self) {
+        let result = self.held_input.take().map(HeldInput::restore);
+        if let Some(Err(e)) = result {
+            log::warn!("Unable to restore the input of {}: {e:?}", self.name);
+        }
+    }
+
+    /// Gives input to apps again, without anything that was held
+    #[func]
+    fn forget_input(&mut self) {
+        self.held_input = None;
     }
 
     /// Removes the app ID on the given window. Returns zero if operation succeeds.
@@ -1098,6 +1152,77 @@ impl GamescopeXWayland {
             log::debug!("Failed to set baselayer app ids to {app_ids:?}: {e:?}");
         }
         self.baselayer_apps = app_ids;
+    }
+
+    /// Returns the number that Gamescope uses to identify this XWayland instance.
+    /// Returns -1 if it is unknown.
+    #[func]
+    fn get_server_id(&self) -> i64 {
+        match self
+            .xwayland
+            .get_one_xprop(self.root_window_id, GamescopeAtom::XwaylandServerId)
+        {
+            Ok(id) => id.map_or(-1, i64::from),
+            Err(e) => {
+                log::debug!("Failed to get XWayland server id: {e:?}");
+                -1
+            }
+        }
+    }
+
+    /// Requests another resolution for the XWayland instance with the given server id. The
+    /// resolution is limited to that of the output, unless super resolution is allowed.
+    /// Only works on the primary instance. Returns zero if the request was sent.
+    #[func]
+    fn set_mode_control(
+        &self,
+        server_id: u32,
+        width: u32,
+        height: u32,
+        allow_super_resolution: bool,
+    ) -> i32 {
+        if !self.is_primary {
+            log::debug!("XWayland instance is not primary!");
+            return -1;
+        }
+        let super_resolution = u32::from(allow_super_resolution);
+        if let Err(e) = self
+            .xwayland
+            .set_mode_control(server_id, width, height, super_resolution)
+        {
+            log::debug!("Failed to request {width}x{height} for server {server_id}: {e:?}");
+            return -1;
+        }
+        0
+    }
+
+    /// Returns true until Gamescope has applied the last request of
+    /// [method set_mode_control]
+    #[func]
+    fn is_mode_control_pending(&self) -> bool {
+        match self
+            .xwayland
+            .has_xprop(self.root_window_id, GamescopeAtom::ModeControl)
+        {
+            Ok(is_pending) => is_pending,
+            Err(e) => {
+                log::debug!("Failed to check for a mode control request: {e:?}");
+                false
+            }
+        }
+    }
+
+    /// Removes a request that Gamescope has not applied. Returns zero if operation succeeds.
+    #[func]
+    fn remove_mode_control(&self) -> i32 {
+        if let Err(e) = self
+            .xwayland
+            .remove_xprop(self.root_window_id, GamescopeAtom::ModeControl)
+        {
+            log::debug!("Failed to remove mode control request: {e:?}");
+            return -1;
+        }
+        0
     }
 
     /// Request a screenshot from Gamescope

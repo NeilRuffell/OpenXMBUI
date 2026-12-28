@@ -1,5 +1,14 @@
 extends Node
 
+const SESSION_HOST := "res://core/systems/session/session_host.tscn"
+const DEFAULT_SHELL := "card"
+## Scene of every user interface that can be selected with "--shell"
+const SHELLS: Dictionary[String, String] = {
+	"card": "res://core/ui/card_ui/card_ui.tscn",
+	"minimal": "res://core/ui/minimal/minimal_shell.tscn",
+	"xmb": "res://core/ui/xmb/xmb_shell.tscn",
+}
+
 var args := OS.get_cmdline_args()
 var feature_flags := load("res://core/systems/features/feature_flags.tres") as FeatureFlags
 
@@ -25,8 +34,32 @@ func _ready() -> void:
 		_change_to_scene("res://core/ui/card_ui_overlay_mode/card_ui_overlay_mode.tscn")
 		return
 
-	# Launch the main interface
-	_change_to_scene("res://core/ui/card_ui/card_ui.tscn")
+	var shell := _get_shell_name()
+	if not shell in SHELLS:
+		printerr("Unknown shell '{0}'. Available shells: {1}".format([shell, ", ".join(SHELLS.keys())]))
+		get_tree().quit(1)
+		return
+	_start_session(SHELLS[shell])
+
+
+# Returns the shell that was selected with "--shell <name>" or "--shell=<name>"
+func _get_shell_name() -> String:
+	for i in args.size():
+		if args[i].begins_with("--shell="):
+			return args[i].trim_prefix("--shell=")
+		if args[i] == "--shell":
+			return args[i + 1] if i + 1 < args.size() else ""
+	return DEFAULT_SHELL
+
+
+# Start the session with the given shell as its user interface
+func _start_session(shell_path: String) -> void:
+	var session_scene := load(SESSION_HOST) as PackedScene
+	var shell_scene := load(shell_path) as PackedScene
+	var session := session_scene.instantiate() as SessionHost
+	session.mount_shell(shell_scene.instantiate() as Control)
+	get_window().add_child(session)
+	queue_free()
 
 
 # Change to the given scene
@@ -39,7 +72,7 @@ func _change_to_scene(scene_path: String) -> void:
 
 # Show command-line help options
 func _show_help() -> void:
-	print("OpenGamepadUI open source game launcher")
+	print("OpenXMBUI open source game launcher")
 	print("")
 	print("Usage:")
 	print("  ", OS.get_executable_path(), " [flags] [command]")
@@ -48,7 +81,7 @@ func _show_help() -> void:
 	print("  help             Display this help message")
 	print("")
 	print("Flags:")
-	print("  --vapor-ui       Load Vapor UI")
+	print("  --shell <name>   User interface to load ({0}). Default: {1}".format([", ".join(SHELLS.keys()), DEFAULT_SHELL]))
 	print("  --only-qam       Launch in overlay mode (Deprecated)")
 	print("  --overlay-mode   Launch in overlay mode")
 	print("")

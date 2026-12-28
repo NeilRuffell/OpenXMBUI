@@ -11,27 +11,24 @@ class_name InputManager
 ## To include this functionality, add this as a node to the root node in the
 ## scene tree.
 
-## Reference to the on-screen keyboard instance to open when the OSK action is
-## pressed.
-var osk := load("res://core/global/keyboard_instance.tres") as KeyboardInstance
+## Emitted when the user wants to open or close the main menu
+signal menu_requested
+## Emitted when the guide button is held. The main menu does not open in this case, but
+## only if something is connected to this signal.
+signal guide_held
+## Emitted when the user wants to open or close the quick bar
+signal quick_bar_requested
+## Emitted when the user wants to open or close the on-screen keyboard
+signal osk_requested
 
 ## The audio manager to use to adjust the audio when audio input events happen.
 var audio_manager := load("res://core/global/audio_manager.tres") as AudioManager
-## InputPlumber receives and sends DBus input events.
+## Reads the controllers of this computer
+var controllers := load("res://core/systems/input/controllers.tres") as ControllerInstance
+## Only used by the overlay mode, which connects to this service.
 var input_plumber := load("res://core/systems/input/input_plumber.tres") as InputPlumberInstance
 ## LaunchManager provides context on the currently running app so we can switch profiles
 var launch_manager := load("res://core/global/launch_manager.tres") as LaunchManager
-## The Global State Machine
-var state_machine := load("res://assets/state/state_machines/global_state_machine.tres") as StateMachine
-## State machine to use to switch menu states in response to input events.
-var popup_state_machine := (
-	preload("res://assets/state/state_machines/popup_state_machine.tres") as StateMachine
-)
-var in_game_menu_state := preload("res://assets/state/states/in_game_menu.tres") as State
-var main_menu_state := preload("res://assets/state/states/main_menu.tres") as State
-var quick_bar_state := preload("res://assets/state/states/quick_bar_menu.tres") as State
-var osk_state := preload("res://assets/state/states/osk.tres") as State
-var popup_state := preload("res://assets/state/states/popup.tres") as State
 
 ## Map of pressed actions to prevent double inputs
 var actions_pressed := {}
@@ -43,6 +40,12 @@ var current_touches := 0
 var logger := Log.get_logger("InputManager", Log.LEVEL.INFO)
 
 const PROFILES_DIR := "user://data/gamepad/profiles"
+## Seconds until a press of the guide button is a long one
+const GUIDE_HOLD_TIME := 1.0
+
+# Incremented by every press and release, so that old timers can be ignored
+var _guide_press_id := 0
+var _was_guide_held := false
 
 
 func _init() -> void:
@@ -64,14 +67,25 @@ func _init() -> void:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	input_plumber.composite_device_added.connect(_watch_dbus_device)
-	input_plumber.started.connect(_init_inputplumber)
-	_init_inputplumber()
+	controllers.button_changed.connect(_on_controller_button_changed)
 
 
-func _init_inputplumber() -> void:
-	for device in input_plumber.get_composite_devices():
-		_watch_dbus_device(device)
+func _process(_delta: float) -> void:
+	controllers.process()
+
+
+func _on_controller_button_changed(action: String, is_pressed: bool, is_cancelled: bool, _id: String) -> void:
+	# The menu must not open if the user did not release the button
+	if is_cancelled and action == "ogui_guide":
+		_was_guide_held = true
+	_send_input("", action, is_pressed)
+
+
+# Godot reads controllers as well, even those that the user has released to the desktop
+func _is_duplicate(event: InputEvent) -> bool:
+	if not event is InputEventJoypadButton and not event is InputEventJoypadMotion:
+		return false
+	return controllers.is_available()
 
 
 func _get_default_profile_path() -> String:
@@ -88,7 +102,7 @@ static func is_inputplumber_event(event: InputEvent) -> bool:
 
 
 ## Returns true if the given action is currently pressed. If InputPlumber is
-## not running, then Godot's Input system will be used to check if the action
+## not used, then Godot's Input system will be used to check if the action
 ## is pressed. Otherwise, the input manager will track the state of the action.
 func is_action_pressed(action: String) -> bool:
 	if not input_plumber.is_running():
@@ -133,17 +147,14 @@ func _input(event: InputEvent) -> void:
 		else:
 			self.current_touches -= 1
 
-	# Don't process Godot events if InputPlumber is running
-	if input_plumber.is_running() and not is_inputplumber_event(event):
-		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
-			logger.debug("Skipping Godot event while InputPlumber is running:", event)
-			get_viewport().set_input_as_handled()
-			return
+	if _is_duplicate(event):
+		get_viewport().set_input_as_handled()
+		return
 
 	var dbus_path := event.get_meta("dbus_path", "") as String
 
 	# Consume double inputs for controllers with DPads that have TRIGGER_HAPPY events
-	if not input_plumber.is_running():
+	if not is_inputplumber_event(event):
 		const possible_doubles := ["ui_left", "ui_right", "ui_up", "ui_down"]
 		for action in possible_doubles:
 			if not event.is_action(action):
@@ -261,10 +272,12 @@ func _guide_input(event: InputEvent) -> void:
 	# Only act on release events
 	if event.is_pressed():
 		logger.debug("Guide pressed. Waiting for additional events.")
-		# Set the gamepad profile to the global default so we can capture button events.
-		# This ensures that we use the global profile and not the game's input profile for
-		# processing guide button combos and navigating the menu.
-		launch_manager.set_gamepad_profile("")
+		_wait_for_guide_hold()
+		return
+
+	_guide_press_id += 1
+	if _was_guide_held:
+		_was_guide_held = false
 		return
 
 	# If a guide action combo was pressed and we released the guide button,
@@ -280,21 +293,25 @@ func _guide_input(event: InputEvent) -> void:
 	action_release(dbus_path, "ogui_menu")
 
 
+func _wait_for_guide_hold() -> void:
+	if guide_held.get_connections().is_empty():
+		return
+	_guide_press_id += 1
+	var press_id := _guide_press_id
+	await get_tree().create_timer(GUIDE_HOLD_TIME).timeout
+	if press_id != _guide_press_id or is_action_pressed("ogui_guide_action"):
+		return
+	_was_guide_held = true
+	guide_held.emit()
+
+
 ## Handle main menu events to open the main menu
 func _main_menu_input(event: InputEvent) -> void:
 	# Only act on release events
 	if event.is_pressed():
 		return
 
-	# Open the main menu
-	var state := popup_state_machine.current_state()
-
-	if state == main_menu_state:
-		popup_state_machine.pop_state()
-	elif state in [quick_bar_state, osk_state]:
-		popup_state_machine.replace_state(main_menu_state)
-	else:
-		popup_state_machine.push_state(main_menu_state)
+	menu_requested.emit()
 
 
 ## Handle quick bar menu events to open the quick bar menu
@@ -303,13 +320,7 @@ func _on_quick_bar_open(event: InputEvent) -> void:
 	if not event.is_pressed():
 		return
 
-	var state := popup_state_machine.current_state()
-	if state == quick_bar_state:
-		popup_state_machine.pop_state()
-	elif state in [main_menu_state, in_game_menu_state, osk_state]:
-		popup_state_machine.replace_state(quick_bar_state)
-	else:
-		popup_state_machine.push_state(quick_bar_state)
+	quick_bar_requested.emit()
 
 
 ## Handle OSK events for bringing up the on-screen keyboard
@@ -318,21 +329,7 @@ func _osk_input(event: InputEvent) -> void:
 	if not event.is_pressed():
 		return
 
-	var state := popup_state_machine.current_state()
-	if state == osk_state:
-		osk.close()
-		popup_state_machine.pop_state()
-		return
-
-	if state in [main_menu_state, in_game_menu_state, quick_bar_state]:
-		popup_state_machine.replace_state(osk_state)
-	else:
-		popup_state_machine.push_state(osk_state)
-	state_machine.push_state(popup_state)
-
-	var context := KeyboardContext.new()
-	context.type = KeyboardContext.TYPE.X11
-	osk.open(context)
+	osk_requested.emit()
 
 
 ## Handle audio input events such as mute, volume up, and volume down

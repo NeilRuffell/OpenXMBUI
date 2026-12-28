@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_dialog.gd" id="1_dialog"]
+[ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_button_hints.tscn" id="3_hints"]
+
+[node name="Dialog" type="Node2D"]
+script = ExtResource("1_dialog")
+
+[node name="TopRule" type="ColorRect" parent="."]
+offset_left = -4000.0
+offset_right = 4000.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.6)
+
+[node name="BottomRule" type="ColorRect" parent="."]
+offset_left = -4000.0
+offset_right = 4000.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.6)
+
+[node name="Content" type="Node2D" parent="."]
+
+[node name="ButtonHints" parent="." instance=ExtResource("3_hints")]
+gap = 14.0

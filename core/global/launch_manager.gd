@@ -31,6 +31,8 @@ class_name LaunchManager
 
 signal all_apps_stopped()
 signal app_launched(app: RunningApp)
+## Emitted when an app was not started, because it would have access to the real controllers
+signal launch_refused(app: LibraryLaunchItem)
 signal app_stopped(app: RunningApp)
 signal app_switched(from: RunningApp, to: RunningApp)
 signal app_lifecycle_progressed(progress: float, type: AppLifecycleHook.TYPE)
@@ -52,6 +54,11 @@ var PID: int = OS.get_process_id()
 var _xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
 var _xwayland_ogui := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_OGUI)
 var _xwayland_game := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_GAME)
+var game_resolution := GameResolution.new()
+## Chooses how games get access to controllers
+var controller_mode := ControllerMode.new()
+## Apps are launched in its sandbox
+var controllers := load("res://core/systems/input/controllers.tres") as ControllerInstance
 var _sandbox := Sandbox.get_sandbox()
 var _current_app: RunningApp
 var _pid_to_windows := {}
@@ -96,7 +103,7 @@ func _init() -> void:
 			_focused_app_id = to
 
 			# If OGUI was focused, set the global gamepad profile
-			if to in [gamescope.OVERLAY_GAME_ID, 0, 1]:
+			if to in [gamescope.OVERLAY_GAME_ID, SessionBackdrop.APP_ID, 0, 1]:
 				set_gamepad_profile("")
 				return
 
@@ -162,16 +169,20 @@ func _init() -> void:
 		# Set the gamepad profile to the global profile
 		set_gamepad_profile("")
 
-		# If we don't want LaunchManager to manage overlay (I.E. overlay mode), return false always.
+	# The in-game state is exited whenever a menu opens over a running game, but is
+	# only removed when returning to the launcher. OpenGamepadUI must remain an
+	# overlay until then, or gamescope will not draw it over the game.
+	var on_game_state_removed := func():
 		if not should_manage_overlay:
 			return
 
 		if _xwayland_ogui:
 			logger.debug("Disabling STEAM_OVERLAY atom")
-			_xwayland_ogui.set_overlay(_ogui_window_id, 1)
+			_xwayland_ogui.set_overlay(_ogui_window_id, 0)
 
 	in_game_state.state_entered.connect(on_game_state_entered)
 	in_game_state.state_exited.connect(on_game_state_exited)
+	in_game_state.state_removed.connect(on_game_state_removed)
 
 
 # Loads persistent data like recent games launched, etc.
@@ -211,9 +222,21 @@ func setup(input_manager: InputManager):
 	set_gamepad_profile("")
 
 
+# Apps must never get input that is meant for the user interface
+func _can_launch(app: LibraryLaunchItem) -> bool:
+	if not controllers.is_running() or controllers.is_available():
+		return true
+	logger.error("Not launching", app.name, "because controllers can not be isolated")
+	launch_refused.emit(app)
+	return false
+
+
 ## Launches the given application and switches to the in-game state. Returns a
-## [RunningApp] instance of the application.
+## [RunningApp] instance of the application, or null if it can not be launched.
 func launch(app: LibraryLaunchItem) -> RunningApp:
+	if not _can_launch(app):
+		return null
+
 	# Create a running app from the launch item
 	var running_app := _launch(app)
 
@@ -258,13 +281,28 @@ func launch(app: LibraryLaunchItem) -> RunningApp:
 	running_app.window_ids_changed.connect(remove_focus)
 
 	# Run the application
+	await _apply_resolution(app)
 	running_app.start()
 
 	return running_app
 
 
-## Launches the given app in the background. Returns the [RunningApp] instance.
+# Apps share their XWayland instance, so the resolution must not change below another app
+func _apply_resolution(app: LibraryLaunchItem) -> void:
+	if _running.size() > 1:
+		logger.info("Keeping the resolution, because another app is running")
+		return
+	var error := await game_resolution.apply(app)
+	if error != OK:
+		logger.warn("Unable to use the chosen resolution for", app.name, "-", error_string(error))
+
+
+## Launches the given app in the background. Returns the [RunningApp] instance, or null if
+## it can not be launched.
 func launch_in_background(app: LibraryLaunchItem) -> RunningApp:
+	if not _can_launch(app):
+		return null
+
 	# Start the application
 	var running_app := _launch(app)
 	running_app.start()
@@ -352,8 +390,11 @@ func _launch(app: LibraryLaunchItem) -> RunningApp:
 		else:
 			env["DISPLAY"] = ""
 
-	# Set the OGUI ID environment variable
-	env["OGUI_ID"] = app.name
+	# Set the OPENXMBUI_ID environment variable
+	env["OPENXMBUI_ID"] = app.name
+
+	# Variables that were set by the user are more important
+	env.merge(controller_mode.get_environment(app))
 
 	# Set certain environment variables when not inheriting the parent environment
 	if not inherit_environment:
@@ -383,6 +424,11 @@ func _launch(app: LibraryLaunchItem) -> RunningApp:
 	command.append_array(sandbox)
 	command.append(cmd)
 	command.append_array(args)
+	var launcher := controllers.get_launch_command()
+	if not launcher.is_empty():
+		command.push_front(exec)
+		command = Array(launcher.slice(1)) + command
+		exec = launcher[0]
 	logger.info("Launching game with command: {0} {1}".format([exec, str(command)]))
 
 	# Create the running app instance, but do not start it yet.
@@ -579,6 +625,8 @@ func _on_app_state_changed(from: RunningApp.STATE, to: RunningApp.STATE, app: Ru
 	logger.debug("Cleaning up pid {0}".format([app.pid]))
 	_remove_running(app)
 	logger.debug("Currently running apps:", _running)
+	if _running.is_empty():
+		game_resolution.restore()
 	if state_machine.has_state(in_game_state) and _running.size() == 0:
 		logger.info("No more apps are running. Removing in-game state.")
 		_current_app = null
@@ -628,16 +676,16 @@ func check_running() -> void:
 	# Get a list of all running processes
 	var all_pids := Reaper.get_pids()
 
-	# All OGUI processes should have an OGUI_ID environment variable set. Look
-	# at every running process and sort them by OGUI_ID.
+	# All launched processes should have an OPENXMBUI_ID environment variable set. Look
+	# at every running process and sort them by OPENXMBUI_ID.
 	var ogui_id_to_pids: Dictionary[String, PackedInt64Array] = {}
 	for pid in all_pids:
 		var env := Reaper.get_pid_environment(pid)
 		if not env.is_empty():
 			logger.trace("Found environment for pid", pid, ":", env)
-		if not "OGUI_ID" in env:
+		if not "OPENXMBUI_ID" in env:
 			continue
-		var id := env["OGUI_ID"] as String
+		var id := env["OPENXMBUI_ID"] as String
 		if not id in ogui_id_to_pids:
 			ogui_id_to_pids[id] = PackedInt64Array()
 		ogui_id_to_pids[id].push_back(pid)
@@ -654,6 +702,7 @@ func check_running() -> void:
 		var app_pids := PackedInt64Array()
 		if app.ogui_id in ogui_id_to_pids:
 			app_pids = ogui_id_to_pids[app.ogui_id]
+		app_pids.append_array(app.get_steam_pids())
 		app.update(all_valid_windows, app_pids)
 		windows_with_app.append_array(app.window_ids.duplicate())
 	for app in _running_background:
