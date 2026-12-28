@@ -19,6 +19,7 @@
 [ext_resource type="ResourceRegistry" uid="uid://bsr58xihnpn1j" path="res://core/systems/resource/resource_registry.tres" id="15_ne50o"]
 [ext_resource type="Script" uid="uid://ompm0veql0ng" path="res://core/systems/ipc/pipe_manager.gd" id="17_s6ods"]
 [ext_resource type="PackedScene" path="res://core/systems/session/session_backdrop.tscn" id="18_backdrop"]
+[ext_resource type="PackedScene" path="res://core/systems/rpcs3/rpcs3_library.tscn" id="19_rpcs3"]
 
 [node name="SessionHost" type="Node" groups=["session_host"]]
 script = ExtResource("1_session")
@@ -35,6 +36,8 @@ instance = ExtResource("5_wmkau")
 [node name="BoxArtLocal" parent="." instance=ExtResource("2_600i0")]
 
 [node name="DesktopLibrary" parent="." instance=ExtResource("3_68bes")]
+
+[node name="Rpcs3Library" parent="." instance=ExtResource("19_rpcs3")]
 
 [node name="PluginManager" parent="." instance=ExtResource("5_dv70s")]
 

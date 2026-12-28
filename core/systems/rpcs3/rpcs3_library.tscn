@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/systems/rpcs3/rpcs3_library.gd" id="1_rpcs3"]
+
+[node name="Rpcs3Library" type="Node"]
+script = ExtResource("1_rpcs3")
+library_id = "rpcs3"
+library_name = "RPCS3"
+supports_uninstall = false
+logger_name = "Rpcs3Library"
