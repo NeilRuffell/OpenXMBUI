@@ -38,7 +38,8 @@ var library_manager := load("res://core/global/library_manager.tres") as Library
 @export var library_name: String
 ## Optional store that this library is linked to
 @export var store_id: String
-## Icon for library provider
+## Optional emblem of the library. It is shared by all of its games, and is also used for
+## games without an icon.
 @export var library_icon: Texture2D
 ## Whether or not the library provider supports uninstalls
 @export var supports_uninstall := true
@@ -82,6 +83,13 @@ func get_library_launch_items() -> Array[LibraryLaunchItem]:
 ## Returns the name that is shown to the user
 func get_library_name() -> String:
 	return library_name if not library_name.is_empty() else library_id.capitalize()
+
+
+## Returns the path of an image for the given game, or an empty string if there is none.
+## This method can be overridden in the child class. It is only called when the artwork is
+## needed, and the image is loaded in the background. PNG, JPEG, WebP and SVG are supported.
+func get_artwork_path(_item: LibraryLaunchItem, _kind: BoxArtProvider.LAYOUT) -> String:
+	return ""
 
 
 ## Returns an array of available install locations for this library provider.

@@ -1,5 +1,12 @@
 extends Library
 
+const METADATA_ICON := "icon"
+const ICON_FOLDERS: Array[String] = [
+	"icons/hicolor/scalable/apps", "icons/hicolor/512x512/apps", "icons/hicolor/256x256/apps",
+	"icons/hicolor/192x192/apps", "icons/hicolor/128x128/apps", "icons/hicolor/96x96/apps",
+	"icons/hicolor/64x64/apps", "icons/hicolor/48x48/apps", "pixmaps",
+]
+
 var settings_manager := load("res://core/global/settings_manager.tres") as SettingsManager
 var home := OS.get_environment("HOME")
 var desktop_folders := settings_manager.get_value(
@@ -34,6 +41,22 @@ func get_library_launch_items() -> Array:
 	return launch_items
 
 
+# The icon is the path of a file, or the name of an icon that the application has installed
+func get_artwork_path(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> String:
+	if kind != BoxArtProvider.LAYOUT.ICON:
+		return ""
+	var icon := item.metadata.get(METADATA_ICON, "") as String
+	if icon.is_empty() or icon.is_absolute_path():
+		return icon
+	for applications: String in desktop_folders:
+		for folder in ICON_FOLDERS:
+			var path := applications.get_base_dir().path_join(folder).path_join(icon)
+			for extension: String in [".svg", ".png"]:
+				if FileAccess.file_exists(path + extension):
+					return path + extension
+	return ""
+
+
 func _desktop_file_to_launch_item(file: String) -> LibraryLaunchItem:
 	var launch_item := LibraryLaunchItem.new()
 	launch_item.provider_app_id = file
@@ -64,6 +87,9 @@ func _desktop_file_to_launch_item(file: String) -> LibraryLaunchItem:
 			var cmdline := line.replace("Exec=", "").split(" ") as Array
 			launch_item.command = cmdline.pop_front()
 			launch_item.args = cmdline.filter(_is_not_field_code)
+			continue
+		if line.begins_with("Icon="):
+			launch_item.metadata[METADATA_ICON] = line.trim_prefix("Icon=").strip_edges()
 			continue
 		if line.begins_with("Categories="):
 			launch_item.categories = line.replace("Categories=", "").split(";", false)

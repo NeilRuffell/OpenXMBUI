@@ -23,6 +23,8 @@ enum LAYOUT {
 	GRID_LANDSCAPE, ## Game art in landscape aspect ratio
 	BANNER, ## Game art banner displayed in the game launcher menu
 	LOGO, ## Game art logo
+	ICON, ## Icon of the game
+	BACKGROUND, ## Game art that fills the screen
 }
 
 var BoxArtManager := load("res://core/global/boxart_manager.tres") as BoxArtManager
@@ -47,6 +49,19 @@ func _init() -> void:
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	pass
+
+
+## Returns the kinds of artwork that this provider is asked for. This method has to be
+## overridden to provide icons or backgrounds.
+func get_supported_layouts() -> Array[LAYOUT]:
+	return [LAYOUT.GRID_PORTRAIT, LAYOUT.GRID_LANDSCAPE, LAYOUT.BANNER, LAYOUT.LOGO]
+
+
+## Returns the path of an image for the given game, or an empty string if there is none.
+## Override this instead of [method get_boxart] if the artwork is a file, so that it can be
+## loaded in the background.
+func get_artwork_path(_item: LibraryItem, _kind: LAYOUT) -> String:
+	return ""
 
 
 ## Returns the game artwork as a texture for the given game in the given 
