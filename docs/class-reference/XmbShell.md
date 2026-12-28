@@ -14,6 +14,7 @@ User interface with categories on a horizontal and items on a vertical axis
 | [State](../State) | [in_game_state](./#in_game_state) | <unknown> |
 | [SessionHost](../SessionHost) | [session](./#session) | <unknown> |
 | [XmbBackground](../XmbBackground) | [background](./#background) | <unknown> |
+| [XmbGameBackground](../XmbGameBackground) | [game_background](./#game_background) | <unknown> |
 | [ColorRect](https://docs.godotengine.org/en/stable/classes/class_colorrect.html) | [dimmer](./#dimmer) | <unknown> |
 | [XmbStage](../XmbStage) | [stage](./#stage) | <unknown> |
 | [XmbMenuView](../XmbMenuView) | [menu_view](./#menu_view) | <unknown> |
@@ -89,6 +90,15 @@ User interface with categories on a horizontal and items on a vertical axis
 
 
 [XmbBackground](../XmbBackground) background
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `game_background`
+
+
+[XmbGameBackground](../XmbGameBackground) game_background
 
 
 !!! note

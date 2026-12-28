@@ -11,6 +11,7 @@ Every change calculates the final position of all elements from the state of the
 | Type | Name | Default |
 | ---- | ---- | ------- |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [options_depth](./#options_depth) | 0 |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_title_replaced](./#is_title_replaced) | false |
 
 ## Methods
 
@@ -31,6 +32,13 @@ Every change calculates the final position of all elements from the state of the
 
 
 Number of open lists of the options menu. The interface recedes behind them.
+### `is_title_replaced`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) is_title_replaced = <span style="color: red;">false</span>
+
+
+Whether an image replaces the title of the focused item
 
 
 

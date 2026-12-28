@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_dialog.tscn" id="7_dialog"]
 [ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_options_menu.tscn" id="8_options"]
 [ext_resource type="PackedScene" path="res://core/ui/xmb/xmb_button_hints.tscn" id="9_hints"]
+[ext_resource type="Script" path="res://core/ui/xmb/xmb_game_background.gd" id="10_game"]
 
 [node name="XmbShell" type="Control" groups=["main"]]
 layout_mode = 3
@@ -22,6 +23,18 @@ script = ExtResource("1_shell")
 
 [node name="Background" parent="." instance=ExtResource("2_background")]
 unique_name_in_owner = true
+
+[node name="GameBackground" type="Control" parent="."]
+unique_name_in_owner = true
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_game")
 
 [node name="Dimmer" type="ColorRect" parent="."]
 unique_name_in_owner = true

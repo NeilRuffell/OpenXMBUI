@@ -299,6 +299,18 @@ class_name XmbTheme
 ## Opacity of the black layer between the menu and a running game
 @export var overlay_dim := 0.6
 
+@export_group("Game artwork")
+## Time without navigation until the artwork of a game is loaded, and until it appears
+@export var game_artwork_preload_delay := 0.3
+@export var game_artwork_delay := 1.0
+## Time in which the artwork appears or disappears at a constant rate
+@export var game_artwork_fade_duration := 0.183
+## Darkens images that fill the screen. The PS3 does not do this.
+@export_range(0.0, 1.0) var game_background_dim := 0.0
+## Upper left corner and size of the image that replaces the title
+@export var game_foreground_position := Vector2(-210, 123)
+@export var game_foreground_size := Vector2(1000, 560)
+
 @export_group("Motion")
 ## All times are in seconds. They were measured unless they are marked as estimates.
 ## Time constant of all movements and most fades. The remaining distance shrinks to

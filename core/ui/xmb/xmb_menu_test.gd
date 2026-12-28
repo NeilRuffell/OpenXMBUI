@@ -126,3 +126,24 @@ func test_artwork_is_available_at_once_after_the_list_was_replaced() -> void:
 	var results := []
 	menu._games.children[0].request_artwork.call(func(texture: Texture2D, _emblem: Texture2D) -> void: results.append(texture))
 	assert_eq(results, [artwork[0]])
+
+
+func test_games_provide_fullscreen_artwork() -> void:
+	const PATH := "user://xmb_menu_background.png"
+	var game := menu._games.children[0]
+	assert_true(game.hides_unfocused_title)
+	libraries[0].icon = PATH
+	for width: int in [XmbMenu.MIN_BACKGROUND_WIDTH - 1, XmbMenu.MIN_BACKGROUND_WIDTH]:
+		Image.create_empty(width, 16, false, Image.FORMAT_RGBA8).save_png(PATH)
+		menu.boxart_manager.clear_artwork_cache()
+		var is_large := width == XmbMenu.MIN_BACKGROUND_WIDTH
+		var results := []
+		game.request_background.call(results.append)
+		game.request_foreground.call(results.append)
+		for i in 300:
+			if results.size() == 2:
+				break
+			await wait_frames(1)
+		assert_eq(results.size(), 2)
+		assert_eq(results.count(null), 0 if is_large else 1, "should only skip small backgrounds")
+	DirAccess.remove_absolute(PATH)

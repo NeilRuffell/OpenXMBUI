@@ -263,6 +263,7 @@ nav:
   - ./XmbButtonIndicator.md
   - ./XmbDialog.md
   - ./XmbEntry.md
+  - ./XmbGameBackground.md
   - ./XmbIcon.md
   - ./XmbMenu.md
   - ./XmbMenuColumn.md

@@ -15,6 +15,7 @@ var in_game_state := load("res://assets/state/states/in_game.tres") as State
 
 @onready var session := get_tree().get_first_node_in_group("session_host") as SessionHost
 @onready var background := $%Background as XmbBackground
+@onready var game_background := $%GameBackground as XmbGameBackground
 @onready var dimmer := $%Dimmer as ColorRect
 @onready var stage := $%Stage as XmbStage
 @onready var menu_view := $%MenuView as XmbMenuView
@@ -57,6 +58,11 @@ func _ready() -> void:
 	for changed: Signal in [navigator.submenu_opened, navigator.submenu_closed, navigator.reset]:
 		changed.connect(_update_blur)
 		changed.connect(_update_hints)
+		changed.connect(_update_game_background)
+	# The artwork must not be visible in another category, not even for a moment
+	navigator.category_changed.connect(game_background.clear.unbind(2))
+	navigator.category_changed.connect(_update_game_background.unbind(2))
+	navigator.item_changed.connect(_update_game_background.unbind(2))
 	navigator.category_changed.connect(_update_hints.unbind(2))
 	navigator.item_changed.connect(_update_hints.unbind(2))
 	item_hints.delay = XMB_THEME.indicator_delay
@@ -68,6 +74,7 @@ func _ready() -> void:
 	menu.information_requested.connect(_on_information_requested)
 	menu.options_changed.connect(_on_options_changed)
 	menu_view.bind(navigator)
+	game_background.foreground_changed.connect(_on_foreground_changed)
 	state_machine.push_state.call_deferred(menu_state)
 
 
@@ -115,6 +122,19 @@ func _update_blur() -> void:
 	var is_covered := dialog.visible or options_menu.is_open
 	background.is_blurred = navigator.get_depth() > 0 or is_covered
 	status_panel.set_faded(is_covered)
+
+
+# There is no artwork while a running app is behind the menu
+func _update_game_background() -> void:
+	game_background.visible = background.visible
+	if not background.visible:
+		game_background.clear()
+		return
+	game_background.select(navigator.get_focused())
+
+
+func _on_foreground_changed(has_foreground: bool) -> void:
+	menu_view.is_title_replaced = has_foreground
 
 
 # Show what the buttons do with the focused item. The hints disappear on their own.
@@ -256,11 +276,13 @@ func _on_dialog_opened() -> void:
 	options_menu.close()
 	item_hints.clear()
 	menu_view.hide()
+	game_background.is_covered = true
 	_update_blur()
 
 
 func _on_dialog_closed() -> void:
 	menu_view.show()
+	game_background.is_covered = false
 	_update_blur()
 
 
@@ -326,4 +348,5 @@ func _update_visibility() -> void:
 	visible = not is_app_visible or state_machine.current_state() == popup_state
 	background.visible = not is_app_visible
 	dimmer.visible = is_app_visible
+	_update_game_background()
 	_update_frame_rate()

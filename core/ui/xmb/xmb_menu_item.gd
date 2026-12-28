@@ -30,6 +30,13 @@ var is_glowing := true:
 	set(value):
 		is_glowing = value
 		_update()
+## Whether an image replaces the texts of the item
+var is_title_replaced := false:
+	set(value):
+		if value == is_title_replaced:
+			return
+		is_title_replaced = value
+		_update()
 ## How much the item looks focused, from 0 to 1
 var focus := 0.0:
 	set(value):
@@ -61,6 +68,7 @@ var reveal := 1.0:
 		_update()
 
 var _in_submenu := false
+var _hides_unfocused_title := false
 # Left edge of the texts
 var _text_left := 0.0
 var _glow_time := 0.0
@@ -93,6 +101,7 @@ func _process(delta: float) -> void:
 ## Show the given entry. The item must be inside the scene tree.
 func setup(entry: XmbEntry, in_submenu: bool) -> void:
 	_in_submenu = in_submenu
+	_hides_unfocused_title = entry.hides_unfocused_title
 	_icon.icon = entry.icon
 	_icon.badge = entry.badge
 	_request_artwork(entry)
@@ -173,11 +182,14 @@ func _update() -> void:
 	_icon.modulate = Color(Color.WHITE * XMB_THEME.item_icon_brightness, icon_opacity * lerpf(XMB_THEME.item_icon_opacity, 1.0, focus))
 
 	_title.glow = _get_glow()
+	var focused_opacity := text_opacity * focus if is_focused and not is_title_replaced else 0.0
 	var title_opacity := text_opacity * lerpf(XMB_THEME.item_title_opacity, 1.0, focus)
+	if _hides_unfocused_title or is_title_replaced:
+		title_opacity = focused_opacity
 	_set_opacity(_title, title_opacity)
 	_set_opacity(_value, title_opacity)
 	for subtitle in _subtitles:
-		_set_opacity(subtitle, text_opacity * reveal * focus if is_focused else 0.0)
+		_set_opacity(subtitle, focused_opacity * reveal)
 
 
 # The glow of the focused title gets stronger and weaker at a constant rate

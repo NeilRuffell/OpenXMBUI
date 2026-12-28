@@ -16,6 +16,14 @@ var icon: StringName
 ## called with a method that receives the artwork and the emblem of its source. Both are
 ## textures or null. Returns an [ArtworkRequest].
 var request_artwork: Callable
+## Requests the image that fills the screen while the entry is focused, or is empty. It is called
+## with a method that receives a texture or null. Returns an [ArtworkRequest].
+var request_background: Callable
+## Requests the image that replaces the title in front of the background. It is used like
+## [member request_background].
+var request_foreground: Callable
+## Whether the title is only visible while the entry is focused
+var hides_unfocused_title := false
 ## Name of a small icon that is drawn over the corner of the main icon
 var badge: StringName
 ## Current value, shown at the right of submenu entries

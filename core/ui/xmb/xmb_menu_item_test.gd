@@ -116,3 +116,54 @@ func test_rapid_navigation_only_loads_items_nearby() -> void:
 		request._finish(_create_texture(8, 8))
 	for column_item in view._columns[0].get_items():
 		assert_not_null(column_item._artwork.texture)
+
+
+func _create_view(entries: Array[XmbEntry]) -> XmbMenuView:
+	var view := (load("res://core/ui/xmb/xmb_menu_view.tscn") as PackedScene).instantiate() as XmbMenuView
+	add_child_autofree(view)
+	var navigator := XmbNavigator.new()
+	navigator.set_categories([XmbEntry.create("Game", &"game", "", entries), XmbEntry.create("Other", &"setting")], 0)
+	view.bind(navigator)
+	return view
+
+
+func _create_library_game(id: String) -> XmbEntry:
+	var entry := XmbEntry.create(id, &"gamepad_item")
+	entry.hides_unfocused_title = true
+	return entry
+
+
+func test_only_the_focused_game_has_a_title() -> void:
+	var view := _create_view([XmbEntry.create("Quit Game", &"power"), _create_library_game("a"), _create_library_game("b")])
+	var items := view._columns[0].get_items()
+	var navigator := view._navigator
+	assert_false(items[1]._title.visible)
+	navigator.move_item(1)
+	view._motion.advance(0.05)
+	assert_true(items[1]._title.visible)
+	view.snap()
+	assert_eq(items[1]._title.modulate.a, 1.0)
+	assert_gt(items[1]._title.glow, 0.0)
+	assert_almost_eq(items[0]._title.modulate.a, XMB_THEME.item_title_opacity, 0.001, "should keep the titles of other entries")
+
+	navigator.move_item(1)
+	assert_false(items[1]._title.visible, "should disappear at once")
+	assert_true(items[1]._icon.visible)
+	for i in 10:
+		view._motion.advance(0.016)
+		assert_false(items[1]._title.visible)
+	view.options_depth = 1
+	view.snap()
+	assert_true(items[2]._title.visible)
+	assert_false(items[1]._title.visible)
+
+
+func test_foreground_artwork_replaces_the_title() -> void:
+	var view := _create_view([_create_library_game("a"), _create_library_game("b")])
+	var items := view._columns[0].get_items()
+	view.is_title_replaced = true
+	assert_false(items[0]._title.visible)
+	assert_true(items[0]._icon.visible)
+	view.is_title_replaced = false
+	assert_true(items[0]._title.visible)
+	assert_eq(items[0]._title.modulate.a, 1.0)

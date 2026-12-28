@@ -12,6 +12,9 @@ A category, an item, or an item of a submenu
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [subtitle](./#subtitle) |  |
 | [StringName](https://docs.godotengine.org/en/stable/classes/class_stringname.html) | [icon](./#icon) |  |
 | [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) | [request_artwork](./#request_artwork) |  |
+| [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) | [request_background](./#request_background) |  |
+| [Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) | [request_foreground](./#request_foreground) |  |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [hides_unfocused_title](./#hides_unfocused_title) | false |
 | [StringName](https://docs.godotengine.org/en/stable/classes/class_stringname.html) | [badge](./#badge) |  |
 | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) | [value](./#value) |  |
 | [XmbEntry[]](../XmbEntry) | [children](./#children) | [] |
@@ -69,6 +72,27 @@ Name of the icon in [XmbIcon](../XmbIcon)
 
 
 Requests artwork that replaces the icon, or is empty if there is only the icon. It is called with a method that receives the artwork and the emblem of its source. Both are textures or null. Returns an [ArtworkRequest](../ArtworkRequest).
+### `request_background`
+
+
+[Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) request_background
+
+
+Requests the image that fills the screen while the entry is focused, or is empty. It is called with a method that receives a texture or null. Returns an [ArtworkRequest](../ArtworkRequest).
+### `request_foreground`
+
+
+[Callable](https://docs.godotengine.org/en/stable/classes/class_callable.html) request_foreground
+
+
+Requests the image that replaces the title in front of the background. It is used like [member request_background](https://docs.godotengine.org/en/stable/classes/class_member request_background.html).
+### `hides_unfocused_title`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) hides_unfocused_title = <span style="color: red;">false</span>
+
+
+Whether the title is only visible while the entry is focused
 ### `badge`
 
 

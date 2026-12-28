@@ -19,6 +19,8 @@ const STEAM_INPUT_TITLE := "Steam Input Settings"
 const NO_CONTENT := "No content available."
 ## Longest side of the artwork of games in pixels. Focused icons have this size in 4K.
 const ARTWORK_SIZE := 512
+## Smaller images are too blurry to fill the screen, unless the user has chosen them
+const MIN_BACKGROUND_WIDTH := 1280
 
 var audio_manager := load("res://core/global/audio_manager.tres") as AudioManager
 var boxart_manager := load("res://core/global/boxart_manager.tres") as BoxArtManager
@@ -262,7 +264,10 @@ func _update_games() -> void:
 			continue
 		var game := _create_action(item.name, &"gamepad_item", _launch.bind(item))
 		game.id = item._id
+		game.hides_unfocused_title = true
 		game.request_artwork = _request_artwork.bind(item)
+		game.request_background = _request_background.bind(item)
+		game.request_foreground = _request_foreground.bind(item)
 		game.get_options = _create_game_options.bind(item)
 		entries.append(game)
 	_navigator.set_children(_games, entries)
@@ -274,6 +279,14 @@ func _request_artwork(show_artwork: Callable, item: LibraryItem) -> ArtworkReque
 	var on_loaded := func(artwork: Texture2D) -> void:
 		show_artwork.call(artwork, null if artwork == emblem else emblem)
 	return boxart_manager.request_artwork(item, BoxArtProvider.LAYOUT.ICON, on_loaded, ARTWORK_SIZE)
+
+
+func _request_background(show_artwork: Callable, item: LibraryItem) -> ArtworkRequest:
+	return boxart_manager.request_artwork(item, BoxArtProvider.LAYOUT.BACKGROUND, show_artwork, 0, MIN_BACKGROUND_WIDTH)
+
+
+func _request_foreground(show_artwork: Callable, item: LibraryItem) -> ArtworkRequest:
+	return boxart_manager.request_artwork(item, BoxArtProvider.LAYOUT.FOREGROUND, show_artwork)
 
 
 func _get_running_name(app: RunningApp) -> String:
