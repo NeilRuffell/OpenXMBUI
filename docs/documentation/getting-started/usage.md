@@ -64,6 +64,16 @@ Limitations:
 - The setting of a game from a `.desktop` file belongs to the path of that file. It
   starts again at `Default` if the file is moved or renamed.
 
+## Game backgrounds
+
+The `xmb` interface shows the background of a game one second after it was selected. The image
+fills the screen, so its edges are cut off if it has another aspect ratio. Images that are
+narrower than 1280 pixels are not used. Games without a background keep the animated one.
+
+The backgrounds of Steam games are the wide images from the library of Steam. An image that you
+have chosen there is preferred. Nothing is downloaded, so an image is missing if Steam has not
+loaded it yet. Shortcuts only have a background if you have chosen one in Steam.
+
 ## Steam overlay
 
 Steam games that are started by OpenXMBUI do not have the overlay of Steam, so `Shift+Tab` does
@@ -102,11 +112,12 @@ they are shown. Hide them with `Visible Games` if you do not need them.
 A game is identified by its title ID, like `BLES00001`. If its folder on the hard disk has
 another name, the name is added. Titles and artwork use the language that is set in RPCS3.
 `ICON0.PNG` is the icon and `PIC1.PNG` the background. Images that were chosen in RPCS3 are
-preferred, followed by those of an update. Backgrounds are found, but the `xmb` interface does
-not show them yet. `PIC0.PNG`, `ICON1.PAM` and `SND0.AT3` are not used yet.
+preferred, followed by those of an update. `PIC0.PNG` replaces the title while it is
+visible. `ICON1.PAM` and `SND0.AT3` are not used yet.
 
-ISO images are not mounted. Only `ICON0.PNG` and `PIC1.PNG`, and their versions in the language
-of RPCS3, are copied from them to `~/.local/share/openxmbui/cache/library/rpcs3`. This happens
+ISO images are not mounted. Only `ICON0.PNG`, `PIC0.PNG` and `PIC1.PNG`, and their versions in
+the language of RPCS3, are copied from them to
+`~/.local/share/openxmbui/cache/library/rpcs3`. This happens
 when the library is loaded, and only once unless the ISO image changes. Copies that are not
 needed anymore are removed the next time. They remain if RPCS3 itself is removed, but the folder
 can be deleted at any time. Images that are encrypted on the disc are not copied.

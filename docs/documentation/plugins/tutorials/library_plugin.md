@@ -150,6 +150,11 @@ The XMB shows icons in their original colors and with their original aspect rati
 so it must not be part of the icon. Games without an icon show the emblem alone, or a generic
 icon if there is no emblem either.
 
+A `BACKGROUND` fills the screen behind the menu while its game is selected. It is cropped to the
+aspect ratio of the screen, and images that are narrower than 1280 pixels are skipped. A
+`FOREGROUND` replaces the title of the game. It should be transparent, and it is drawn with up to
+1000x560 pixels on a screen with 1920x1080 pixels.
+
 The library is registered when its node is ready, and it is unregistered together with its
 games when the node leaves the scene tree. Set `library_id` before that, and call `super()` if
 you override `_init`.
