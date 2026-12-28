@@ -87,17 +87,33 @@ fn unescape(c: char) -> char {
     }
 }
 
-/// Parse the format of `shortcuts.vdf`. Returns nothing if the file has unknown content.
-pub fn parse_binary(data: &[u8]) -> Option<Value> {
-    parse_map(&mut &data[..])
+/// Parse the entries of `shortcuts.vdf`. Returns false if the rest of the file could not be
+/// read. Entries before that are complete.
+pub fn parse_shortcuts(mut data: &[u8]) -> (Vec<Value>, bool) {
+    let mut shortcuts = vec![];
+    let data = &mut data;
+    let is_known = take(data) == Some([0]) && take_text(data).as_deref() == Some("shortcuts");
+    if !is_known {
+        return (shortcuts, false);
+    }
+    while let Some([0]) = take(data) {
+        let shortcut = take_text(data).and_then(|_| parse_map(data));
+        let Some(shortcut) = shortcut else {
+            return (shortcuts, false);
+        };
+        shortcuts.push(shortcut);
+    }
+    // The end of the list was read already, so only the end of the file is left
+    let is_complete = *data == [8];
+    (shortcuts, is_complete)
 }
 
 fn parse_map(data: &mut &[u8]) -> Option<Value> {
     let mut map = BTreeMap::new();
-    while let Some((kind, rest)) = data.split_first() {
-        *data = rest;
-        if *kind == 8 {
-            break;
+    loop {
+        let [kind] = take(data)?;
+        if kind == 8 {
+            return Some(Value::Map(map));
         }
         let name = take_text(data)?.to_lowercase();
         let value = match kind {
@@ -109,7 +125,6 @@ fn parse_map(data: &mut &[u8]) -> Option<Value> {
         };
         map.insert(name, value);
     }
-    Some(Value::Map(map))
 }
 
 fn take<const N: usize>(data: &mut &[u8]) -> Option<[u8; N]> {

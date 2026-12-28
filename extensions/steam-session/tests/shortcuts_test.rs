@@ -1,0 +1,126 @@
+//! Lists shortcuts of a home directory that only exists for the test
+
+use std::{env, fs, path::PathBuf, process::Command};
+
+const ID: u32 = 3_000_000_001;
+const USER: u64 = 76561197960265728;
+
+struct Home(PathBuf);
+
+impl Home {
+    fn new(name: &str) -> Self {
+        let path = env::temp_dir().join(format!("openxmbui-{name}-{}", std::process::id()));
+        let home = Self(path);
+        fs::create_dir_all(home.0.join(".steam/steam/config")).unwrap();
+        for user in [1, 2] {
+            fs::create_dir_all(home.config(user)).unwrap();
+        }
+        let users = format!(
+            r#""users" {{ "{}" {{ "Timestamp" "20" }} "{}" {{ "Timestamp" "10" }} }}"#,
+            USER + 1,
+            USER + 2
+        );
+        fs::write(home.0.join(".steam/steam/config/loginusers.vdf"), users).unwrap();
+        home
+    }
+
+    fn config(&self, user: u32) -> PathBuf {
+        self.0.join(format!(".steam/steam/userdata/{user}/config"))
+    }
+
+    fn write(&self, user: u32, data: &[u8]) {
+        fs::write(self.config(user).join("shortcuts.vdf"), data).unwrap();
+    }
+
+    /// Returns the printed games and errors
+    fn list(&self) -> (Vec<String>, String) {
+        let program = env!("CARGO_BIN_EXE_steam-session");
+        let output = Command::new(program).arg("list").env("HOME", &self.0).output().unwrap();
+        assert!(output.status.success());
+        let games = String::from_utf8(output.stdout).unwrap();
+        let errors = String::from_utf8(output.stderr).unwrap();
+        (games.lines().map(str::to_string).collect(), errors)
+    }
+}
+
+impl Drop for Home {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn number(name: &str, value: u32) -> Vec<u8> {
+    [b"\x02", name.as_bytes(), b"\0", &value.to_le_bytes()].concat()
+}
+
+fn text(name: &str, value: &str) -> Vec<u8> {
+    [b"\x01", name.as_bytes(), b"\0", value.as_bytes(), b"\0"].concat()
+}
+
+fn shortcut(id: u32, name: &str, is_hidden: bool) -> Vec<u8> {
+    let mut data = [number("appid", id), text("AppName", name)].concat();
+    data.extend(text("LaunchOptions", "gamescope -f -- %command%"));
+    data.extend(number("IsHidden", is_hidden.into()));
+    data.extend(b"\0tags\0\x010\0favorite\0\x08");
+    data
+}
+
+fn file(shortcuts: &[Vec<u8>]) -> Vec<u8> {
+    let mut data = b"\0shortcuts\0".to_vec();
+    for (i, shortcut) in shortcuts.iter().enumerate() {
+        data.extend([b"\0", i.to_string().as_bytes(), b"\0", shortcut, b"\x08"].concat());
+    }
+    data.extend(b"\x08\x08");
+    data
+}
+
+fn line(id: u32, name: &str) -> String {
+    format!("{id}\t{}\t{name}\t", u64::from(id) << 32 | 0x0200_0000)
+}
+
+#[test]
+fn lists_shortcuts_of_the_current_user() {
+    let home = Home::new("list");
+    let name = "Spiel: Ü's “Test” 日本 (v1.0) & more";
+    home.write(1, &file(&[shortcut(ID, name, false), shortcut(u32::MAX, "Last", false)]));
+    home.write(2, &file(&[shortcut(ID + 1, "Other User", false)]));
+    let (games, errors) = home.list();
+    assert_eq!(games, [line(ID, name), line(u32::MAX, "Last")]);
+    assert_eq!(games[0].split('\t').nth(1), Some("12884901892328521728"));
+    assert_eq!(errors, "");
+}
+
+#[test]
+fn skips_hidden_shortcuts_and_those_without_an_id() {
+    let home = Home::new("hidden");
+    let shortcuts = [shortcut(ID, "A", true), shortcut(0, "B", false), shortcut(ID, "C", false)];
+    home.write(1, &file(&shortcuts));
+    let (games, errors) = home.list();
+    assert_eq!(games, [line(ID, "C")]);
+    assert!(errors.contains("\"B\""));
+}
+
+#[test]
+fn needs_no_shortcuts() {
+    let home = Home::new("none");
+    assert_eq!(home.list(), (vec![], String::new()));
+    home.write(1, &file(&[]));
+    assert_eq!(home.list(), (vec![], String::new()));
+}
+
+#[test]
+fn keeps_shortcuts_before_damaged_data() {
+    let home = Home::new("damaged");
+    let complete = file(&[shortcut(ID, "A", false), shortcut(ID + 1, "B", false)]);
+    let unsupported = [shortcut(ID + 1, "B", false), b"\x05x\0".to_vec()].concat();
+    for data in [&complete[..complete.len() - 20], &file(&[shortcut(ID, "A", false), unsupported])] {
+        home.write(1, data);
+        let (games, errors) = home.list();
+        assert_eq!(games, [line(ID, "A")]);
+        assert!(errors.contains("damaged after 1 shortcuts"), "{errors}");
+    }
+    home.write(1, b"text");
+    let (games, errors) = home.list();
+    assert!(games.is_empty());
+    assert!(errors.contains("damaged"));
+}

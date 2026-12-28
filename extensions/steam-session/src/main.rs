@@ -4,6 +4,7 @@ use std::{
     env,
     ffi::OsString,
     fs,
+    io::ErrorKind,
     os::unix::{fs::symlink, process::CommandExt},
     path::{Path, PathBuf},
     process::{Command, ExitCode, Stdio},
@@ -16,7 +17,7 @@ use nix::sys::signal::{signal, SigHandler, Signal};
 use steam_session::{
     launch::Launch, notice, process::{send, Owner, Processes}, questions::Questions,
     refused_marker, runtime_dir,
-    vdf::{parse_binary, parse_text, Value},
+    vdf::{parse_shortcuts, parse_text, Value},
     window::Display,
 };
 use x11rb::protocol::xproto::Window;
@@ -344,17 +345,38 @@ fn list() -> Result<(), String> {
         }
     }
 
-    let shortcuts = fs::read(config.join("shortcuts.vdf")).unwrap_or_default();
-    let shortcuts = parse_binary(&shortcuts);
-    let shortcuts = shortcuts.as_ref().and_then(|file| file.get(&["shortcuts"]));
-    for (_, shortcut) in shortcuts.into_iter().flat_map(Value::children) {
+    print_shortcuts(&config.join("shortcuts.vdf"));
+    Ok(())
+}
+
+/// Print the games that the user has added to Steam. The file only exists if there are any.
+fn print_shortcuts(path: &Path) {
+    let data = match fs::read(path) {
+        Ok(data) => data,
+        Err(error) if error.kind() == ErrorKind::NotFound => return,
+        Err(error) => {
+            eprintln!("openxmbui: Unable to read {}: {error}", path.display());
+            return;
+        }
+    };
+    let (shortcuts, is_complete) = parse_shortcuts(&data);
+    if !is_complete {
+        let count = shortcuts.len();
+        eprintln!("openxmbui: {} is damaged after {count} shortcuts", path.display());
+    }
+    for shortcut in shortcuts {
         let id = shortcut.number(&["appid"]);
-        let options = shortcut.text(&["launchoptions"]);
+        let name = shortcut.text(&["appname"]);
+        // Other programs can add shortcuts without an ID. Steam replaces it when it starts.
+        if id == 0 {
+            eprintln!("openxmbui: The shortcut {name:?} has no ID until Steam was restarted");
+            continue;
+        }
         if shortcut.number(&["ishidden"]) == 0 {
-            print_game(id, id << 32 | 0x0200_0000, shortcut.text(&["appname"]), options);
+            let options = shortcut.text(&["launchoptions"]);
+            print_game(id, id << 32 | 0x0200_0000, name, options);
         }
     }
-    Ok(())
 }
 
 fn print_game(app_id: u64, game_id: u64, name: &str, launch_options: &str) {
