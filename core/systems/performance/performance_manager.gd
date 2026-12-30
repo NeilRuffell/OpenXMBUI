@@ -25,6 +25,7 @@ var _hardware_manager := load("res://core/systems/hardware/hardware_manager.tres
 var _power_manager := load("res://core/systems/power/power_manager.tres") as UPowerInstance
 var _settings_manager := load("res://core/global/settings_manager.tres") as SettingsManager
 var _power_station := load("res://core/systems/performance/power_station.tres") as PowerStationInstance
+var _library_manager := load("res://core/global/library_manager.tres") as LibraryManager
 var _launch_manager := load("res://core/global/launch_manager.tres") as LaunchManager
 
 var display_device := _power_manager.get_display_device()
@@ -68,7 +69,7 @@ func get_profile_filename(profile_state: PROFILE_STATE, library_item: LibraryLau
 	var prefix: String = _hardware_manager.get_product_name().replace(" ", "_") + "_" + profile_state_name
 	var postfix: String = "_default_profile.tres"
 	if library_item:
-		postfix = "_" + library_item.name.sha256_text() + ".tres"
+		postfix = "_" + library_item.get_library_item_id().sha256_text() + ".tres"
 
 	return prefix+postfix
 
@@ -86,11 +87,10 @@ func save_profile(profile: PerformanceProfile, profile_path: String, library_ite
 		return
 
 	# Update the game settings to use this performance profile
-	var section := "game.default_profile"
 	if library_item:
-		section = "game.{0}".format([library_item.name.to_lower()])
-
-	_settings_manager.set_value(section, "performace_profile", profile_path)
+		_settings_manager.set_launch_item_value(library_item, "performace_profile", profile_path)
+	else:
+		_settings_manager.set_value("game.default_profile", "performace_profile", profile_path)
 	logger.info("Saved performance profile to: " + profile_path)
 	profile_saved.emit(profile, profile_path)
 
@@ -156,10 +156,25 @@ func load_or_create_profile(profile_path: String, library_item: LibraryLaunchIte
 		logger.debug("Found profile at: " + profile_path)
 		return profile
 
+	profile = _load_old_profile(profile_path, library_item)
+	if profile:
+		return profile
+
 	# If the profile does not exist, create one with the currently applied
 	# performance settings.
 	logger.debug("No profile found. Creating one.")
 	return create_profile(library_item)
+
+
+# Profiles used to be saved by the name of the game
+func _load_old_profile(profile_path: String, library_item: LibraryLaunchItem) -> PerformanceProfile:
+	if not library_item:
+		return null
+	var id := library_item.get_library_item_id()
+	var old_path := profile_path.replace(id.sha256_text(), library_item.name.sha256_text())
+	if not FileAccess.file_exists(old_path) or not _library_manager.is_name_unique(id, library_item.name):
+		return null
+	return load_profile(old_path)
 
 
 ## Applies the given performance profile to the system

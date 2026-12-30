@@ -14,6 +14,7 @@ An entry in a column of the XMB
 | [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [place](./#place) | Vector2(0, 0) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_focused](./#is_focused) | false |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_glowing](./#is_glowing) | true |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_title_replaced](./#is_title_replaced) | false |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [focus](./#focus) | 0.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [icon_scale](./#icon_scale) | 1.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [icon_opacity](./#icon_opacity) | 1.0 |
@@ -60,6 +61,13 @@ Whether this is the focused item. Only this one has a glow and a subtitle.
 
 
 Whether the title of the focused item glows
+### `is_title_replaced`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) is_title_replaced = <span style="color: red;">false</span>
+
+
+Whether an image replaces the texts of the item
 ### `focus`
 
 

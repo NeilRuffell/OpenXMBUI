@@ -57,9 +57,22 @@ vec3 get_night(vec2 uv) {
 	return color * (1.0 - 0.17 * side * side);
 }
 
+// A texture that is not visible is not drawn either. After its size has changed, it contains
+// arbitrary data until it is drawn again. This can be NaN, which remains even if it is
+// multiplied by zero, so the texture must not be used at all.
+float get_ribbon_light(vec2 uv) {
+	if (blur_mix <= 0.0) {
+		return sample_smooth(ribbon, uv);
+	}
+	if (blur_mix >= 1.0) {
+		return sample_smooth(blurred_ribbon, uv);
+	}
+	return mix(sample_smooth(ribbon, uv), sample_smooth(blurred_ribbon, uv), blur_mix);
+}
+
 void fragment() {
 	vec3 color = mix(get_night(UV), get_day(UV), daylight);
-	float light = mix(sample_smooth(ribbon, UV), sample_smooth(blurred_ribbon, UV), blur_mix);
+	float light = get_ribbon_light(UV);
 	color -= dusk_depth * daylight * (1.0 - daylight) * max(1.0 - UV.y * 1.8, 0.0);
 	color = (max(color, 0.0) + light * ribbon_opacity) * brightness;
 	// The dither is one step of an 8 bit channel, which hides the banding

@@ -18,6 +18,7 @@ With registered library providers, other systems can request library items from 
 
 
 Games in the LibraryManager are stored as [LibraryItem](../LibraryItem) resources, which contains information about each game. Each [LibraryItem](../LibraryItem) has a list of [LibraryLaunchItems](https://docs.godotengine.org/en/stable/classes/class_librarylaunchitems.html) which contains the data for how to launch that game through a specific Library provider.
+Games are identified by their provider and the ID that the provider uses for them, see [method LibraryLaunchItem.get_stable_id](https://docs.godotengine.org/en/stable/classes/class_method librarylaunchitem.get_stable_id.html). Several games can have the same name.
 ## Properties
 
 | Type | Name | Default |
@@ -38,9 +39,13 @@ Games in the LibraryManager are stored as [LibraryItem](../LibraryItem) resource
 | void | [reload_library](./#reload_library)() |
 | void | [add_library_launch_item](./#add_library_launch_item)(library_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | void | [remove_library_launch_item](./#remove_library_launch_item)(library_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
+| void | [remove_launch_item](./#remove_launch_item)(library_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | void | [load_library](./#load_library)(library_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [has_app](./#has_app)(name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
+| [LibraryItem](../LibraryItem) | [get_app](./#get_app)(id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
+| [LibraryItem[]](../LibraryItem) | [get_apps_by_name](./#get_apps_by_name)(name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | [LibraryItem](../LibraryItem) | [get_app_by_name](./#get_app_by_name)(name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
+| [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_name_unique](./#is_name_unique)(id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), library_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html) = "") |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [has_library](./#has_library)(id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | [Library](../Library) | [get_library_by_id](./#get_library_by_id)(id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | [Library[]](../Library) | [get_libraries](./#get_libraries)() |
@@ -132,7 +137,7 @@ Filters the given array of apps by hidden
 [Dictionary](https://docs.godotengine.org/en/stable/classes/class_dictionary.html) **get_available**()
 
 
-Returns an dictionary of all available apps
+Returns a dictionary of all available apps by their ID
 ### `reload_library()`
 
 
@@ -146,14 +151,21 @@ Loads all library items from each provider and sorts them. This can take a while
 void **add_library_launch_item**(library_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), item: [LibraryLaunchItem](../LibraryLaunchItem))
 
 
-Add the given library launch item to the list of available apps.
+Add the given library launch item to the list of available apps. This replaces the launch item with the same ID if there is one.
 ### `remove_library_launch_item()`
 
 
 void **remove_library_launch_item**(library_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
 
 
-Remove the given library launch item from the list of available apps.
+Remove the launch item with the given name from the list of available apps. Use [method remove_launch_item](https://docs.godotengine.org/en/stable/classes/class_method remove_launch_item.html) if the provider can have several games with this name.
+### `remove_launch_item()`
+
+
+void **remove_launch_item**(library_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), item: [LibraryLaunchItem](../LibraryLaunchItem))
+
+
+Remove the given launch item from the list of available apps
 ### `load_library()`
 
 
@@ -167,14 +179,35 @@ Loads the launch items from the given library
 [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) **has_app**(name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
 
 
-Returns true if the app with the given name exists in the library.
+Returns true if an app with the given name exists in the library.
+### `get_app()`
+
+
+[LibraryItem](../LibraryItem) **get_app**(id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
+
+
+Returns the library item with the given ID, or null if it does not exist
+### `get_apps_by_name()`
+
+
+[LibraryItem[]](../LibraryItem) **get_apps_by_name**(name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
+
+
+Returns all library items with the given name
 ### `get_app_by_name()`
 
 
 [LibraryItem](../LibraryItem) **get_app_by_name**(name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html))
 
 
-Returns the library item for the given app for all library providers
+Returns the library item with the given name. If there are several, this returns the one that was added first. Use [method get_app](https://docs.godotengine.org/en/stable/classes/class_method get_app.html) if the ID is known.
+### `is_name_unique()`
+
+
+[bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) **is_name_unique**(id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), name: [String](https://docs.godotengine.org/en/stable/classes/class_string.html), library_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html) = "")
+
+
+Returns true if no other game has the given name, ignoring case. Data that was saved by name can only be used in this case. If a library ID is given, only its games count.
 ### `has_library()`
 
 

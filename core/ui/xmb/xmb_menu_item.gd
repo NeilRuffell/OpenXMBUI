@@ -7,6 +7,9 @@ class_name XmbMenuItem
 
 const XMB_THEME := preload("res://core/ui/xmb/xmb_theme.tres")
 
+# The icon appears if the artwork takes longer than this
+const ARTWORK_TIME := 0.25
+
 ## Position of the entry in its list
 var index := 0
 ## Position of the centre of the icon on the reference canvas
@@ -26,6 +29,13 @@ var is_focused := false:
 var is_glowing := true:
 	set(value):
 		is_glowing = value
+		_update()
+## Whether an image replaces the texts of the item
+var is_title_replaced := false:
+	set(value):
+		if value == is_title_replaced:
+			return
+		is_title_replaced = value
 		_update()
 ## How much the item looks focused, from 0 to 1
 var focus := 0.0:
@@ -58,11 +68,14 @@ var reveal := 1.0:
 		_update()
 
 var _in_submenu := false
+var _hides_unfocused_title := false
 # Left edge of the texts
 var _text_left := 0.0
 var _glow_time := 0.0
+var _artwork_request: ArtworkRequest
 
 @onready var _icon := $Icon as XmbIcon
+@onready var _artwork := $Artwork as XmbArtwork
 @onready var _title := $Title as XmbText
 @onready var _value := $Value as XmbText
 @onready var _subtitles: Array[XmbText] = [$Subtitle, $Subtitle2]
@@ -70,6 +83,11 @@ var _glow_time := 0.0
 
 func _ready() -> void:
 	set_process(is_focused)
+
+
+func _exit_tree() -> void:
+	if _artwork_request:
+		_artwork_request.cancel()
 
 
 func _process(delta: float) -> void:
@@ -83,8 +101,10 @@ func _process(delta: float) -> void:
 ## Show the given entry. The item must be inside the scene tree.
 func setup(entry: XmbEntry, in_submenu: bool) -> void:
 	_in_submenu = in_submenu
+	_hides_unfocused_title = entry.hides_unfocused_title
 	_icon.icon = entry.icon
 	_icon.badge = entry.badge
+	_request_artwork(entry)
 
 	var left := XMB_THEME.submenu_title_offset if in_submenu else XMB_THEME.item_title_offset
 	_title.text = entry.title
@@ -106,6 +126,27 @@ func setup(entry: XmbEntry, in_submenu: bool) -> void:
 		subtitle.position = XmbTheme.to_canvas(Vector2(left, baseline - i * XMB_THEME.item_subtitle_pitch))
 	_place_texts()
 	_update()
+
+
+func _request_artwork(entry: XmbEntry) -> void:
+	if not entry.request_artwork.is_valid():
+		return
+	_artwork_request = entry.request_artwork.call(_show_artwork) as ArtworkRequest
+	if _artwork_request.is_done():
+		return
+	# Artwork is usually available after a few frames, so the icon would only flash
+	_icon.hide()
+	get_tree().create_timer(ARTWORK_TIME).timeout.connect(_show_icon)
+
+
+func _show_icon() -> void:
+	_icon.visible = not _artwork.texture
+
+
+func _show_artwork(texture: Texture2D, emblem: Texture2D) -> void:
+	_artwork.texture = texture
+	_artwork.emblem = emblem
+	_show_icon()
 
 
 func _place_texts() -> void:
@@ -136,14 +177,19 @@ func _update() -> void:
 	var size := XMB_THEME.submenu_icon_size if _in_submenu else XMB_THEME.item_icon_size
 	var focused_scale := XMB_THEME.submenu_icon_focused_scale if _in_submenu else XMB_THEME.item_focused_scale
 	_icon.cell_size = size * icon_scale * lerpf(1.0, focused_scale, focus)
+	_artwork.scale = Vector2.ONE * _icon.cell_size / XMB_THEME.item_icon_size
+	_artwork.modulate.a = icon_opacity * lerpf(XMB_THEME.item_icon_opacity, 1.0, focus)
 	_icon.modulate = Color(Color.WHITE * XMB_THEME.item_icon_brightness, icon_opacity * lerpf(XMB_THEME.item_icon_opacity, 1.0, focus))
 
 	_title.glow = _get_glow()
+	var focused_opacity := text_opacity * focus if is_focused and not is_title_replaced else 0.0
 	var title_opacity := text_opacity * lerpf(XMB_THEME.item_title_opacity, 1.0, focus)
+	if _hides_unfocused_title or is_title_replaced:
+		title_opacity = focused_opacity
 	_set_opacity(_title, title_opacity)
 	_set_opacity(_value, title_opacity)
 	for subtitle in _subtitles:
-		_set_opacity(subtitle, text_opacity * reveal * focus if is_focused else 0.0)
+		_set_opacity(subtitle, focused_opacity * reveal)
 
 
 # The glow of the focused title gets stronger and weaker at a constant rate

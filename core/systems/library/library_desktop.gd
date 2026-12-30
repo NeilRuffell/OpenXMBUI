@@ -1,5 +1,7 @@
 extends Library
 
+const METADATA_ICON := "icon"
+
 var settings_manager := load("res://core/global/settings_manager.tres") as SettingsManager
 var home := OS.get_environment("HOME")
 var desktop_folders := settings_manager.get_value(
@@ -9,13 +11,17 @@ var desktop_folders := settings_manager.get_value(
 		) as Array
 var blacklist := settings_manager.get_value("library.desktop", "blacklist", ["steam steam://open/friends"]) as Array
 
+var _icon_theme: IconTheme
+
 
 func _ready() -> void:
 	get_library_launch_items()
 
 
 func get_library_launch_items() -> Array:
+	_icon_theme = _create_icon_theme()
 	var launch_items := []
+	var names := {}
 	for folder in desktop_folders:
 		logger.debug("Searching for .desktop files in: " + folder)
 		if not DirAccess.dir_exists_absolute(folder):
@@ -23,10 +29,29 @@ func get_library_launch_items() -> Array:
 			continue
 		var files := DirAccess.get_files_at(folder)
 		for file in files:
+			# Files in the folder of the user replace those of the system
+			if file in names:
+				continue
 			var launch_item := _desktop_file_to_launch_item("/".join([folder, file]))
 			if launch_item:
+				names[file] = true
 				launch_items.append(launch_item)
 	return launch_items
+
+
+# Applications usually install their icons next to the folder of their desktop file
+func _create_icon_theme() -> IconTheme:
+	var data_folders := PackedStringArray()
+	for folder: String in desktop_folders:
+		data_folders.append(folder.get_base_dir())
+	return IconTheme.new(data_folders + IconTheme.get_data_folders())
+
+
+# The icon is the path of a file, or the name of an icon that the application has installed
+func get_artwork_path(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> String:
+	if kind != BoxArtProvider.LAYOUT.ICON:
+		return ""
+	return _icon_theme.find_icon(item.metadata.get(METADATA_ICON, "") as String)
 
 
 func _desktop_file_to_launch_item(file: String) -> LibraryLaunchItem:
@@ -59,6 +84,9 @@ func _desktop_file_to_launch_item(file: String) -> LibraryLaunchItem:
 			var cmdline := line.replace("Exec=", "").split(" ") as Array
 			launch_item.command = cmdline.pop_front()
 			launch_item.args = cmdline.filter(_is_not_field_code)
+			continue
+		if line.begins_with("Icon="):
+			launch_item.metadata[METADATA_ICON] = line.trim_prefix("Icon=").strip_edges()
 			continue
 		if line.begins_with("Categories="):
 			launch_item.categories = line.replace("Categories=", "").split(";", false)

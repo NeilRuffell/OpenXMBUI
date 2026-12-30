@@ -5,7 +5,7 @@
 LibraryItem is a high-level structure that contains data about a game.
 ## Description
 
-A LibraryItem is a single game title that may have one or more library providers. It contains an array of [LibraryLaunchItem](../LibraryLaunchItem) resources that can tell us how to launch a game.
+A LibraryItem is a single installation of a game. Games with the same name from different providers are separate items, unless the providers combine them with [member LibraryLaunchItem.library_item_id](https://docs.godotengine.org/en/stable/classes/class_member librarylaunchitem.library_item_id.html). It contains an array of [LibraryLaunchItem](../LibraryLaunchItem) resources that can tell us how to launch a game.
 ## Properties
 
 | Type | Name | Default |
@@ -22,6 +22,8 @@ A LibraryItem is a single game title that may have one or more library providers
 | ------- | --------- |
 | [LibraryItem](../LibraryItem) | [new_from_launch_item](./#new_from_launch_item)(launch_item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | [LibraryLaunchItem](../LibraryLaunchItem) | [get_launch_item](./#get_launch_item)(provider_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
+| [LibraryLaunchItem](../LibraryLaunchItem) | [set_launch_item](./#set_launch_item)(launch_item: [LibraryLaunchItem](../LibraryLaunchItem)) |
+| [LibraryLaunchItem](../LibraryLaunchItem) | [remove_launch_item](./#remove_launch_item)(launch_item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [has_launch_item](./#has_launch_item)(provider_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | void | [erase_launch_item](./#erase_launch_item)(provider_id: [String](https://docs.godotengine.org/en/stable/classes/class_string.html)) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [is_installed](./#is_installed)() |
@@ -87,6 +89,20 @@ Creates a new library item from the given library launch item
 
 
 Returns the library launch item for the given provider. Returns null if the given provider doesn't manage this game.
+### `set_launch_item()`
+
+
+[LibraryLaunchItem](../LibraryLaunchItem) **set_launch_item**(launch_item: [LibraryLaunchItem](../LibraryLaunchItem))
+
+
+Add the given launch item, or replace the one with the same ID. Returns the item that is used, which is the existing one if nothing has changed.
+### `remove_launch_item()`
+
+
+[LibraryLaunchItem](../LibraryLaunchItem) **remove_launch_item**(launch_item: [LibraryLaunchItem](../LibraryLaunchItem))
+
+
+Remove the launch item with the same ID as the given one. Returns the removed item, or null if there is none.
 ### `has_launch_item()`
 
 

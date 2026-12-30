@@ -4,9 +4,10 @@ class_name LibraryItem
 
 ## LibraryItem is a high-level structure that contains data about a game.
 ##
-## A LibraryItem is a single game title that may have one or more library 
-## providers. It contains an array of [LibraryLaunchItem] resources that can 
-## tell us how to launch a game.
+## A LibraryItem is a single installation of a game. Games with the same name from different
+## providers are separate items, unless the providers combine them with
+## [member LibraryLaunchItem.library_item_id]. It contains an array of [LibraryLaunchItem]
+## resources that can tell us how to launch a game.
 
 ## Is emitted when the [LibraryManager] adds this item to the library
 signal added_to_library
@@ -25,7 +26,7 @@ signal hidden
 ## Emitted when this library item is unhidden from the library
 signal unhidden
 
-## The unique ID of the library item
+## The unique ID of the library item, which does not depend on its name
 @export var _id: String
 ## Name of the game
 @export var name: String
@@ -48,6 +49,7 @@ var is_hidden: bool:
 ## Creates a new library item from the given library launch item
 static func new_from_launch_item(launch_item: LibraryLaunchItem) -> LibraryItem:
 	var item: LibraryItem = LibraryItem.new()
+	item._id = launch_item.get_library_item_id()
 	item.name = launch_item.name
 	item.tags = launch_item.tags
 	item.categories = launch_item.categories
@@ -61,6 +63,34 @@ func get_launch_item(provider_id: String) -> LibraryLaunchItem:
 		if launch_item._provider_id == provider_id:
 			return launch_item
 	return null
+
+
+## Add the given launch item, or replace the one with the same ID. Returns the item that is
+## used, which is the existing one if nothing has changed.
+func set_launch_item(launch_item: LibraryLaunchItem) -> LibraryLaunchItem:
+	var index := _find_launch_item(launch_item)
+	if index >= 0 and launch_items[index].to_dict() == launch_item.to_dict():
+		return launch_items[index]
+	if index < 0:
+		launch_items.append(launch_item)
+	else:
+		launch_items[index] = launch_item
+	name = launch_items[0].name
+	tags = launch_items[0].tags
+	categories = launch_items[0].categories
+	return launch_item
+
+
+## Remove the launch item with the same ID as the given one. Returns the removed item, or
+## null if there is none.
+func remove_launch_item(launch_item: LibraryLaunchItem) -> LibraryLaunchItem:
+	var index := _find_launch_item(launch_item)
+	return launch_items.pop_at(index) if index >= 0 else null
+
+
+func _find_launch_item(launch_item: LibraryLaunchItem) -> int:
+	var id := launch_item.get_stable_id()
+	return launch_items.find_custom(func(item: LibraryLaunchItem) -> bool: return item.get_stable_id() == id)
 
 
 ## Returns true if the [LibraryItem] has a [LibraryLaunchItem] from the given provider

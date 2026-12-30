@@ -11,7 +11,6 @@ enum UPDATE {
 var settings_manager := load("res://core/global/settings_manager.tres") as SettingsManager
 var game_settings_state := preload("res://assets/state/states/game_settings.tres") as State
 var library_item: LibraryItem
-var settings_section: String
 var provider_id: String
 
 @onready var provider_dropdown := $%LaunchProviderDropdown
@@ -39,10 +38,9 @@ func _on_game_settings_entered(_from: State) -> void:
 	if not "item" in game_settings_state.data:
 		return
 	library_item = game_settings_state.data["item"] as LibraryItem
-	settings_section = "game.%s" % library_item.name.to_lower()
 
 	# Get the provider used for this game
-	var selected_provider = settings_manager.get_value(settings_section, "provider")
+	var selected_provider = settings_manager.get_library_value(library_item, "provider")
 
 	# Populate the launch providers this game can use
 	provider_dropdown.clear()
@@ -73,8 +71,7 @@ func _on_provider_selected(idx: int) -> void:
 
 	# Write the provider used to the user's settings for this game
 	provider_id = launch_item._provider_id
-	if settings_section != "" or settings_section != "game.":
-		settings_manager.set_value(settings_section, "provider", provider_id)
+	settings_manager.set_library_value(library_item, "provider", provider_id)
 
 	# Populate the fields of the menu
 	cmd_input.placeholder_text = launch_item.command
@@ -83,24 +80,24 @@ func _on_provider_selected(idx: int) -> void:
 	env_input.placeholder_text = _dict_to_string(launch_item.env)
 
 	# Load any overridden properties
-	var cmd = settings_manager.get_value(settings_section, ".".join(["command", provider_id]))
+	var cmd = settings_manager.get_library_value(library_item, ".".join(["command", provider_id]))
 	if cmd and cmd is String:
 		cmd_input.text = cmd
-	var args = settings_manager.get_value(settings_section, ".".join(["args", provider_id]))
+	var args = settings_manager.get_library_value(library_item, ".".join(["args", provider_id]))
 	if args and args is PackedStringArray:
 		args_input.text = " ".join(args)
-	var cwd = settings_manager.get_value(settings_section, ".".join(["cwd", provider_id]))
+	var cwd = settings_manager.get_library_value(library_item, ".".join(["cwd", provider_id]))
 	if cwd and cwd is String:
 		cwd_input.text = cwd
-	var env_vars = settings_manager.get_value(settings_section, ".".join(["env", provider_id]))
+	var env_vars = settings_manager.get_library_value(library_item, ".".join(["env", provider_id]))
 	if env_vars and env_vars is Dictionary:
 		env_input.text = _dict_to_string(env_vars)
-	var use_sandboxing = settings_manager.get_value(settings_section, ".".join(["use_sandboxing", provider_id]))
+	var use_sandboxing = settings_manager.get_library_value(library_item, ".".join(["use_sandboxing", provider_id]))
 	if use_sandboxing is bool:
 		sandbox_toggle.button_pressed = use_sandboxing
 	else:
 		sandbox_toggle.button_pressed = true
-	var inherit_env := settings_manager.get_value(settings_section, ".".join(["inherit_parent_environment", provider_id]), true) as bool
+	var inherit_env := settings_manager.get_library_value(library_item, ".".join(["inherit_parent_environment", provider_id]), true) as bool
 	inherit_env_toggle.button_pressed = inherit_env
 
 
@@ -116,26 +113,26 @@ func _dict_to_string(d: Dictionary, key_delim: String = "=", delim: String = " "
 # Update settings when a user has changed a toggle setting
 func _on_toggle_update(value: bool, node: Toggle, subsection: String) -> void:
 	var key := ".".join([subsection, provider_id])
-	var setting = settings_manager.get_value(settings_section, key)
-	settings_manager.set_value(settings_section, key, value)
+	var setting = settings_manager.get_library_value(library_item, key)
+	settings_manager.set_library_value(library_item, key, value)
 
 
 # Updates our settings when a user has possibly changed launch settings
 func _on_input_update(node: Control, subsection: String, update: UPDATE = UPDATE.STRING) -> void:
 	var key := ".".join([subsection, provider_id])
-	var setting = settings_manager.get_value(settings_section, key)
+	var setting = settings_manager.get_library_value(library_item, key)
 
 	# Delete the setting from the config if one is set and the user set
 	# the text to empty
 	if node.text == "":
 		if setting != null:
-			settings_manager.erase_section_key(settings_section, key)
+			settings_manager.erase_library_key(library_item, key)
 		return
 
 	# If the text input should be an array, convert it and save it
 	if update == UPDATE.ARRAY:
 		var arr := PackedStringArray(node.text.split(" ", false) as Array)
-		settings_manager.set_value(settings_section, key, arr)
+		settings_manager.set_library_value(library_item, key, arr)
 		return
 
 	# TODO: Handle env vars with spaces. E.g. MY_VAR="foo bar"
@@ -151,8 +148,8 @@ func _on_input_update(node: Control, subsection: String, update: UPDATE = UPDATE
 				continue
 			dict[key_value[0]] = key_value[1]
 		if dict.size() > 0:
-			settings_manager.set_value(settings_section, key, dict)
+			settings_manager.set_library_value(library_item, key, dict)
 		return
 
 	# Update our settings for text values
-	settings_manager.set_value(settings_section, key, node.text)
+	settings_manager.set_library_value(library_item, key, node.text)

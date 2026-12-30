@@ -28,6 +28,14 @@ var options_depth := 0:
 		_motion.follow(self, "modulate:a", XMB_THEME.options_background_opacity if value > 1 else 1.0)
 		_layout()
 
+## Whether an image replaces the title of the focused item
+var is_title_replaced := false:
+	set(value):
+		if value == is_title_replaced:
+			return
+		is_title_replaced = value
+		_layout()
+
 var _navigator: XmbNavigator
 # The column of every open list. The first belongs to the current category.
 var _columns: Array[XmbMenuColumn] = []
@@ -247,6 +255,7 @@ func _layout_item(item: XmbMenuItem, depth: int, change: Callable) -> void:
 		icon_opacity = XMB_THEME.submenu_parent_opacity if is_focused else XMB_THEME.submenu_sibling_opacity
 	item.is_focused = is_focused
 	item.is_glowing = options_depth == 0
+	item.is_title_replaced = is_title_replaced and is_focused and level == 0
 	change.call(item, ^"place", _get_place(offset, depth, level))
 	change.call(item, ^"focus", 1.0 if is_focused else 0.0)
 	change.call(item, ^"icon_opacity", icon_opacity)

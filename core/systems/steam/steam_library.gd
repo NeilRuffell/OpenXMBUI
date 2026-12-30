@@ -21,6 +21,15 @@ const CONFIGURATOR_ID := "input_settings"
 const METADATA_APP_ID := "steam_app_id"
 ## The name in Steam, which can differ from the one in the library
 const METADATA_NAME := "steam_name"
+## Paths of icons, best first
+const METADATA_ICONS := "steam_icons"
+## Paths of images that fill the screen, best first
+const METADATA_BACKGROUNDS := "steam_backgrounds"
+const EMBLEM_SIZE := 256
+## Icons that Steam installs, depending on the package
+const EMBLEM_NAMES: Array[String] = ["steam", "com.valvesoftware.Steam"]
+## Steam contains this icon as well
+const EMBLEM_FILE := ".steam/steam/public/steam_tray.ico"
 
 ## Seconds until the client has to accept commands
 const START_TIMEOUT := 20.0
@@ -74,6 +83,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	library_icon = _load_emblem()
 	if _program.is_empty() or not _xwayland:
 		logger.error("Steam needs the steam-session program and a separate XWayland for games")
 		return
@@ -86,6 +96,19 @@ func _ready() -> void:
 	timer.timeout.connect(_update)
 	timer.autostart = true
 	add_child(timer)
+
+
+# The original icon instead of the one of the current theme. It is not part of this program,
+# because it is a trademark.
+func _load_emblem() -> Texture2D:
+	var icons := IconTheme.new(IconTheme.get_data_folders(), "")
+	var paths := EMBLEM_NAMES.map(icons.find_icon)
+	paths.append(OS.get_environment("HOME").path_join(EMBLEM_FILE))
+	for path: String in paths:
+		var image := ArtworkCache.read_image(path, EMBLEM_SIZE) if FileAccess.file_exists(path) else null
+		if image:
+			return ImageTexture.create_from_image(image)
+	return null
 
 
 # Games are children of the client, so they inherit its display and its sandbox
@@ -144,6 +167,15 @@ func get_library_launch_items() -> Array[LibraryLaunchItem]:
 	return items
 
 
+func get_artwork_paths(item: LibraryLaunchItem, kind: BoxArtProvider.LAYOUT) -> PackedStringArray:
+	match kind:
+		BoxArtProvider.LAYOUT.ICON:
+			return item.metadata.get(METADATA_ICONS, PackedStringArray()) as PackedStringArray
+		BoxArtProvider.LAYOUT.BACKGROUND:
+			return item.metadata.get(METADATA_BACKGROUNDS, PackedStringArray()) as PackedStringArray
+	return []
+
+
 # Games are identified by their name, but Steam allows several with the same one
 func _create_items(lines: PackedStringArray) -> Array[LibraryLaunchItem]:
 	var items: Array[LibraryLaunchItem] = [_create_item(CLIENT_NAME, CLIENT_APP_ID, ["show"])]
@@ -160,6 +192,11 @@ func _create_items(lines: PackedStringArray) -> Array[LibraryLaunchItem]:
 		names[unique_name] = true
 		var item := _create_item(unique_name, fields[0].to_int(), ["run", fields[0], fields[1]])
 		item.metadata[METADATA_NAME] = fields[2]
+		# An empty field separates the icons from the backgrounds
+		var separator := fields.find("", 4)
+		var icons_end := separator if separator >= 0 else fields.size()
+		item.metadata[METADATA_ICONS] = fields.slice(4, icons_end)
+		item.metadata[METADATA_BACKGROUNDS] = fields.slice(icons_end + 1)
 		if not fields[3].is_empty():
 			logger.warn(item.name, "-", fields[3])
 		items.append(item)
@@ -197,12 +234,13 @@ func _on_app_stopped(app: RunningApp) -> void:
 	_run_for_game("cancel", app.launch_item)
 
 
-## Create an item that opens the controller settings of the given game in Steam. It has the
-## name of the game, so the menu returns to the game afterwards.
+## Create an item that opens the controller settings of the given game in Steam. It belongs
+## to the game, so the menu returns to the game afterwards.
 func create_input_settings_item(game: LibraryLaunchItem) -> LibraryLaunchItem:
 	var item := LibraryLaunchItem.new()
 	item._provider_id = library_id
 	item.provider_app_id = CONFIGURATOR_ID
+	item.library_item_id = game.get_library_item_id()
 	item.name = game.name
 	_configurator_app_id = item.get_app_id()
 	item.command = _program

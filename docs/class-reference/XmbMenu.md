@@ -8,6 +8,7 @@ Provides the entries of the XMB and connects them to the services of the session
 | Type | Name | Default |
 | ---- | ---- | ------- |
 | [AudioManager](../AudioManager) | [audio_manager](./#audio_manager) | <unknown> |
+| [BoxArtManager](../BoxArtManager) | [boxart_manager](./#boxart_manager) | <unknown> |
 | [DisplayManager](../DisplayManager) | [display_manager](./#display_manager) | <unknown> |
 | [HardwareManager](../HardwareManager) | [hardware_manager](./#hardware_manager) | <unknown> |
 | [ControllerInstance](../ControllerInstance) | [controllers](./#controllers) | <unknown> |
@@ -36,6 +37,15 @@ Provides the entries of the XMB and connects them to the services of the session
 
 
 [AudioManager](../AudioManager) audio_manager
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `boxart_manager`
+
+
+[BoxArtManager](../BoxArtManager) boxart_manager
 
 
 !!! note
@@ -142,7 +152,7 @@ Focus the entry that quits the running game
 void **focus_launched**()
 
 
-Focus the game that was launched last
+Focus the game that was launched or resumed last
 ### `turn_off()`
 
 

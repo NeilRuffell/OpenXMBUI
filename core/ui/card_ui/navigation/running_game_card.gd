@@ -102,7 +102,7 @@ func set_running_app(app: RunningApp):
 	if not app:
 		return
 	running_app = app
-	var item := library_manager.get_app_by_name(app.launch_item.name)
+	var item := library_manager.get_app(app.launch_item.get_library_item_id())
 	if not item:
 		logger.warn("App", app.app_id, "has no library item.")
 		return

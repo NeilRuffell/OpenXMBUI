@@ -73,8 +73,7 @@ func _on_state_entered(_from: State) -> void:
 	# Configure the game launch menu based on the library item provider
 	var library_item: LibraryItem = launcher_state.data["item"]
 	var provider := library_item.launch_items[0] as LibraryLaunchItem
-	var section := "game.{0}".format([library_item.name.to_lower()])
-	var provider_id = SettingsManager.get_value(section, "provider", "")
+	var provider_id = SettingsManager.get_library_value(library_item, "provider", "")
 	if provider_id != "":
 		var p := library_item.get_launch_item(provider_id)
 		if p != null:
@@ -128,7 +127,7 @@ func _update_launch_button() -> void:
 		launch_button.text = tr("Play Now")
 	else:
 		launch_button.text = tr("Install")
-	if LaunchManager.is_running(launch_item.name):
+	if LaunchManager.find_running(launch_item.get_library_item_id()):
 		launch_button.text = tr("Resume")
 	if InstallManager.is_queued(launch_item):
 		launch_button.text = tr("Queued")
@@ -151,13 +150,19 @@ func _update_uninstall_button() -> void:
 
 func _on_launch() -> void:
 	# Resume if the game is running already
-	if LaunchManager.is_running(launch_item.name):
+	var running := LaunchManager.find_running(launch_item.get_library_item_id()) as RunningApp
+	if running:
+		LaunchManager.select_running(running)
 		state_machine.set_state([in_game_state])
 		return
 
 	# If the app isn't installed, install it.
 	if not launch_item.installed:
 		_on_install()
+		return
+
+	if LaunchManager.has_name_conflict(launch_item):
+		NotificationManager.show(Notification.new("Quit the running game with the same title first"))
 		return
 
 	# Launch the game using launch manager

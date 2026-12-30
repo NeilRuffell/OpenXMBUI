@@ -65,7 +65,6 @@ var _pid_to_windows := {}
 var _running: Array[RunningApp] = []
 var _running_background: Array[RunningApp] = []
 var _apps_by_pid: Dictionary = {}
-var _apps_by_name: Dictionary = {}
 var _data_dir: String = ProjectSettings.get_setting("OpenGamepadUI/data/directory")
 var _persist_path: String = "/".join([_data_dir, "launcher.json"])
 var _persist_data: Dictionary = {"version": 1}
@@ -224,6 +223,10 @@ func setup(input_manager: InputManager):
 
 # Apps must never get input that is meant for the user interface
 func _can_launch(app: LibraryLaunchItem) -> bool:
+	if has_name_conflict(app):
+		logger.error("Not launching", app.get_stable_id(), "because another app with the same name is running")
+		launch_refused.emit(app)
+		return false
 	if not controllers.is_running() or controllers.is_available():
 		return true
 	logger.error("Not launching", app.name, "because controllers can not be isolated")
@@ -361,27 +364,26 @@ func _launch(app: LibraryLaunchItem) -> RunningApp:
 		cwd = app.cwd
 
 	# Override any parameters that may be in the user's config for this game
-	var section := ".".join(["game", app.name.to_lower()])
 	var cmd_key := ".".join(["command", app._provider_id])
-	var user_cmd = settings_manager.get_value(section, cmd_key, "")
+	var user_cmd = settings_manager.get_launch_item_value(app, cmd_key, "")
 	if user_cmd and user_cmd is String and not (user_cmd as String).is_empty():
 		cmd = user_cmd
 	var args_key := ".".join(["args", app._provider_id])
-	var user_args = settings_manager.get_value(section, args_key, PackedStringArray())
+	var user_args = settings_manager.get_launch_item_value(app, args_key, PackedStringArray())
 	if user_args and user_args is PackedStringArray and not (user_args as PackedStringArray).is_empty():
 		args = user_args
 	var cwd_key := ".".join(["cwd", app._provider_id])
-	var user_cwd = settings_manager.get_value(section, cwd_key, "")
+	var user_cwd = settings_manager.get_launch_item_value(app, cwd_key, "")
 	if user_cwd and user_cwd is String and not (user_cwd as String).is_empty():
 		cwd = user_cwd
 	var env_key := ".".join(["env", app._provider_id])
-	var user_env = settings_manager.get_value(section, env_key, {})
+	var user_env = settings_manager.get_launch_item_value(app, env_key, {})
 	if user_env and user_env is Dictionary and not (user_env as Dictionary).is_empty():
 		env = user_env
 	var inherit_environment_key := ".".join(["inherit_parent_environment", app._provider_id])
-	var inherit_environment := settings_manager.get_value(section, inherit_environment_key, true) as bool
+	var inherit_environment := settings_manager.get_launch_item_value(app, inherit_environment_key, true) as bool
 	var sandboxing_key := ".".join(["use_sandboxing", app._provider_id])
-	var use_sandboxing := settings_manager.get_value(section, sandboxing_key, false) as bool
+	var use_sandboxing := settings_manager.get_launch_item_value(app, sandboxing_key, false) as bool
 
 	# Set the display environment if one was not set.
 	if not "DISPLAY" in env:
@@ -445,7 +447,8 @@ func stop(app: RunningApp) -> void:
 	app.kill()
 
 
-## Returns a list of apps that have been launched recently
+## Returns the IDs of games that have been launched recently. Games that were launched with
+## an old version are listed by name instead, see [method find_recent_app].
 func get_recent_apps() -> Array:
 	var recent := []
 	if not "recent" in _persist_data:
@@ -460,13 +463,25 @@ func get_recent_apps() -> Array:
 	return recent
 
 
+## Returns the library item for an entry of [method get_recent_apps], or null if it does not
+## exist or if several games have the same name
+func find_recent_app(entry: String) -> LibraryItem:
+	var item := library_manager.get_app(entry)
+	if item:
+		return item
+	var apps := library_manager.get_apps_by_name(entry)
+	return apps[0] if apps.size() == 1 else null
+
+
 # Updates our list of recently launched apps
 func update_recent_apps(app: LibraryLaunchItem) -> void:
 	if not "recent" in _persist_data:
 		_persist_data["recent"] = []
 	var recent: Array = _persist_data["recent"]
+	var id := app.get_library_item_id()
 	recent.erase(app.name)
-	recent.push_front(app.name)
+	recent.erase(id)
+	recent.push_front(id)
 
 	if recent.size() > 30:
 		recent.pop_back()
@@ -519,9 +534,8 @@ func set_app_gamepad_profile(app: RunningApp) -> void:
 
 	# Check to see if this game has any gamepad profiles. If so, set our 
 	# gamepads to use them.
-	var section := ".".join(["game", app.launch_item.name.to_lower()])
-	var profile_path := settings_manager.get_value(section, "gamepad_profile", "") as String
-	var profile_gamepad := settings_manager.get_value(section, "gamepad_profile_target", "") as String
+	var profile_path := settings_manager.get_launch_item_value(app.launch_item, "gamepad_profile", "") as String
+	var profile_gamepad := settings_manager.get_launch_item_value(app.launch_item, "gamepad_profile_target", "") as String
 	if profile_path.is_empty():
 		logger.debug("Using global gamepad profile")
 	else:
@@ -603,15 +617,57 @@ func can_switch_app(app: RunningApp) -> bool:
 	return app.can_focus()
 
 
-## Returns whether the given app is running
+## Returns whether any app with the given name is running. Use [method find_running] to know
+## if it is a certain game.
 func is_running(app_name: String) -> bool:
-	return app_name in _apps_by_name
+	return _running.any(func(app: RunningApp) -> bool: return app.launch_item.name == app_name)
+
+
+## Returns the running app of the [LibraryItem] with the given ID, or null if there is none
+func find_running(library_item_id: String) -> RunningApp:
+	for app in _running:
+		_identify(app)
+		if app.launch_item.get_library_item_id() == library_item_id:
+			return app
+	return null
+
+
+## Returns true if another game with the same name is running, or an app that may be another
+## game. Processes and windows are assigned by name, so both can not run at the same time.
+func has_name_conflict(item: LibraryLaunchItem) -> bool:
+	for app: RunningApp in _running + _running_background:
+		_identify(app)
+		var other := app.launch_item
+		if other.name == item.name and other.get_library_item_id() != item.get_library_item_id():
+			return true
+	return false
+
+
+## Make sure that the given app is shown when the user returns to the game
+func select_running(app: RunningApp) -> void:
+	if _running.size() > 1:
+		set_current_app(app)
+
+
+# Find the game of an app that was not launched here. It stays unknown if several games have
+# its name.
+func _identify(app: RunningApp) -> void:
+	var launch_item := app.launch_item
+	if not launch_item._provider_id.is_empty() or not launch_item.library_item_id.is_empty():
+		return
+	for item in library_manager.get_library_items([]):
+		for other in item.launch_items:
+			if app.app_id > 0 and other.metadata.get(SteamLibrary.METADATA_APP_ID, 0) == app.app_id:
+				launch_item.library_item_id = item._id
+				return
+	var items := library_manager.get_apps_by_name(launch_item.name)
+	if items.size() == 1:
+		launch_item.library_item_id = items[0]._id
 
 
 # Adds the given PID to our list of running apps
 func _add_running(app: RunningApp):
 	_apps_by_pid[app.pid] = app
-	_apps_by_name[app.launch_item.name] = app
 	app.state_changed.connect(_on_app_state_changed.bind(app))
 	_running.append(app)
 	app_launched.emit(app)
@@ -642,7 +698,6 @@ func _remove_running(app: RunningApp):
 	if app == _current_app:
 		_current_app = null
 	_running.erase(app)
-	_apps_by_name.erase(app.launch_item.name)
 	_apps_by_pid.erase(app.pid)
 	app_stopped.emit(app)
 
@@ -867,6 +922,7 @@ func _make_running_app_from_process(name: String, pid: int, window_id: int, app_
 		display = _xwayland_game.name
 	var running_app: RunningApp = _make_running_app(launch_item, pid, display)
 	running_app.app_id = app_id
+	_identify(running_app)
 	running_app.window_id = window_id
 	running_app.state = RunningApp.STATE.RUNNING
 	running_app.is_ogui_managed = false

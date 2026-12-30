@@ -27,6 +27,8 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_focused_scale](./#item_focused_scale) | 2.37 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_icon_opacity](./#item_icon_opacity) | 1.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_icon_brightness](./#item_icon_brightness) | 1.0 |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [item_artwork_size](./#item_artwork_size) | Vector2(84, 60) |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_emblem_scale](./#item_emblem_scale) | 0.24 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_title_offset](./#item_title_offset) | 116.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_title_opacity](./#item_title_opacity) | 0.45 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [item_title_baseline](./#item_title_baseline) | -12.0 |
@@ -177,6 +179,12 @@ Lengths are in units of a 1920x1080 canvas. Positions are relative to the screen
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_duration](./#indicator_duration) | 3.0 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [indicator_fade_duration](./#indicator_fade_duration) | 0.18 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [overlay_dim](./#overlay_dim) | 0.6 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [game_artwork_preload_delay](./#game_artwork_preload_delay) | 0.3 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [game_artwork_delay](./#game_artwork_delay) | 1.0 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [game_artwork_fade_duration](./#game_artwork_fade_duration) | 0.183 |
+| [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [game_background_dim](./#game_background_dim) | 0.0 |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [game_foreground_position](./#game_foreground_position) | Vector2(-210, 123) |
+| [Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) | [game_foreground_size](./#game_foreground_size) | Vector2(1000, 560) |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [motion_time](./#motion_time) | 0.0613 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_reveal_delay](./#submenu_reveal_delay) | 0.133 |
 | [float](https://docs.godotengine.org/en/stable/classes/class_float.html) | [submenu_reveal_duration](./#submenu_reveal_duration) | 0.183 |
@@ -336,6 +344,20 @@ Size of the 128x128 artboard of unfocused item icons
 
 
 Item icons are lighter than category icons
+### `item_artwork_size`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) item_artwork_size = <span style="color: red;">Vector2(84, 60)</span>
+
+
+Largest size of the artwork of unfocused items. The width belongs to images with the format of the PS3, which is 320x176. Square images can be higher than those.
+### `item_emblem_scale`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) item_emblem_scale = <span style="color: red;">0.24</span>
+
+
+Size of the emblem relative to the shorter side of the artwork
 ### `item_title_offset`
 
 
@@ -1530,6 +1552,52 @@ Time without navigation until the hints appear, and how long they stay
 
 
 Opacity of the black layer between the menu and a running game
+### `game_artwork_preload_delay`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) game_artwork_preload_delay = <span style="color: red;">0.3</span>
+
+
+Time without navigation until the artwork of a game is loaded, and until it appears
+### `game_artwork_delay`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) game_artwork_delay = <span style="color: red;">1.0</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
+### `game_artwork_fade_duration`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) game_artwork_fade_duration = <span style="color: red;">0.183</span>
+
+
+Time in which the artwork appears or disappears at a constant rate
+### `game_background_dim`
+
+
+[float](https://docs.godotengine.org/en/stable/classes/class_float.html) game_background_dim = <span style="color: red;">0.0</span>
+
+
+Darkens images that fill the screen. The PS3 does not do this.
+### `game_foreground_position`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) game_foreground_position = <span style="color: red;">Vector2(-210, 123)</span>
+
+
+Upper left corner and size of the image that replaces the title
+### `game_foreground_size`
+
+
+[Vector2](https://docs.godotengine.org/en/stable/classes/class_vector2.html) game_foreground_size = <span style="color: red;">Vector2(1000, 560)</span>
+
+
+!!! note
+    There is currently no description for this property. Please help us by contributing one!
+
 ### `motion_time`
 
 

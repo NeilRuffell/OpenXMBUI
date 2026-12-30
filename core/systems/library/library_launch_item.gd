@@ -12,7 +12,12 @@ signal removed_from_library
 
 @export var _id: String
 @export var _provider_id: String
+## Identifier of the game that its provider uses. It has to stay the same if the name
+## of the game changes.
 @export var provider_app_id: String
+## ID of the [LibraryItem] that this belongs to. Launch items with the same ID are shown as
+## one game. If this is empty, the launch item is a game of its own.
+@export var library_item_id: String
 @export var name: String
 @export var command: String
 @export var args: PackedStringArray
@@ -31,6 +36,7 @@ func to_dict() -> Dictionary:
 		"_id": _id,
 		"_provider_id": _provider_id,
 		"provider_app_id": provider_app_id,
+		"library_item_id": library_item_id,
 		"name": name,
 		"command": command,
 		"args": args,
@@ -62,6 +68,8 @@ static func from_dict(d: Dictionary) -> LibraryLaunchItem:
 		item.cwd = d["cwd"]
 	if "hidden" in d:
 		item.hidden = d["hidden"]
+	if "library_item_id" in d:
+		item.library_item_id = d["library_item_id"]
 	if "metadata" in d:
 		item.metadata = d["metadata"]
 	return item
@@ -71,6 +79,11 @@ static func from_dict(d: Dictionary) -> LibraryLaunchItem:
 func get_stable_id() -> String:
 	var id := provider_app_id if not provider_app_id.is_empty() else name
 	return "%s:%s" % [_provider_id, id]
+
+
+## Returns the ID of the [LibraryItem] that this belongs to
+func get_library_item_id() -> String:
+	return library_item_id if not library_item_id.is_empty() else get_stable_id()
 
 
 ## Returns a numerical app ID associated with the launch item

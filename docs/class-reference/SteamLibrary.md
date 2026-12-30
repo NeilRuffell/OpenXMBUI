@@ -26,6 +26,7 @@ Steam only runs once for each user. A client that was started on the desktop is 
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [take_over](./#take_over)() |
 | [int](https://docs.godotengine.org/en/stable/classes/class_int.html) | [start_client](./#start_client)() |
 | [LibraryLaunchItem[]](../LibraryLaunchItem) | [get_library_launch_items](./#get_library_launch_items)() |
+| [PackedStringArray](https://docs.godotengine.org/en/stable/classes/class_packedstringarray.html) | [get_artwork_paths](./#get_artwork_paths)(item: [LibraryLaunchItem](../LibraryLaunchItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html)) |
 | [bool](https://docs.godotengine.org/en/stable/classes/class_bool.html) | [has_input_settings](./#has_input_settings)(item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | void | [kill_game](./#kill_game)(item: [LibraryLaunchItem](../LibraryLaunchItem)) |
 | [LibraryLaunchItem](../LibraryLaunchItem) | [create_input_settings_item](./#create_input_settings_item)(game: [LibraryLaunchItem](../LibraryLaunchItem)) |
@@ -124,6 +125,15 @@ Start the client if it is not running, and wait until it accepts commands
 !!! note
     There is currently no description for this method. Please help us by contributing one!
 
+### `get_artwork_paths()`
+
+
+[PackedStringArray](https://docs.godotengine.org/en/stable/classes/class_packedstringarray.html) **get_artwork_paths**(item: [LibraryLaunchItem](../LibraryLaunchItem), kind: [int](https://docs.godotengine.org/en/stable/classes/class_int.html))
+
+
+!!! note
+    There is currently no description for this method. Please help us by contributing one!
+
 ### `has_input_settings()`
 
 
@@ -144,7 +154,7 @@ End all processes of the given game at once, but not the client
 [LibraryLaunchItem](../LibraryLaunchItem) **create_input_settings_item**(game: [LibraryLaunchItem](../LibraryLaunchItem))
 
 
-Create an item that opens the controller settings of the given game in Steam. It has the name of the game, so the menu returns to the game afterwards.
+Create an item that opens the controller settings of the given game in Steam. It belongs to the game, so the menu returns to the game afterwards.
 ### `is_input_settings_item()`
 
 

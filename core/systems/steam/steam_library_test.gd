@@ -61,3 +61,24 @@ func test_removed_items_leave_the_library() -> void:
 	library.launch_item_removed.emit(item)
 	assert_false(library_manager.has_app(item.name))
 	library_manager.unregister_library(library)
+
+
+func test_icons_are_provided_in_order() -> void:
+	const ICON := BoxArtProvider.LAYOUT.ICON
+	var lines := PackedStringArray(["10\t10\tGame\t\t/a b/64.png\t/Größe.jpg", SHORTCUT % "Game"])
+	var items := library._create_items(lines)
+	assert_eq(library.get_artwork_paths(items[1], ICON), PackedStringArray(["/a b/64.png", "/Größe.jpg"]))
+	assert_eq(library.get_artwork_paths(items[1], BoxArtProvider.LAYOUT.BACKGROUND), PackedStringArray())
+	assert_true(library.get_artwork_paths(items[2], ICON).is_empty())
+	assert_true(library.get_artwork_paths(items[0], ICON).is_empty(), "should use the emblem for the client")
+
+
+func test_backgrounds_follow_an_empty_field() -> void:
+	const BACKGROUND := BoxArtProvider.LAYOUT.BACKGROUND
+	var items := library._create_items(["10\t10\tA\t\t/icon.png\t\t/1_hero.png\t/hero.jpg", "20\t20\tB\t\t\t/hero.jpg", "30\t30\tC\t\t/icon.png"])
+	assert_eq(library.get_artwork_paths(items[1], BoxArtProvider.LAYOUT.ICON), PackedStringArray(["/icon.png"]))
+	assert_eq(library.get_artwork_paths(items[1], BACKGROUND), PackedStringArray(["/1_hero.png", "/hero.jpg"]))
+	assert_eq(library.get_artwork_paths(items[2], BoxArtProvider.LAYOUT.ICON), PackedStringArray())
+	assert_eq(library.get_artwork_paths(items[2], BACKGROUND), PackedStringArray(["/hero.jpg"]))
+	assert_eq(library.get_artwork_paths(items[3], BACKGROUND), PackedStringArray())
+	assert_eq(library.get_artwork_paths(items[1], BoxArtProvider.LAYOUT.FOREGROUND), PackedStringArray())

@@ -38,6 +38,11 @@ class_name XmbTheme
 @export var item_icon_opacity := 1.0
 ## Item icons are lighter than category icons
 @export var item_icon_brightness := 1.0
+## Largest size of the artwork of unfocused items. The width belongs to images with the format
+## of the PS3, which is 320x176. Square images can be higher than those.
+@export var item_artwork_size := Vector2(84, 60)
+## Size of the emblem relative to the shorter side of the artwork
+@export var item_emblem_scale := 0.24
 @export var item_title_offset := 116.0
 @export var item_title_opacity := 0.45
 ## Height of the title baseline relative to the centre of the item
@@ -293,6 +298,18 @@ class_name XmbTheme
 @export_group("Overlay")
 ## Opacity of the black layer between the menu and a running game
 @export var overlay_dim := 0.6
+
+@export_group("Game artwork")
+## Time without navigation until the artwork of a game is loaded, and until it appears
+@export var game_artwork_preload_delay := 0.3
+@export var game_artwork_delay := 1.0
+## Time in which the artwork appears or disappears at a constant rate
+@export var game_artwork_fade_duration := 0.183
+## Darkens images that fill the screen. The PS3 does not do this.
+@export_range(0.0, 1.0) var game_background_dim := 0.0
+## Upper left corner and size of the image that replaces the title
+@export var game_foreground_position := Vector2(-210, 123)
+@export var game_foreground_size := Vector2(1000, 560)
 
 @export_group("Motion")
 ## All times are in seconds. They were measured unless they are marked as estimates.

@@ -4,6 +4,10 @@ nav:
   - ./ActionStartPowerStation.md
   - ./ActionTurboTakeover.md
   - ./AppLifecycleHook.md
+  - ./ArtworkCache.md
+  - ./ArtworkCache.Entry.md
+  - ./ArtworkCache.Load.md
+  - ./ArtworkRequest.md
   - ./AudioManager.md
   - ./BackInputHandler.md
   - ./BehaviorNode.md
@@ -15,8 +19,6 @@ nav:
   - ./BluezInstance.md
   - ./BoxArtManager.md
   - ./BoxArtProvider.md
-  - ./ControllerInstance.md
-  - ./ControllerMode.md
   - ./CPU.md
   - ./CPUCore.md
   - ./Cache.md
@@ -29,6 +31,8 @@ nav:
   - ./Command.md
   - ./ComponentTextInput.md
   - ./CompositeDevice.md
+  - ./ControllerInstance.md
+  - ./ControllerMode.md
   - ./Cpu.md
   - ./CpuCore.md
   - ./CustomLogger.md
@@ -38,6 +42,8 @@ nav:
   - ./DRMCardInfoIntel.md
   - ./DRMCardPort.md
   - ./Dialog.md
+  - ./DiscImage.md
+  - ./DiscImage.Entry.md
   - ./DiskManager.md
   - ./DisplayManager.md
   - ./DisplayManager.BacklightProvider.md
@@ -61,9 +67,9 @@ nav:
   - ./FocusSetter.md
   - ./FocusStack.md
   - ./GameCard.md
+  - ./GameResolution.md
   - ./GamepadDevice.md
   - ./GamepadMapper.md
-  - ./GameResolution.md
   - ./Gamescope.md
   - ./GamescopeInstance.md
   - ./GamescopeXWayland.md
@@ -83,6 +89,10 @@ nav:
   - ./HandheldPlatform.md
   - ./HardwareManager.md
   - ./HardwareManager.GPUInfo.md
+  - ./IconDecoder.md
+  - ./IconTheme.md
+  - ./IconTheme.Folder.md
+  - ./IconTheme.ThemeFolders.md
   - ./InputIcon.md
   - ./InputIconKeyboardMapping.md
   - ./InputIconManager.md
@@ -152,6 +162,7 @@ nav:
   - ./OverlayInputManager.md
   - ./OverlayProvider.md
   - ./PackageVerifier.md
+  - ./ParamSfo.md
   - ./PartitionCard.md
   - ./PartitionDevice.md
   - ./PerformanceManager.md
@@ -181,6 +192,9 @@ nav:
   - ./Reaper.md
   - ./ResourceProcessor.md
   - ./ResourceRegistry.md
+  - ./Rpcs3Installation.md
+  - ./Rpcs3Library.md
+  - ./Rpcs3Scanner.md
   - ./RunningApp.md
   - ./Sandbox.md
   - ./SandboxBubblewrap.md
@@ -189,9 +203,9 @@ nav:
   - ./SearchBar.md
   - ./SelectableText.md
   - ./SemanticVersion.md
-  - ./SettingsManager.md
   - ./SessionBackdrop.md
   - ./SessionHost.md
+  - ./SettingsManager.md
   - ./SharedThread.md
   - ./SharedThread.ExecutingTask.md
   - ./SharedThread.ScheduledTask.md
@@ -240,6 +254,7 @@ nav:
   - ./WebsocketRPCClient.md
   - ./WifiNetworkTree.md
   - ./Xdg.md
+  - ./XmbArtwork.md
   - ./XmbBackground.md
   - ./XmbBackgroundColors.md
   - ./XmbButtonGlyph.md
@@ -248,12 +263,14 @@ nav:
   - ./XmbButtonIndicator.md
   - ./XmbDialog.md
   - ./XmbEntry.md
+  - ./XmbGameBackground.md
   - ./XmbIcon.md
   - ./XmbMenu.md
   - ./XmbMenuColumn.md
   - ./XmbMenuItem.md
   - ./XmbMenuView.md
   - ./XmbMotion.md
+  - ./XmbMotion.Track.md
   - ./XmbNavigator.md
   - ./XmbOptionsMenu.md
   - ./XmbOptionsPage.md

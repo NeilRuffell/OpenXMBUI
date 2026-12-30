@@ -64,6 +64,16 @@ Limitations:
 - The setting of a game from a `.desktop` file belongs to the path of that file. It
   starts again at `Default` if the file is moved or renamed.
 
+## Game backgrounds
+
+The `xmb` interface shows the background of a game one second after it was selected. The image
+fills the screen, so its edges are cut off if it has another aspect ratio. Images that are
+narrower than 1280 pixels are not used. Games without a background keep the animated one.
+
+The backgrounds of Steam games are the wide images from the library of Steam. An image that you
+have chosen there is preferred. Nothing is downloaded, so an image is missing if Steam has not
+loaded it yet. Shortcuts only have a background if you have chosen one in Steam.
+
 ## Steam overlay
 
 Steam games that are started by OpenXMBUI do not have the overlay of Steam, so `Shift+Tab` does
@@ -77,6 +87,50 @@ Functions that need the overlay may not be available in games:
 
 If a game needs one of these, set `OPENXMBUI_STEAM_OVERLAY=1` in the environment of OpenXMBUI
 before it starts Steam. This applies until Steam is closed.
+
+## Games of RPCS3
+
+Games of an installed RPCS3 are shown next to other games, and start without the window of
+RPCS3. Its settings, the settings of each game and installed updates are used as usual.
+OpenXMBUI does not change anything in the folders of RPCS3.
+
+RPCS3 is found by its desktop entry, or as `rpcs3` in the `PATH`. If there are several, one
+that was used before is preferred, and desktop entries of the user come first. To use another one, add its path to `settings.cfg`:
+
+    [library.rpcs3]
+    executable="/path/to/rpcs3.AppImage"
+
+These games are found, if RPCS3 lists them as well:
+
+- games on the virtual hard disk (`dev_hdd0/game`)
+- games in `games.yml`, which can be disc folders, ISO images or folders of hard disk games
+
+Add new discs in RPCS3 first, and then use `Reload Library`. Updates, DLC, game data, saves and
+applications like video services are not shown. Digital manuals are separate games for RPCS3, so
+they are shown. Hide them with `Visible Games` if you do not need them.
+
+A game is identified by its title ID, like `BLES00001`. If its folder on the hard disk has
+another name, the name is added. Titles and artwork use the language that is set in RPCS3.
+`ICON0.PNG` is the icon and `PIC1.PNG` the background. Images that were chosen in RPCS3 are
+preferred, followed by those of an update. `PIC0.PNG` replaces the title while it is
+visible. `ICON1.PAM` and `SND0.AT3` are not used yet.
+
+ISO images are not mounted. Only `ICON0.PNG`, `PIC0.PNG` and `PIC1.PNG`, and their versions in
+the language of RPCS3, are copied from them to
+`~/.local/share/openxmbui/cache/library/rpcs3`. This happens
+when the library is loaded, and only once unless the ISO image changes. Copies that are not
+needed anymore are removed the next time. They remain if RPCS3 itself is removed, but the folder
+can be deleted at any time. Images that are encrypted on the disc are not copied.
+
+Limitations:
+
+- RPCS3 can only run once for each user. If it is already running, it shows a message and the
+  game does not start. The running one is not closed.
+- Only the main game of a disc with several games is shown.
+- PS1, PS2 and PSP games, trials that need to be unlocked, and discs in a drive are not supported.
+- Encrypted ISO images are only shown if their metadata is readable. They are shown even if RPCS3
+  does not have their key, and it shows an error when they start.
+- The Flatpak version is detected, but has not been tested with isolated controllers.
 
 ## File Locations
 
